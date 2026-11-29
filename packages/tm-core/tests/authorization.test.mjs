@@ -34,9 +34,22 @@ assert.equal(canAccessApp({ permissions: ['users.read'] }, 'tm-tools_x', 'tm-too
 assert.equal(canAccessApp({ permissions: ['users.read'] }, 'tm-hub_y', 'tm-tools_x'), false, 'another app')
 assert.equal(canAccessApp({ roles: ['root'] }, 'anything', 'tm-tools_x'), true, 'root crosses apps')
 assert.equal(canAccessApp(null, 'anything'), false, 'no claims cannot access')
+// The cross-app capability is NOT read here. `tm-hub-client`'s client-side helper
+// honours it, so the asymmetry has to stay explicit: a caller that needs it uses
+// hasCapability, not canAccessApp.
+assert.equal(
+  canAccessApp({ appId: 'tm-tools_x', permissions: ['platform.crossapp.read'] }, 'tm-hub_y', 'tm-tools_x'),
+  false,
+  'canAccessApp ignores platform.crossapp.* by design'
+)
+assert.equal(
+  hasCapability({ permissions: ['platform.crossapp.read'] }, 'platform.crossapp.read'),
+  true,
+  'the code itself is grantable'
+)
 
 // A caller-supplied alias table must win over the built-in one.
 assert.equal(grantsCapability(['old.code'], 'new.code', { 'old.code': ['new.code'] }), true, 'custom alias table')
 assert.equal(grantsCapability(['media.write'], 'media.upload', {}), false, 'an empty table drops the default aliases')
 
-console.log('authorization: 22 assertions passed')
+console.log('authorization: 24 assertions passed')

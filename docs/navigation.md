@@ -22,31 +22,51 @@ Moving them to the app-owned pattern is Phase 4 of the nav audit and is
 
 ## Menu node schema
 
-`MenuNode` in `tm-core`:
+`MenuNode` in `tm-core` is deliberately two fields — the minimum a node needs to
+be gated and nested:
 
 ```ts
 interface MenuNode {
-  id: string
-  parentId?: string | null
-  sort?: number | null
-  children?: MenuNode[]
   requiredPermission?: string | null
+  children?: MenuNode[]
 }
 ```
 
-An app's real node carries more (`path`, `name`, `label`, `icon`,
-`isVisible`). The shared helpers only require the five fields above, so an app's
-richer interface stays assignable — do not add an index signature to the shared
-type; that is what blocked every app interface from satisfying it.
+`buildRouteTree` uses a different, larger shape, `SystemRoute`
+(`id`, `parentId`, `sort`, `children`); the two are separate on purpose.
+
+An app's real node carries more (`path`, `label`, `icon`, `isVisible`, `id`,
+`parentId`, `sort`). The shared helpers only require the fields above, so an
+app's richer interface stays assignable — do not add an index signature to the
+shared type; that is what blocked every app interface from satisfying it.
 
 ### Field semantics
+
+`filterMenuTree` reads two fields:
 
 | Field | Meaning |
 |---|---|
 | `requiredPermission` | `null`/absent → visible to any signed-in user. Otherwise a capability code. |
-| `children` | A group. It survives only through a surviving child. |
+| `children` | A group. It survives only through a surviving child. A node with `children: []` is treated as a leaf. |
+
+`buildRouteTree` reads two more:
+
+| Field | Meaning |
+|---|---|
 | `sort` | Sibling order, ascending. Missing reads as `0`. |
 | `parentId` | Names a parent row. A value naming a row outside the input falls back to a root, so a filtered API response never drops a node. |
+
+Two behaviours worth pinning down, because both are easy to misread:
+
+- **A group's own `requiredPermission` is ignored when it has children.** A group
+  appears if any child survives, even when the caller lacks the group's code.
+  Verified: `filterMenuTree([{ id: 'admin', requiredPermission: 'admin.read',
+  children: [{ id: 'u', requiredPermission: 'users.read' }] }], c => c ===
+  'users.read')` keeps `admin`. Treat the group code as decorative, or check the
+  child codes; nothing here enforces both.
+- **`filterMenuTree` does not inspect `href` or `sort`.** An item with
+  `href: 'javascript:...'` survives any grant check, and input order is output
+  order. Sanitising a URL and sorting a menu are the caller's job.
 
 ## The two shared helpers
 

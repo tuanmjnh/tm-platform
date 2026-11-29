@@ -93,16 +93,31 @@ canAccessAppShared(payload, targetAppId, payload?.appId)
 
 Rule: a token belongs to exactly one app unless it is root or carries the
 wildcard. Cross-app access is an explicit capability
-(`platform.crossapp.read` / `.write`), never inferred from a grant.
+(`platform.crossapp.read` / `.write`) — but **`canAccessApp` in `tm-core` does
+not read it.** Verified:
+
+```
+canAccessApp({ appId: 'a', permissions: ['platform.crossapp.read'] }, 'b', 'a')  // false
+canAccessApp({ appId: 'a', permissions: [] }, 'b', 'a')                          // false
+canAccessApp({ appId: 'a', permissions: ['*'] }, 'b', 'a')                       // true
+```
+
+So cross-app reach is enforced one layer up, in the auth middleware of each app
+(`tm-tools`, `tm-trading`, `tm-studio` each OR the two `platform.crossapp.*`
+codes into their own `isRootOrCrossApp`). An app that calls `canAccessApp` and
+expects it to honour a cross-app grant is wrong. `tm-hub-client`'s
+`capabilities.canAccessApp` *does* check the codes, so the client and the shared
+server helper disagree — keep the middleware check, or pass cross-app through a
+capability check instead.
 
 ### What the server checks, per app
 
 | App | Entry point | Notes |
 |---|---|---|
 | `tm-hub` | `server/utils/authz.ts` | `hasCapability`, `canAccessApp`, `isRoot` all delegate to `tm-core`. `requireAppAuth` (app id + secret) is hub-only and stays local. |
-| `tm-tools` | `server/utils/authz.ts` | `isRootClaims` delegates. Its `server/middleware/rbac.ts` carries an **empty** `permissionMap`, so its `checkPermission` loop never runs — the effective gate is the auth middleware's root/cross-app test. |
-| `tm-studio` | `server/utils/serverAccess.ts` | One pure, default-deny function `evaluateServerAccess(path, method, auth)`. Root reads `role`, `roles[]` and the app's `capabilities[]` claim. |
-| `tm-trading` | `server/utils/authz.ts` | The H3 error shape (`requireCapability`, `requireRootEvent`, `requireAppAccess`) stays; the decision moved. |
+| `tm-tools` | `server/utils/authz.ts` | `isRootClaims` delegates. Its `server/middleware/rbac.ts` carries an **empty** `permissionMap`, so its `checkPermission` loop never runs — the effective gate is `server/middleware/auth.ts`, which does read both `platform.crossapp.*` codes. |
+| `tm-studio` | `server/utils/serverAccess.ts` | One pure, default-deny function `evaluateServerAccess(path, method, auth)`. Root reads `role`, `roles[]` and the app's `capabilities[]` claim. Cross-app is handled in `server/middleware/auth.ts`, not here. |
+| `tm-trading` | `server/utils/authz.ts` | The H3 error shape (`requireCapability`, `requireRootEvent`, `requireAppAccess`) stays; the decision moved. Cross-app again lives in the middleware. |
 
 The `tm-studio` policy is worth copying: it is default-deny and pure, so a
 direct `curl` reaches the same verdict as the UI, and its spec can call the real
