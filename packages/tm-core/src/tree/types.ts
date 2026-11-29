@@ -3,7 +3,6 @@ export interface SystemRoute {
   parentId?: string | null
   sort?: number | null
   children?: SystemRoute[]
-  [key: string]: unknown
 }
 
 /** The minimum a node needs to be gated and nested by `filterMenuTree`. */

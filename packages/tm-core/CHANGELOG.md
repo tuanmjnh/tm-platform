@@ -3,6 +3,13 @@
 
 
 
+
+## 0.3.1
+
+### Patch Changes
+
+- Rebuild for the next pinned release.
+
 ## 0.3.0
 
 ### Minor Changes
