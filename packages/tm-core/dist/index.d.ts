@@ -149,6 +149,64 @@ declare function filterMenuTree<T extends MenuNode>(nodes: T[], hasPermission: (
 
 declare function buildRouteTree<T extends SystemRoute>(flatRoutes: T[]): T[];
 
+/**
+ * Permission evaluation shared by every TM app.
+ *
+ * The capability catalog itself is app data (hub has 53 codes, satellites have
+ * 43 — tenants and AI-provider codes are hub-only), so it stays in each app's
+ * `shared/rbac.ts`. What must not differ is how a granted list is *evaluated*:
+ * wildcard, exact match and legacy aliases have to behave the same in the
+ * sidebar, the route guard and the API, or the menu offers what the server
+ * refuses.
+ */
+interface ModulePermission {
+    module: string;
+    actions: string[];
+}
+/** Minimal route info needed to decide access — explicit permission, never inferred from path. */
+interface RouteAccessEntry {
+    id: string;
+    requiredPermission?: string | null;
+}
+/**
+ * Legacy grant (pre-v1.2 code) -> capabilities it satisfies.
+ *
+ * Dual-read window only (ARCHITECTURE §41 Phase 0.5). One-way on purpose: a new
+ * capability never implies a legacy grant. Delete an entry once no stored role
+ * or user grant uses the legacy code.
+ */
+declare const LEGACY_PERMISSION_ALIASES: Record<string, readonly string[]>;
+/**
+ * The single permission check: wildcard, exact capability, or legacy alias.
+ * Client menu gating and server enforcement both call this so the menu can
+ * never offer something the API rejects.
+ */
+declare function grantsCapability(permissions: readonly string[] | null | undefined, capability: string, aliases?: Record<string, readonly string[]>): boolean;
+/** Full access: permissions contain module `*` with action `*` (e.g. seeded root role). */
+declare function isFullAccessRole(permissions?: ModulePermission[] | null): boolean;
+/** All routes allowed: allowedRoutes contains `*`. */
+declare function hasAllRoutes(allowedRoutes?: string[] | null): boolean;
+/** Flat `module.action` codes from `{ module, actions }` entries (the `*` module is skipped). */
+declare function flattenPermissions(permissions?: ModulePermission[] | null): string[];
+/**
+ * Group flat permission codes (`apps.read`, `apps.logs.read`) back into
+ * `{ module, actions }` entries. Split at the FIRST dot only — actions may
+ * contain dots (e.g. `logs.read`).
+ */
+declare function groupFlatPermissions(flat?: string[] | null): ModulePermission[];
+/**
+ * Accessible Routes are CALCULATED from role permissions + route.requiredPermission —
+ * never stored as an independent authorization source (ARCHITECTURE §1/§4).
+ *
+ * - full-access role -> `['*']`
+ * - route without requiredPermission -> accessible within the app (public scope)
+ * - route with requiredPermission -> accessible iff the role grants that capability
+ *
+ * Evaluated through `grantsCapability`, so a legacy grant keeps its routes
+ * instead of silently losing them when the role rows are re-seeded.
+ */
+declare function computeAccessibleRouteIds(routes: RouteAccessEntry[], permissions?: ModulePermission[] | null, aliases?: Record<string, readonly string[]>): string[];
+
 interface RealisticFingerprint {
     os: 'windows' | 'macos' | 'linux';
     browser_type: string;
@@ -386,4 +444,4 @@ declare function generateUsernameBatch(count: number, options?: UsernameOptions)
 /** Batch of hex keys. The single-key generator lives in `codec/encoding.ts`. */
 declare function generateRandomKeyBatch(count: number, length?: number): string[];
 
-export { AI_TRANSFER_FORMATS, ALL_XFADE_TRANSITIONS, type AiTransferFormat, type AiTransferIssue, type AiTransferMeta, type AiTransferParseOptions, type AiTransferParseResult, type AiTransferRow, type ApiErrorPayload, type BatchPoolOptions, type BatchPoolResult, DEFAULT_PASSWORD_OPTIONS, type DisplayType, type HashAlgorithm, type JwtDecoded, type JwtEncodeOptions, type MenuNode, type PasswordOptions, type PoolItem, type PoolItemStatus, type RealisticFingerprint, type SystemRoute, type TextStats, type Translate, type UsernameOptions, type XfadeTransitionItem, b64urlToBuf, bufToB64url, buildRouteTree, cleanImageUrl, cleanSpaces, cleanTransferValue, countStats, createInflight, decodeAiTransfer, decodeBase64, decodeBase64Safe, decodeBinary, decodeHex, decodeJwt, decodeUrl, decodeUrlSafe, detectAiTransferFormat, detectDisplayType, downloadFile, encodeBase64, encodeBase64Safe, encodeBinary, encodeHex, encodeJwt, encodeUrl, encodeUrlSafe, ensureForwardSlash, escapeHtml, escapeHtmlSafe, escapeRegExp, filterMenuTree, formatDate, formatNumber, formatTimeAgo, generateApiKey, generateEan13, generateEmail, generateHexKey, generateName, generatePassword, generatePasswordBatch, generatePin, generateRandomKey, generateRandomKeyBatch, generateRealisticFingerprint, generateToken, generateUsername, generateUsernameBatch, generateUuid, getApiErrorStatus, getErrorKey, getErrorMessage, getImage, getPresetErrorMessage, isHubConnectionError, isIconify, isImage, isRawSvg, isSpecialImage, md5, minifySvg, numberLines, parseAiTransfer, readCsv, readJson, removeDuplicateLines, removeEmptyLines, removeVietnameseAccents, reverseCharacters, reverseLines, reverseText, rot13, runBatchPool, runHash, sanitizeSvg, serializeAiTransfer, sha1, sha256, sha384, sha512, slugify, sortLinesAsc, sortLinesDesc, toAlternatingCase, toCamelCase, toCapitalize, toCode, toConstantCase, toInverseCase, toKebabCase, toLowerCase, toNormalize, toPascalCase, toSentenceCase, toSlug, toSnakeCase, toUpperCase, unescapeHtml, unescapeHtmlSafe };
+export { AI_TRANSFER_FORMATS, ALL_XFADE_TRANSITIONS, type AiTransferFormat, type AiTransferIssue, type AiTransferMeta, type AiTransferParseOptions, type AiTransferParseResult, type AiTransferRow, type ApiErrorPayload, type BatchPoolOptions, type BatchPoolResult, DEFAULT_PASSWORD_OPTIONS, type DisplayType, type HashAlgorithm, type JwtDecoded, type JwtEncodeOptions, LEGACY_PERMISSION_ALIASES, type MenuNode, type ModulePermission, type PasswordOptions, type PoolItem, type PoolItemStatus, type RealisticFingerprint, type RouteAccessEntry, type SystemRoute, type TextStats, type Translate, type UsernameOptions, type XfadeTransitionItem, b64urlToBuf, bufToB64url, buildRouteTree, cleanImageUrl, cleanSpaces, cleanTransferValue, computeAccessibleRouteIds, countStats, createInflight, decodeAiTransfer, decodeBase64, decodeBase64Safe, decodeBinary, decodeHex, decodeJwt, decodeUrl, decodeUrlSafe, detectAiTransferFormat, detectDisplayType, downloadFile, encodeBase64, encodeBase64Safe, encodeBinary, encodeHex, encodeJwt, encodeUrl, encodeUrlSafe, ensureForwardSlash, escapeHtml, escapeHtmlSafe, escapeRegExp, filterMenuTree, flattenPermissions, formatDate, formatNumber, formatTimeAgo, generateApiKey, generateEan13, generateEmail, generateHexKey, generateName, generatePassword, generatePasswordBatch, generatePin, generateRandomKey, generateRandomKeyBatch, generateRealisticFingerprint, generateToken, generateUsername, generateUsernameBatch, generateUuid, getApiErrorStatus, getErrorKey, getErrorMessage, getImage, getPresetErrorMessage, grantsCapability, groupFlatPermissions, hasAllRoutes, isFullAccessRole, isHubConnectionError, isIconify, isImage, isRawSvg, isSpecialImage, md5, minifySvg, numberLines, parseAiTransfer, readCsv, readJson, removeDuplicateLines, removeEmptyLines, removeVietnameseAccents, reverseCharacters, reverseLines, reverseText, rot13, runBatchPool, runHash, sanitizeSvg, serializeAiTransfer, sha1, sha256, sha384, sha512, slugify, sortLinesAsc, sortLinesDesc, toAlternatingCase, toCamelCase, toCapitalize, toCode, toConstantCase, toInverseCase, toKebabCase, toLowerCase, toNormalize, toPascalCase, toSentenceCase, toSlug, toSnakeCase, toUpperCase, unescapeHtml, unescapeHtmlSafe };

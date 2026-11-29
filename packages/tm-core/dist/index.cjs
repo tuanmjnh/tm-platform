@@ -23,12 +23,14 @@ __export(index_exports, {
   AI_TRANSFER_FORMATS: () => AI_TRANSFER_FORMATS,
   ALL_XFADE_TRANSITIONS: () => ALL_XFADE_TRANSITIONS,
   DEFAULT_PASSWORD_OPTIONS: () => DEFAULT_PASSWORD_OPTIONS,
+  LEGACY_PERMISSION_ALIASES: () => LEGACY_PERMISSION_ALIASES,
   b64urlToBuf: () => b64urlToBuf,
   bufToB64url: () => bufToB64url,
   buildRouteTree: () => buildRouteTree,
   cleanImageUrl: () => cleanImageUrl,
   cleanSpaces: () => cleanSpaces,
   cleanTransferValue: () => cleanTransferValue,
+  computeAccessibleRouteIds: () => computeAccessibleRouteIds,
   countStats: () => countStats,
   createInflight: () => createInflight,
   decodeAiTransfer: () => decodeAiTransfer,
@@ -54,6 +56,7 @@ __export(index_exports, {
   escapeHtmlSafe: () => escapeHtmlSafe,
   escapeRegExp: () => escapeRegExp,
   filterMenuTree: () => filterMenuTree,
+  flattenPermissions: () => flattenPermissions,
   formatDate: () => formatDate,
   formatNumber: () => formatNumber,
   formatTimeAgo: () => formatTimeAgo,
@@ -77,6 +80,10 @@ __export(index_exports, {
   getErrorMessage: () => getErrorMessage,
   getImage: () => getImage,
   getPresetErrorMessage: () => getPresetErrorMessage,
+  grantsCapability: () => grantsCapability,
+  groupFlatPermissions: () => groupFlatPermissions,
+  hasAllRoutes: () => hasAllRoutes,
+  isFullAccessRole: () => isFullAccessRole,
   isHubConnectionError: () => isHubConnectionError,
   isIconify: () => isIconify,
   isImage: () => isImage,
@@ -698,6 +705,65 @@ function buildRouteTree(flatRoutes) {
     }
   }
   return roots;
+}
+
+// src/rbac/index.ts
+var LEGACY_PERMISSION_ALIASES = {
+  "media.write": ["media.upload"],
+  "users.manage": ["users.create", "users.update", "users.delete"],
+  "logs.read": ["apps.logs.read"],
+  // Website role seeds granted granular content actions before `content.write`
+  // existed; keep those sessions working until the roles are re-seeded.
+  "content:read": ["content.read"],
+  "content.create": ["content.write"],
+  "content:create": ["content.write"],
+  "content.update": ["content.write"],
+  "content:update": ["content.write"],
+  "content.delete": ["content.write"],
+  "content:delete": ["content.write"],
+  "content.publish": ["content.write"],
+  "content:publish": ["content.write"]
+};
+function grantsCapability(permissions, capability, aliases = LEGACY_PERMISSION_ALIASES) {
+  if (!permissions?.length) return false;
+  if (permissions.includes("*") || permissions.includes(capability)) return true;
+  return permissions.some((p) => aliases[p]?.includes(capability));
+}
+function isFullAccessRole(permissions) {
+  return (permissions || []).some((p) => p.module === "*" && (p.actions.includes("*") || p.actions.length === 0));
+}
+function hasAllRoutes(allowedRoutes) {
+  return (allowedRoutes || []).includes("*");
+}
+function flattenPermissions(permissions) {
+  const flat = [];
+  for (const p of permissions || []) {
+    if (p.module === "*") continue;
+    for (const a of p.actions) flat.push(`${p.module}.${a}`);
+  }
+  return flat;
+}
+function groupFlatPermissions(flat) {
+  const grouped = /* @__PURE__ */ new Map();
+  for (const code of flat || []) {
+    const idx = code.indexOf(".");
+    if (idx <= 0) continue;
+    const module2 = code.slice(0, idx);
+    const action = code.slice(idx + 1);
+    const list = grouped.get(module2);
+    if (!list) grouped.set(module2, [action]);
+    else if (!list.includes(action)) list.push(action);
+  }
+  return Array.from(grouped.entries()).map(([module2, actions]) => ({ module: module2, actions }));
+}
+function computeAccessibleRouteIds(routes, permissions, aliases = LEGACY_PERMISSION_ALIASES) {
+  if (isFullAccessRole(permissions)) return ["*"];
+  const flat = flattenPermissions(permissions);
+  const ids = [];
+  for (const r of routes) {
+    if (!r.requiredPermission || grantsCapability(flat, r.requiredPermission, aliases)) ids.push(r.id);
+  }
+  return ids;
 }
 
 // src/codec/fingerprint.ts
@@ -1810,12 +1876,14 @@ function generateRandomKeyBatch(count, length = 64) {
   AI_TRANSFER_FORMATS,
   ALL_XFADE_TRANSITIONS,
   DEFAULT_PASSWORD_OPTIONS,
+  LEGACY_PERMISSION_ALIASES,
   b64urlToBuf,
   bufToB64url,
   buildRouteTree,
   cleanImageUrl,
   cleanSpaces,
   cleanTransferValue,
+  computeAccessibleRouteIds,
   countStats,
   createInflight,
   decodeAiTransfer,
@@ -1841,6 +1909,7 @@ function generateRandomKeyBatch(count, length = 64) {
   escapeHtmlSafe,
   escapeRegExp,
   filterMenuTree,
+  flattenPermissions,
   formatDate,
   formatNumber,
   formatTimeAgo,
@@ -1864,6 +1933,10 @@ function generateRandomKeyBatch(count, length = 64) {
   getErrorMessage,
   getImage,
   getPresetErrorMessage,
+  grantsCapability,
+  groupFlatPermissions,
+  hasAllRoutes,
+  isFullAccessRole,
   isHubConnectionError,
   isIconify,
   isImage,
