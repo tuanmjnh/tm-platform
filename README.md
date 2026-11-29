@@ -221,6 +221,8 @@ Not built: `tm-nuxt`, `tm-auth`, `tm-db-*` adapters, a shared admin package. See
 - `tm-ui` declares `@tuanmjnh/tm-core` as a peer at `^0.2.0`; `tm-core` is
   `0.4.0`, and a caret range does not include `0.4.x`. Pinned-commit installs work;
   a registry install warns. Fixing it is a `tm-ui` release.
-- `examples/nuxt4-app` pins `tm-ai-client` at `^0.2.1` while the current version is
-  `0.4.2`. The example is not kept in lockstep on purpose.
-- CI does not `npm pack` the tarballs; run `pack:dry` before a registry publish.
+- `examples/nuxt4-app` pins `tm-ai-client` at `^0.4.2` and is not kept in lockstep
+  with the packages on purpose — it reads as a shape, not a version reference.
+
+CI enforces `pnpm pack:verify`, so a tarball that loses its entry point fails
+before a publish rather than after one.

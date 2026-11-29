@@ -77,14 +77,16 @@ benefit. Three consumers (`tm-websites/tm-cms`, `tm-websites cms-base`,
 
 ## Verifying packed artifacts
 
-CI runs `pnpm build` and `pnpm test`, which proves the workspace builds. It does
-**not** `npm pack` the tarball, so it cannot prove what a consumer receives.
-
-Before a registry publish, check the tarball:
+CI runs `pnpm build` and `pnpm test`, which proves the workspace builds, and then
+`pnpm pack:verify`, which proves what a consumer receives:
 
 ```bash
-pnpm --filter @tuanmjnh/tm-core pack:dry
+pnpm pack:verify   # npm pack every package, extract, import the entry point
 ```
+
+It asserts each tarball contains its `main`/`module`/`types` and every declared
+export subpath, that the packed entry point imports, and that no package's `src/`
+names an app alias. It runs in CI after `pnpm build`.
 
 `docs/installing-packages.md` explains why the tarball layout differs from the
 repository layout (`dist/package.json`, not the root manifest).

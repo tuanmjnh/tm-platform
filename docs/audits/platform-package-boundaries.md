@@ -79,11 +79,16 @@ This is why `tm-ui` needs only `filterMenuTree` from `tm-core` and no catalog.
 | Build of every package | `.github/workflows/ci.yml` → `pnpm build` | A package imports something it cannot resolve |
 | Typecheck of every package | `.github/workflows/ci.yml` → `pnpm typecheck` | A public type drifts from its implementation |
 | Unit tests | `.github/workflows/ci.yml` → `pnpm test` | Behaviour regresses |
+| Tarball contents | `.github/workflows/ci.yml` → `pnpm pack:verify` | A packed tarball lacks its `main`/`module`/`types` or an export subpath |
+| Packed entry imports | `.github/workflows/ci.yml` → `pnpm pack:verify` | The built output cannot be imported after extraction |
+| App-alias import in a package | `.github/workflows/ci.yml` → `pnpm pack:verify` | A package's `src/` imports `#shared`, `~/`, `@/` or `~~/` |
+| Example app build | `.github/workflows/ci.yml` → `pnpm --dir examples/nuxt4-app run build` | The one registry consumer stops building |
 | Engine host-API ban | `.github/workflows/ci.yml` → `pnpm --dir packages/tm-cut-core run check` | `tm-cut-core` imports `vue`, `nuxt`, `electron`, a Node builtin or a browser global |
 
-Not yet enforced in CI, and therefore not claimed here: `npm pack` verification
-of the tarball contents, and an automated check that a package's `src/` never
-imports an app path.
+`pnpm pack:verify` packs each package from `dist/`, extracts the tarball under
+`packages/<pkg>/.pack-smoke/` (so node finds the peers without installing),
+imports the packed entry point and asserts the declared exports are present. It
+also fails on a package whose `src/` names an app alias.
 
 ## Known gaps
 

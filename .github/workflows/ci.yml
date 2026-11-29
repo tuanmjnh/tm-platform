@@ -24,8 +24,16 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm build
       - run: pnpm test
+      # What a consumer receives. `build` and `test` run against `src/` and
+      # against `dist/` in place, so neither can see a tarball that lost its
+      # entry point on the way through `files`.
+      - run: pnpm pack:verify
       # Architecture boundary of the video engine: no vue, nuxt, electron, node
       # builtins or browser globals. `pnpm test` does not run it, and the app
       # that consumes the engine cannot run it either — its checkout has no
       # sibling copy of this repository.
       - run: pnpm --dir packages/tm-cut-core run check
+      # The example is the only consumer that installs from the registry rather
+      # than a pinned commit, so it catches a tarball that resolves but does not
+      # run.
+      - run: pnpm --dir examples/nuxt4-app run build

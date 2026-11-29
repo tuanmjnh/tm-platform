@@ -9,9 +9,11 @@ follows: **a green run that exercises nothing is worse than a red one.**
 |---|---|---|
 | Unit (`packages/*/tests`, `node --test`) | every CI push | A wrong branch, a wrong sort, a wrong alias |
 | Purity/boundary (`tm-cut-core` `check`) | every CI push | A host API leaking into a pure engine |
+| Tarball (`scripts/pack-verify.mjs`) | every CI push | A packed package missing its entry point, or importing an app alias |
 | App specs (`tests/` in each app) | per app | Server policy, seed projection, request shapes |
 | Typecheck (`pnpm typecheck`) | every CI push | A public type drifting from its implementation |
 | Build (`pnpm build`) | every CI push | A package that cannot be consumed |
+| Example build (`examples/nuxt4-app`) | every CI push | The registry consumer stops building |
 
 There is **no integration harness** that boots a Nuxt app and drives the UI.
 Verification for that is manual: `pnpm dev`, click through the page. Do not claim
@@ -25,6 +27,7 @@ In `tm-platform`:
 pnpm test                       # every package
 pnpm typecheck                  # every package
 pnpm build                      # every package, writes dist/
+pnpm pack:verify                # pack, extract, import every tarball
 pnpm --filter @tuanmjnh/tm-core test
 pnpm --dir packages/tm-cut-core run check     # host-API ban
 ```
@@ -75,6 +78,7 @@ assertion; find out whether the i18n key or the refresh fixture is stale first.
 
 - No coverage threshold is enforced. A threshold on a package with three
   functions is theatre; the value is in the case, not the percentage.
-- No `npm pack` verification in CI — see the release checklist.
 - No browser-side test of `useMenuTree`'s reactivity. It is a one-line wrapper;
   the risk lives in the caller's `hasPermission`.
+- The tarball gate proves an entry point imports; it does not exercise what the
+  export does. A behavioural test still belongs next to the code.

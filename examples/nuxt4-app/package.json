@@ -11,7 +11,7 @@
     "test": "node --test \"tests/**/*.test.mjs\""
   },
   "dependencies": {
-    "@tuanmjnh/tm-ai-client": "^0.2.1",
+    "@tuanmjnh/tm-ai-client": "^0.4.2",
     "@tuanmjnh/tm-types": "^0.1.0"
   },
   "devDependencies": {

@@ -15,8 +15,8 @@ importers:
   examples/nuxt4-app:
     dependencies:
       '@tuanmjnh/tm-ai-client':
-        specifier: ^0.2.1
-        version: 0.2.1
+        specifier: ^0.4.2
+        version: 0.4.2
       '@tuanmjnh/tm-types':
         specifier: ^0.1.0
         version: 0.1.0
@@ -1689,8 +1689,8 @@ packages:
       y-protocols: ^1.0.1
       yjs: ^13.6.13
 
-  '@tuanmjnh/tm-ai-client@0.2.1':
-    resolution: {integrity: sha512-vSZgqu3VhQb/bXYadICw9C5FQRUqVhXmtylSS7puNIEdSQPPr8nfvoy8ledXMgMkXLo7fyoCj7dMGVre+SBsyQ==}
+  '@tuanmjnh/tm-ai-client@0.4.2':
+    resolution: {integrity: sha512-2cqmymcP+JgtWS+EFHmZeJiNLBChD3WXLU+Pj3IU70mgXrMDoo+0aLLP/unGgyNI6kOCU9pPTE4nX4uGn/7lEg==}
 
   '@tuanmjnh/tm-types@0.1.0':
     resolution: {integrity: sha512-Gdf1MLCO8C2OGSC9CjyzQShDtJrzLOoUedNCXQZ6n3LpliZxJItD4L636W3TsVi09pZwTGeQ1AHtUjY7+nA5YA==}
@@ -6314,7 +6314,7 @@ snapshots:
       y-protocols: 1.0.7(yjs@13.6.33)
       yjs: 13.6.33
 
-  '@tuanmjnh/tm-ai-client@0.2.1': {}
+  '@tuanmjnh/tm-ai-client@0.4.2': {}
 
   '@tuanmjnh/tm-types@0.1.0': {}
 

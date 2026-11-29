@@ -92,7 +92,8 @@ Do not add a package to `dependencies` and assume it works in both runtimes; run
 ## Runnable example
 
 [`examples/nuxt4-app`](../examples/nuxt4-app) is a minimal Nuxt 4 app that calls
-`tm-ai-client` from a server route and runs one test. Its pins are deliberately
-independent of the apps (`^0.2.1` for `tm-ai-client`) and it is **not** kept in
-lockstep — read it as a shape, not as a version reference. Updating its pins is
-on the release checklist.
+`tm-ai-client` from a server route and runs one test. It installs from the npm
+registry (`^0.4.2`) rather than a pinned commit, so it is **not** kept in lockstep
+with the packages in this repository — read it as a shape, not as a version
+reference. CI builds it, which is what catches a published tarball that resolves
+but does not run.
