@@ -33,6 +33,7 @@ const APPS = [
   { name: 'tm-hub', dir: '../tm-hub' },
   { name: 'tm-tools', dir: '../tm-tools' },
   { name: 'tm-studio', dir: '../tm-studio' },
+  { name: 'tm-trading', dir: '../tm-trading' },
   { name: 'tm-websites/tm-cms', dir: '../tm-websites/tm-cms' },
   { name: 'tm-websites/cms-base', dir: '../tm-websites/tm-shared/nuxt-layers/cms-base' },
   { name: 'tm-social-hub', dir: '../tm-social-hub/apps/extension' }
