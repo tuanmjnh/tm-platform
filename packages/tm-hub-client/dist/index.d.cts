@@ -117,7 +117,9 @@ interface HubDeviceAwareAuthResponse extends HubAuthResponse {
     /** Present only when the host requested it and the app policy allows it. */
     deviceCredential?: HubIssuedServiceCredential;
 }
-type Capability = 'apps.read' | 'apps.create' | 'apps.update' | 'apps.delete' | 'apps.rotateSecret' | 'apps.logs.read' | 'configs.read' | 'configs.write' | 'configs.export' | 'media.read' | 'media.upload' | 'media.delete' | 'media.export' | 'notifications.read' | 'notifications.send' | 'notifications.manage' | 'notifications.export' | 'mail.send' | 'mail.manage' | 'mail.analytics.read' | 'users.read' | 'users.create' | 'users.update' | 'users.delete' | 'users.export' | 'users.import' | 'roles.read' | 'roles.manage' | 'routes.read' | 'routes.manage' | 'permissions.read' | 'permissions.create' | 'permissions.update' | 'permissions.delete' | 'permissions.manage' | 'tenants.read' | 'tenants.manage' | 'platform.apps.manage' | 'platform.crossapp.read' | 'platform.crossapp.write' | 'platform.audit.read' | 'connections.read' | 'connections.write' | 'imports.read' | 'imports.write'
+type Capability = 'apps.read' | 'apps.create' | 'apps.update' | 'apps.delete' | 'apps.rotateSecret' | 'apps.logs.read' | 'configs.read' | 'configs.write' | 'configs.export' | 'media.read' | 'media.upload' | 'media.delete' | 'media.export' | 'notifications.read' | 'notifications.send' | 'notifications.manage' | 'notifications.export' | 'mail.send' | 'mail.manage' | 'mail.analytics.read' | 'users.read' | 'users.create' | 'users.update' | 'users.delete' | 'users.export' | 'users.import' | 'roles.read' | 'roles.manage' | 'routes.read' | 'routes.manage' | 'permissions.read' | 'permissions.create' | 'permissions.update' | 'permissions.delete' | 'permissions.manage' | 'tenants.read' | 'tenants.create' | 'tenants.update' | 'tenants.delete' | 'platform.apps.manage' | 'platform.crossapp.read' | 'platform.crossapp.write' | 'platform.audit.read' | 'connections.read' | 'connections.write' | 'content.read' | 'content.write' | 'ai.providers.read' | 'ai.providers.write' | 'ai.connections.write' | 'ai.discover' | 'imports.read' | 'imports.write'
+/** @deprecated never existed in the hub catalog; use `tenants.create` / `tenants.update` / `tenants.delete` */
+ | 'tenants.manage'
 /** @deprecated use `media.upload` */
  | 'media.write'
 /** @deprecated use `users.create` / `users.update` / `users.delete` */
@@ -1676,11 +1678,11 @@ declare class HubClient {
         }) => Promise<HubResponse<HubTenant[]>>;
         /** Get tenant details by tenantId. */
         get: (tenantId: string) => Promise<HubResponse<HubTenant>>;
-        /** Create a new tenant. Requires tenants.manage or root. */
+        /** Create a new tenant. Requires tenants.create or root. */
         create: (data: HubCreateTenantInput) => Promise<HubResponse<HubTenant>>;
         /** Update tenant properties or status. */
         update: (tenantId: string, data: HubUpdateTenantInput) => Promise<HubResponse<HubTenant>>;
-        /** Delete a tenant. Requires tenants.manage or root. */
+        /** Delete a tenant. Requires tenants.delete or root. */
         delete: (tenantId: string) => Promise<HubResponse<void>>;
         /** Get apps assigned to this tenant. */
         getApps: (tenantId: string) => Promise<HubResponse<HubApp[]>>;

@@ -39,16 +39,24 @@ var PLATFORM_PORTS = {
 };
 
 // src/client.ts
-var CAPABILITY_ALIASES = {
+var LEGACY_PERMISSION_ALIASES = {
   "media.write": ["media.upload"],
-  "media.upload": ["media.write"],
   "users.manage": ["users.create", "users.update", "users.delete"],
-  "users.create": ["users.manage"],
-  "users.update": ["users.manage"],
-  "users.delete": ["users.manage"],
   "logs.read": ["apps.logs.read"],
-  "apps.logs.read": ["logs.read"]
+  "content:read": ["content.read"],
+  "content.create": ["content.write"],
+  "content:create": ["content.write"],
+  "content.update": ["content.write"],
+  "content:update": ["content.write"],
+  "content.delete": ["content.write"],
+  "content:delete": ["content.write"],
+  "content.publish": ["content.write"],
+  "content:publish": ["content.write"]
 };
+function grantsCapability(permissions, capability) {
+  if (permissions.includes("*") || permissions.includes(capability)) return true;
+  return permissions.some((p) => LEGACY_PERMISSION_ALIASES[p]?.includes(capability));
+}
 var HubClient = class {
   baseUrl;
   appId;
@@ -521,7 +529,7 @@ var HubClient = class {
     get: (tenantId) => {
       return this.request(`/api/v1/tenants/${encodeURIComponent(tenantId)}`);
     },
-    /** Create a new tenant. Requires tenants.manage or root. */
+    /** Create a new tenant. Requires tenants.create or root. */
     create: (data) => {
       return this.request("/api/v1/tenants", {
         method: "POST",
@@ -535,7 +543,7 @@ var HubClient = class {
         body: data
       });
     },
-    /** Delete a tenant. Requires tenants.manage or root. */
+    /** Delete a tenant. Requires tenants.delete or root. */
     delete: (tenantId) => {
       return this.request(`/api/v1/tenants/${encodeURIComponent(tenantId)}`, {
         method: "DELETE"
@@ -1640,10 +1648,7 @@ var HubClient = class {
     has: (capability) => {
       const perms = this.cachedPermissions;
       if (!perms) return false;
-      if (perms.includes("*")) return true;
-      if (perms.includes(capability)) return true;
-      const aliases = CAPABILITY_ALIASES[capability] || [];
-      return aliases.some((a) => perms.includes(a));
+      return grantsCapability(perms, capability);
     },
     canAccessApp: (targetAppId) => {
       if (!targetAppId || targetAppId === this.appId) return true;

@@ -145,16 +145,30 @@ import type {
 } from './types'
 import { DEFAULT_HUB_URL } from './types'
 
-/** Dual-read aliases (mirror tm-hub authz.LEGACY_PERMISSION_ALIASES). */
-const CAPABILITY_ALIASES: Record<string, string[]> = {
+/**
+ * Legacy grant (pre-v1.2 code) -> capabilities it satisfies.
+ * Mirror of tm-hub `shared/rbac.ts` LEGACY_PERMISSION_ALIASES — keep in sync.
+ * One-way on purpose: a new capability never implies a legacy grant.
+ */
+const LEGACY_PERMISSION_ALIASES: Record<string, readonly string[]> = {
   'media.write': ['media.upload'],
-  'media.upload': ['media.write'],
   'users.manage': ['users.create', 'users.update', 'users.delete'],
-  'users.create': ['users.manage'],
-  'users.update': ['users.manage'],
-  'users.delete': ['users.manage'],
   'logs.read': ['apps.logs.read'],
-  'apps.logs.read': ['logs.read']
+  'content:read': ['content.read'],
+  'content.create': ['content.write'],
+  'content:create': ['content.write'],
+  'content.update': ['content.write'],
+  'content:update': ['content.write'],
+  'content.delete': ['content.write'],
+  'content:delete': ['content.write'],
+  'content.publish': ['content.write'],
+  'content:publish': ['content.write']
+}
+
+/** Wildcard, exact capability, or a legacy grant that satisfies it. */
+function grantsCapability(permissions: readonly string[], capability: string): boolean {
+  if (permissions.includes('*') || permissions.includes(capability)) return true
+  return permissions.some(p => LEGACY_PERMISSION_ALIASES[p]?.includes(capability))
 }
 
 export class HubClient {
@@ -669,7 +683,7 @@ export class HubClient {
     get: (tenantId: string) => {
       return this.request<HubResponse<HubTenant>>(`/api/v1/tenants/${encodeURIComponent(tenantId)}`)
     },
-    /** Create a new tenant. Requires tenants.manage or root. */
+    /** Create a new tenant. Requires tenants.create or root. */
     create: (data: HubCreateTenantInput) => {
       return this.request<HubResponse<HubTenant>>('/api/v1/tenants', {
         method: 'POST',
@@ -683,7 +697,7 @@ export class HubClient {
         body: data as any
       })
     },
-    /** Delete a tenant. Requires tenants.manage or root. */
+    /** Delete a tenant. Requires tenants.delete or root. */
     delete: (tenantId: string) => {
       return this.request<HubResponse<void>>(`/api/v1/tenants/${encodeURIComponent(tenantId)}`, {
         method: 'DELETE'
@@ -1828,10 +1842,7 @@ export class HubClient {
     has: (capability: Capability): boolean => {
       const perms = this.cachedPermissions
       if (!perms) return false
-      if (perms.includes('*')) return true
-      if (perms.includes(capability)) return true
-      const aliases = CAPABILITY_ALIASES[capability] || []
-      return aliases.some(a => perms.includes(a))
+      return grantsCapability(perms, capability)
     },
     canAccessApp: (targetAppId: string): boolean => {
       if (!targetAppId || targetAppId === this.appId) return true
