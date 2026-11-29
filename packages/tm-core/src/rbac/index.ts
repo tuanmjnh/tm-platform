@@ -99,6 +99,60 @@ export function groupFlatPermissions(flat?: string[] | null): ModulePermission[]
 }
 
 /**
+ * The claims a grant check reads. Both token shapes in use are accepted:
+ * hub tokens carry `roles: ['root', …]`, legacy locally-issued tokens carry
+ * `role: 'root'`. Reading only one shape silently ignores the other's root
+ * sessions.
+ */
+export interface GrantClaims {
+  role?: string
+  roles?: string[] | null
+  permissions?: string[] | null
+}
+
+/** Root: the role name, or the `*` wildcard. Kept as claims-only so it stays pure. */
+export function isRootClaims(claims: GrantClaims | null | undefined): boolean {
+  if (!claims) return false
+  return claims.role === 'root'
+    || (Array.isArray(claims.roles) && claims.roles.includes('root'))
+    || (Array.isArray(claims.permissions) && claims.permissions.includes('*'))
+}
+
+/**
+ * One capability check for a request: root short-circuits, then the shared
+ * evaluator. Server routes and client menus call this so a menu can never offer
+ * something the API refuses.
+ */
+export function hasCapability(
+  claims: GrantClaims | null | undefined,
+  capability: string,
+  aliases: Record<string, readonly string[]> = LEGACY_PERMISSION_ALIASES
+): boolean {
+  if (isRootClaims(claims)) return true
+  return grantsCapability(claims?.permissions, capability, aliases)
+}
+
+/** Any of `capabilities` granted. */
+export function hasAnyCapability(claims: GrantClaims | null | undefined, capabilities: string[]): boolean {
+  return capabilities.some(c => hasCapability(claims, c))
+}
+
+/** All of `capabilities` granted. */
+export function hasAllCapabilities(claims: GrantClaims | null | undefined, capabilities: string[]): boolean {
+  return capabilities.every(c => hasCapability(claims, c))
+}
+
+/**
+ * A token belongs to exactly one app unless it is root/wildcard. Cross-app
+ * grants are carried as explicit capabilities, never inferred.
+ */
+export function canAccessApp(claims: GrantClaims | null | undefined, targetAppId: string, claimsAppId?: string): boolean {
+  if (!claims) return false
+  if (isRootClaims(claims)) return true
+  return !!claimsAppId && claimsAppId === targetAppId
+}
+
+/**
  * Accessible Routes are CALCULATED from role permissions + route.requiredPermission —
  * never stored as an independent authorization source (ARCHITECTURE §1/§4).
  *

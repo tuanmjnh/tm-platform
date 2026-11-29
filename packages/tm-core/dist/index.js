@@ -622,6 +622,25 @@ function groupFlatPermissions(flat) {
   }
   return Array.from(grouped.entries()).map(([module, actions]) => ({ module, actions }));
 }
+function isRootClaims(claims) {
+  if (!claims) return false;
+  return claims.role === "root" || Array.isArray(claims.roles) && claims.roles.includes("root") || Array.isArray(claims.permissions) && claims.permissions.includes("*");
+}
+function hasCapability(claims, capability, aliases = LEGACY_PERMISSION_ALIASES) {
+  if (isRootClaims(claims)) return true;
+  return grantsCapability(claims?.permissions, capability, aliases);
+}
+function hasAnyCapability(claims, capabilities) {
+  return capabilities.some((c) => hasCapability(claims, c));
+}
+function hasAllCapabilities(claims, capabilities) {
+  return capabilities.every((c) => hasCapability(claims, c));
+}
+function canAccessApp(claims, targetAppId, claimsAppId) {
+  if (!claims) return false;
+  if (isRootClaims(claims)) return true;
+  return !!claimsAppId && claimsAppId === targetAppId;
+}
 function computeAccessibleRouteIds(routes, permissions, aliases = LEGACY_PERMISSION_ALIASES) {
   if (isFullAccessRole(permissions)) return ["*"];
   const flat = flattenPermissions(permissions);
@@ -1745,6 +1764,7 @@ export {
   b64urlToBuf,
   bufToB64url,
   buildRouteTree,
+  canAccessApp,
   cleanImageUrl,
   cleanSpaces,
   cleanTransferValue,
@@ -1800,12 +1820,16 @@ export {
   getPresetErrorMessage,
   grantsCapability,
   groupFlatPermissions,
+  hasAllCapabilities,
   hasAllRoutes,
+  hasAnyCapability,
+  hasCapability,
   isFullAccessRole,
   isHubConnectionError,
   isIconify,
   isImage,
   isRawSvg,
+  isRootClaims,
   isSpecialImage,
   md5,
   minifySvg,

@@ -194,6 +194,34 @@ declare function flattenPermissions(permissions?: ModulePermission[] | null): st
  */
 declare function groupFlatPermissions(flat?: string[] | null): ModulePermission[];
 /**
+ * The claims a grant check reads. Both token shapes in use are accepted:
+ * hub tokens carry `roles: ['root', …]`, legacy locally-issued tokens carry
+ * `role: 'root'`. Reading only one shape silently ignores the other's root
+ * sessions.
+ */
+interface GrantClaims {
+    role?: string;
+    roles?: string[] | null;
+    permissions?: string[] | null;
+}
+/** Root: the role name, or the `*` wildcard. Kept as claims-only so it stays pure. */
+declare function isRootClaims(claims: GrantClaims | null | undefined): boolean;
+/**
+ * One capability check for a request: root short-circuits, then the shared
+ * evaluator. Server routes and client menus call this so a menu can never offer
+ * something the API refuses.
+ */
+declare function hasCapability(claims: GrantClaims | null | undefined, capability: string, aliases?: Record<string, readonly string[]>): boolean;
+/** Any of `capabilities` granted. */
+declare function hasAnyCapability(claims: GrantClaims | null | undefined, capabilities: string[]): boolean;
+/** All of `capabilities` granted. */
+declare function hasAllCapabilities(claims: GrantClaims | null | undefined, capabilities: string[]): boolean;
+/**
+ * A token belongs to exactly one app unless it is root/wildcard. Cross-app
+ * grants are carried as explicit capabilities, never inferred.
+ */
+declare function canAccessApp(claims: GrantClaims | null | undefined, targetAppId: string, claimsAppId?: string): boolean;
+/**
  * Accessible Routes are CALCULATED from role permissions + route.requiredPermission —
  * never stored as an independent authorization source (ARCHITECTURE §1/§4).
  *
@@ -443,4 +471,4 @@ declare function generateUsernameBatch(count: number, options?: UsernameOptions)
 /** Batch of hex keys. The single-key generator lives in `codec/encoding.ts`. */
 declare function generateRandomKeyBatch(count: number, length?: number): string[];
 
-export { AI_TRANSFER_FORMATS, ALL_XFADE_TRANSITIONS, type AiTransferFormat, type AiTransferIssue, type AiTransferMeta, type AiTransferParseOptions, type AiTransferParseResult, type AiTransferRow, type ApiErrorPayload, type BatchPoolOptions, type BatchPoolResult, DEFAULT_PASSWORD_OPTIONS, type DisplayType, type HashAlgorithm, type JwtDecoded, type JwtEncodeOptions, LEGACY_PERMISSION_ALIASES, type MenuNode, type ModulePermission, type PasswordOptions, type PoolItem, type PoolItemStatus, type RealisticFingerprint, type RouteAccessEntry, type SystemRoute, type TextStats, type Translate, type UsernameOptions, type XfadeTransitionItem, b64urlToBuf, bufToB64url, buildRouteTree, cleanImageUrl, cleanSpaces, cleanTransferValue, computeAccessibleRouteIds, countStats, createInflight, decodeAiTransfer, decodeBase64, decodeBase64Safe, decodeBinary, decodeHex, decodeJwt, decodeUrl, decodeUrlSafe, detectAiTransferFormat, detectDisplayType, downloadFile, encodeBase64, encodeBase64Safe, encodeBinary, encodeHex, encodeJwt, encodeUrl, encodeUrlSafe, ensureForwardSlash, escapeHtml, escapeHtmlSafe, escapeRegExp, filterMenuTree, flattenPermissions, formatDate, formatNumber, formatTimeAgo, generateApiKey, generateEan13, generateEmail, generateHexKey, generateName, generatePassword, generatePasswordBatch, generatePin, generateRandomKey, generateRandomKeyBatch, generateRealisticFingerprint, generateToken, generateUsername, generateUsernameBatch, generateUuid, getApiErrorStatus, getErrorKey, getErrorMessage, getImage, getPresetErrorMessage, grantsCapability, groupFlatPermissions, hasAllRoutes, isFullAccessRole, isHubConnectionError, isIconify, isImage, isRawSvg, isSpecialImage, md5, minifySvg, numberLines, parseAiTransfer, readCsv, readJson, removeDuplicateLines, removeEmptyLines, removeVietnameseAccents, reverseCharacters, reverseLines, reverseText, rot13, runBatchPool, runHash, sanitizeSvg, serializeAiTransfer, sha1, sha256, sha384, sha512, slugify, sortLinesAsc, sortLinesDesc, toAlternatingCase, toCamelCase, toCapitalize, toCode, toConstantCase, toInverseCase, toKebabCase, toLowerCase, toNormalize, toPascalCase, toSentenceCase, toSlug, toSnakeCase, toUpperCase, unescapeHtml, unescapeHtmlSafe };
+export { AI_TRANSFER_FORMATS, ALL_XFADE_TRANSITIONS, type AiTransferFormat, type AiTransferIssue, type AiTransferMeta, type AiTransferParseOptions, type AiTransferParseResult, type AiTransferRow, type ApiErrorPayload, type BatchPoolOptions, type BatchPoolResult, DEFAULT_PASSWORD_OPTIONS, type DisplayType, type GrantClaims, type HashAlgorithm, type JwtDecoded, type JwtEncodeOptions, LEGACY_PERMISSION_ALIASES, type MenuNode, type ModulePermission, type PasswordOptions, type PoolItem, type PoolItemStatus, type RealisticFingerprint, type RouteAccessEntry, type SystemRoute, type TextStats, type Translate, type UsernameOptions, type XfadeTransitionItem, b64urlToBuf, bufToB64url, buildRouteTree, canAccessApp, cleanImageUrl, cleanSpaces, cleanTransferValue, computeAccessibleRouteIds, countStats, createInflight, decodeAiTransfer, decodeBase64, decodeBase64Safe, decodeBinary, decodeHex, decodeJwt, decodeUrl, decodeUrlSafe, detectAiTransferFormat, detectDisplayType, downloadFile, encodeBase64, encodeBase64Safe, encodeBinary, encodeHex, encodeJwt, encodeUrl, encodeUrlSafe, ensureForwardSlash, escapeHtml, escapeHtmlSafe, escapeRegExp, filterMenuTree, flattenPermissions, formatDate, formatNumber, formatTimeAgo, generateApiKey, generateEan13, generateEmail, generateHexKey, generateName, generatePassword, generatePasswordBatch, generatePin, generateRandomKey, generateRandomKeyBatch, generateRealisticFingerprint, generateToken, generateUsername, generateUsernameBatch, generateUuid, getApiErrorStatus, getErrorKey, getErrorMessage, getImage, getPresetErrorMessage, grantsCapability, groupFlatPermissions, hasAllCapabilities, hasAllRoutes, hasAnyCapability, hasCapability, isFullAccessRole, isHubConnectionError, isIconify, isImage, isRawSvg, isRootClaims, isSpecialImage, md5, minifySvg, numberLines, parseAiTransfer, readCsv, readJson, removeDuplicateLines, removeEmptyLines, removeVietnameseAccents, reverseCharacters, reverseLines, reverseText, rot13, runBatchPool, runHash, sanitizeSvg, serializeAiTransfer, sha1, sha256, sha384, sha512, slugify, sortLinesAsc, sortLinesDesc, toAlternatingCase, toCamelCase, toCapitalize, toCode, toConstantCase, toInverseCase, toKebabCase, toLowerCase, toNormalize, toPascalCase, toSentenceCase, toSlug, toSnakeCase, toUpperCase, unescapeHtml, unescapeHtmlSafe };

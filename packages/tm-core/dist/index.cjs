@@ -27,6 +27,7 @@ __export(index_exports, {
   b64urlToBuf: () => b64urlToBuf,
   bufToB64url: () => bufToB64url,
   buildRouteTree: () => buildRouteTree,
+  canAccessApp: () => canAccessApp,
   cleanImageUrl: () => cleanImageUrl,
   cleanSpaces: () => cleanSpaces,
   cleanTransferValue: () => cleanTransferValue,
@@ -82,12 +83,16 @@ __export(index_exports, {
   getPresetErrorMessage: () => getPresetErrorMessage,
   grantsCapability: () => grantsCapability,
   groupFlatPermissions: () => groupFlatPermissions,
+  hasAllCapabilities: () => hasAllCapabilities,
   hasAllRoutes: () => hasAllRoutes,
+  hasAnyCapability: () => hasAnyCapability,
+  hasCapability: () => hasCapability,
   isFullAccessRole: () => isFullAccessRole,
   isHubConnectionError: () => isHubConnectionError,
   isIconify: () => isIconify,
   isImage: () => isImage,
   isRawSvg: () => isRawSvg,
+  isRootClaims: () => isRootClaims,
   isSpecialImage: () => isSpecialImage,
   md5: () => md5,
   minifySvg: () => minifySvg,
@@ -755,6 +760,25 @@ function groupFlatPermissions(flat) {
     else if (!list.includes(action)) list.push(action);
   }
   return Array.from(grouped.entries()).map(([module2, actions]) => ({ module: module2, actions }));
+}
+function isRootClaims(claims) {
+  if (!claims) return false;
+  return claims.role === "root" || Array.isArray(claims.roles) && claims.roles.includes("root") || Array.isArray(claims.permissions) && claims.permissions.includes("*");
+}
+function hasCapability(claims, capability, aliases = LEGACY_PERMISSION_ALIASES) {
+  if (isRootClaims(claims)) return true;
+  return grantsCapability(claims?.permissions, capability, aliases);
+}
+function hasAnyCapability(claims, capabilities) {
+  return capabilities.some((c) => hasCapability(claims, c));
+}
+function hasAllCapabilities(claims, capabilities) {
+  return capabilities.every((c) => hasCapability(claims, c));
+}
+function canAccessApp(claims, targetAppId, claimsAppId) {
+  if (!claims) return false;
+  if (isRootClaims(claims)) return true;
+  return !!claimsAppId && claimsAppId === targetAppId;
 }
 function computeAccessibleRouteIds(routes, permissions, aliases = LEGACY_PERMISSION_ALIASES) {
   if (isFullAccessRole(permissions)) return ["*"];
@@ -1880,6 +1904,7 @@ function generateRandomKeyBatch(count, length = 64) {
   b64urlToBuf,
   bufToB64url,
   buildRouteTree,
+  canAccessApp,
   cleanImageUrl,
   cleanSpaces,
   cleanTransferValue,
@@ -1935,12 +1960,16 @@ function generateRandomKeyBatch(count, length = 64) {
   getPresetErrorMessage,
   grantsCapability,
   groupFlatPermissions,
+  hasAllCapabilities,
   hasAllRoutes,
+  hasAnyCapability,
+  hasCapability,
   isFullAccessRole,
   isHubConnectionError,
   isIconify,
   isImage,
   isRawSvg,
+  isRootClaims,
   isSpecialImage,
   md5,
   minifySvg,
