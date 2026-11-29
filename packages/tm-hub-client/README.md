@@ -12,7 +12,7 @@ Unified, isomorphic TypeScript Client SDK for **TM-Hub** (Centralized IAM, Remot
 - **First-Class TypeScript Support**: 100% typed request payloads, responses, models, and error structures.
 - **Automatic Token & Tenant Injection**: Automatically injects `X-App-Id` and `Authorization: Bearer <token>`.
 - **Silent Refresh (optional)**: Pass `getRefreshToken` + `onTokensRefreshed` to auto-retry once on 401.
-- **Client-side Capability Helpers**: `hub.capabilities.has()` / `canAccessApp()` / `load()` with dual-read aliases (`media.write`↔`media.upload`, `logs.read`↔`apps.logs.read`).
+- **Client-side Capability Helpers**: `hub.capabilities.has()` / `canAccessApp()` / `load()`. Legacy grants are resolved **one-way** (a pre-v1.2 grant such as `media.upload` satisfies `media.write`; a new capability never satisfies a legacy code), mirroring TM Hub's `shared/rbac.ts`.
 - **Complete Module Coverage**:
   - `auth`: Login, Register, Me, Permissions (JWT claims), Update Profile, Change Password, Refresh token, Logout, Dynamic Route Tree, List/Revoke Sessions.
   - `apps`: List, Get, Create, Update, Delete (batch), Reorder.
@@ -21,7 +21,7 @@ Unified, isomorphic TypeScript Client SDK for **TM-Hub** (Centralized IAM, Remot
   - `notifications`: List In-App Notifications, Mark as Read, Mark All Read, Batch Delete, Web Push Subscribe/Unsubscribe, Trigger Notifications.
   - `users`: List (cursor pagination), Create, Update, and Delete app users.
   - `roles`: Role & Permission Matrix CRUD operations.
-  - `routes`: Dynamic navigation system route management.
+  - `routes`: Dynamic navigation system route management. For apps still fetching a menu from the Hub; an app that owns its menu does not call it.
   - `permissions`: Read-only global capability catalog (§6.4).
   - `docs`: Reference docs content for the admin docs page (single source of truth lives in TM-Hub).
   - `connections`: Per-app provider credentials (list, save manual, quick connect, test, disconnect, OAuth start).
@@ -80,6 +80,25 @@ const { data: sig } = await hub.media.getSignature({ folder: 'avatars' })
 // 4. Query Audit History from Dedicated MongoDB Logger
 const { data: auditLogs } = await hub.logs.list({ limit: 20 })
 ```
+
+### App-owned menu
+
+An app that owns its navigation filters its own catalog with the session's
+capabilities — no `/auth/routes` request:
+
+```ts
+import { useMenuTree } from '@tuanmjnh/tm-ui'
+import { APP_NAV } from '~/shared/nav/app-nav'
+
+const menu = useMenuTree(APP_NAV, c => hub.capabilities.has(c as Capability))
+```
+
+`useMenuTree` comes from `@tuanmjnh/tm-ui`; the pure resolver is
+`filterMenuTree` in `@tuanmjnh/tm-core` for a script or a server route. Filtering
+is presentation only — every API still checks the capability server-side.
+
+An app that has **not** migrated keeps `hub.routes.list()`, which returns the
+Hub-filtered tree from `/auth/routes`.
 
 ---
 

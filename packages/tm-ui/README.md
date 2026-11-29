@@ -24,6 +24,7 @@ from the app's theme.
 | Utilities | `UtilitiesToolTabs`, `UtilitiesTextPane`, `UtilitiesTextPanel`, `UtilitiesEncodePanel`, `UtilitiesRandomPanel` |
 | Decor | `BentoCard`, `BentoGrid`, `AppBackdrop` |
 | Inputs | `PasswordInput` |
+| Navigation | `useMenuTree` |
 
 The utilities panels take a `t` function as a prop and emit `copied` /
 `copy-error` instead of calling `useToast`. That is what lets the package carry
@@ -38,7 +39,36 @@ The barrel was always flat, so this changed no import.
 
 The barrel also exports the helpers the components are built on — `useMobileBar`
 and `mobileActionLayout`, `gridView` / `breakpoints` storage, `modelCheck`,
-`providerIconFor` — plus the prop types.
+`providerIconFor`, `useMenuTree` — plus the prop types.
+
+## App-owned navigation
+
+An app declares its menu in code and lets the session prune it. The app owns the
+tree, the Hub owns identity and permission codes, and **no menu is fetched**:
+
+```ts
+import { useMenuTree } from '@tuanmjnh/tm-ui'
+
+const menu = useMenuTree(APP_NAV, capability => auth.hasPermission(capability))
+```
+
+`useMenuTree` is a thin reactive wrapper; the pruning is `filterMenuTree` from
+`@tuanmjnh/tm-core`, which any non-Vue consumer (a script, the Hub's own seed)
+can call directly. Rules it enforces:
+
+- a leaf survives when its own `requiredPermission` is granted; `null` or absent
+  means "any signed-in user";
+- a group survives only while it has a surviving child, so a filtered tree never
+  carries an empty parent or an orphaned child;
+- the returned tree is a copy — the catalog is never mutated;
+- permission resolution is the caller's, because wildcard and legacy-alias
+  handling belongs to the owner of the grant table.
+
+Frontend filtering is **not** authorization. Every API still checks the
+capability server-side; a stale menu is a UX bug, not a hole.
+
+This replaces fetching `/api/v1/auth/routes` for an app's own sidebar. The
+endpoint remains for apps that have not migrated.
 
 **No component calls `useI18n()`, `useNuxtApp()` or `useState()`.** Every
 user-visible string arrives as a prop, so the package has no i18n or Nuxt runtime

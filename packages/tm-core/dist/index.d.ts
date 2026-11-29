@@ -128,6 +128,24 @@ interface SystemRoute {
     children?: SystemRoute[];
     [key: string]: unknown;
 }
+/** The minimum a node needs to be gated and nested by `filterMenuTree`. */
+interface MenuNode {
+    /** A capability code; `null`/absent means "any signed-in user". */
+    requiredPermission?: string | null;
+    children?: MenuNode[];
+}
+
+/**
+ * Keep only the nodes the user may see.
+ *
+ * A group survives through its children: no visible child means no group, so a
+ * filtered tree never carries an empty parent. A leaf survives through its own
+ * gate, and a node without one is public to any signed-in user.
+ *
+ * `hasPermission` is injected rather than computed here, because resolving a
+ * capability (wildcard, legacy alias) belongs to whoever owns the grant table.
+ */
+declare function filterMenuTree<T extends MenuNode>(nodes: T[], hasPermission: (capability: string) => boolean): T[];
 
 declare function buildRouteTree<T extends SystemRoute>(flatRoutes: T[]): T[];
 
@@ -368,4 +386,4 @@ declare function generateUsernameBatch(count: number, options?: UsernameOptions)
 /** Batch of hex keys. The single-key generator lives in `codec/encoding.ts`. */
 declare function generateRandomKeyBatch(count: number, length?: number): string[];
 
-export { AI_TRANSFER_FORMATS, ALL_XFADE_TRANSITIONS, type AiTransferFormat, type AiTransferIssue, type AiTransferMeta, type AiTransferParseOptions, type AiTransferParseResult, type AiTransferRow, type ApiErrorPayload, type BatchPoolOptions, type BatchPoolResult, DEFAULT_PASSWORD_OPTIONS, type DisplayType, type HashAlgorithm, type JwtDecoded, type JwtEncodeOptions, type PasswordOptions, type PoolItem, type PoolItemStatus, type RealisticFingerprint, type SystemRoute, type TextStats, type Translate, type UsernameOptions, type XfadeTransitionItem, b64urlToBuf, bufToB64url, buildRouteTree, cleanImageUrl, cleanSpaces, cleanTransferValue, countStats, createInflight, decodeAiTransfer, decodeBase64, decodeBase64Safe, decodeBinary, decodeHex, decodeJwt, decodeUrl, decodeUrlSafe, detectAiTransferFormat, detectDisplayType, downloadFile, encodeBase64, encodeBase64Safe, encodeBinary, encodeHex, encodeJwt, encodeUrl, encodeUrlSafe, ensureForwardSlash, escapeHtml, escapeHtmlSafe, escapeRegExp, formatDate, formatNumber, formatTimeAgo, generateApiKey, generateEan13, generateEmail, generateHexKey, generateName, generatePassword, generatePasswordBatch, generatePin, generateRandomKey, generateRandomKeyBatch, generateRealisticFingerprint, generateToken, generateUsername, generateUsernameBatch, generateUuid, getApiErrorStatus, getErrorKey, getErrorMessage, getImage, getPresetErrorMessage, isHubConnectionError, isIconify, isImage, isRawSvg, isSpecialImage, md5, minifySvg, numberLines, parseAiTransfer, readCsv, readJson, removeDuplicateLines, removeEmptyLines, removeVietnameseAccents, reverseCharacters, reverseLines, reverseText, rot13, runBatchPool, runHash, sanitizeSvg, serializeAiTransfer, sha1, sha256, sha384, sha512, slugify, sortLinesAsc, sortLinesDesc, toAlternatingCase, toCamelCase, toCapitalize, toCode, toConstantCase, toInverseCase, toKebabCase, toLowerCase, toNormalize, toPascalCase, toSentenceCase, toSlug, toSnakeCase, toUpperCase, unescapeHtml, unescapeHtmlSafe };
+export { AI_TRANSFER_FORMATS, ALL_XFADE_TRANSITIONS, type AiTransferFormat, type AiTransferIssue, type AiTransferMeta, type AiTransferParseOptions, type AiTransferParseResult, type AiTransferRow, type ApiErrorPayload, type BatchPoolOptions, type BatchPoolResult, DEFAULT_PASSWORD_OPTIONS, type DisplayType, type HashAlgorithm, type JwtDecoded, type JwtEncodeOptions, type MenuNode, type PasswordOptions, type PoolItem, type PoolItemStatus, type RealisticFingerprint, type SystemRoute, type TextStats, type Translate, type UsernameOptions, type XfadeTransitionItem, b64urlToBuf, bufToB64url, buildRouteTree, cleanImageUrl, cleanSpaces, cleanTransferValue, countStats, createInflight, decodeAiTransfer, decodeBase64, decodeBase64Safe, decodeBinary, decodeHex, decodeJwt, decodeUrl, decodeUrlSafe, detectAiTransferFormat, detectDisplayType, downloadFile, encodeBase64, encodeBase64Safe, encodeBinary, encodeHex, encodeJwt, encodeUrl, encodeUrlSafe, ensureForwardSlash, escapeHtml, escapeHtmlSafe, escapeRegExp, filterMenuTree, formatDate, formatNumber, formatTimeAgo, generateApiKey, generateEan13, generateEmail, generateHexKey, generateName, generatePassword, generatePasswordBatch, generatePin, generateRandomKey, generateRandomKeyBatch, generateRealisticFingerprint, generateToken, generateUsername, generateUsernameBatch, generateUuid, getApiErrorStatus, getErrorKey, getErrorMessage, getImage, getPresetErrorMessage, isHubConnectionError, isIconify, isImage, isRawSvg, isSpecialImage, md5, minifySvg, numberLines, parseAiTransfer, readCsv, readJson, removeDuplicateLines, removeEmptyLines, removeVietnameseAccents, reverseCharacters, reverseLines, reverseText, rot13, runBatchPool, runHash, sanitizeSvg, serializeAiTransfer, sha1, sha256, sha384, sha512, slugify, sortLinesAsc, sortLinesDesc, toAlternatingCase, toCamelCase, toCapitalize, toCode, toConstantCase, toInverseCase, toKebabCase, toLowerCase, toNormalize, toPascalCase, toSentenceCase, toSlug, toSnakeCase, toUpperCase, unescapeHtml, unescapeHtmlSafe };

@@ -1,5 +1,7 @@
 import type { SystemRoute } from './types.js'
 
+export * from './menu.js'
+
 export function buildRouteTree<T extends SystemRoute>(flatRoutes: T[]): T[] {
   const map = new Map<string, T>()
   const roots: T[] = []

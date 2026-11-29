@@ -538,6 +538,24 @@ var ALL_XFADE_TRANSITIONS = [
   { id: "revealdown", name: "Reveal Down", description: "Reveal downwards" }
 ];
 
+// src/tree/menu.ts
+function filterMenuTree(nodes, hasPermission) {
+  const out = [];
+  for (const node of nodes) {
+    const children = node.children;
+    if (children?.length) {
+      const kept = filterMenuTree(children, hasPermission);
+      if (!kept.length) continue;
+      const copy = { ...node };
+      copy.children = kept;
+      out.push(copy);
+    } else if (!node.requiredPermission || hasPermission(node.requiredPermission)) {
+      out.push(node);
+    }
+  }
+  return out;
+}
+
 // src/tree/index.ts
 function buildRouteTree(flatRoutes) {
   const map = /* @__PURE__ */ new Map();
@@ -1694,6 +1712,7 @@ export {
   escapeHtml,
   escapeHtmlSafe,
   escapeRegExp,
+  filterMenuTree,
   formatDate,
   formatNumber,
   formatTimeAgo,

@@ -12,11 +12,12 @@ these packages contains secrets, internal endpoints, or app-specific business lo
 | `@tuanmjnh/tm-types` | Shared TypeScript contracts, DTOs, primitive types | Runtime-agnostic |
 | `@tuanmjnh/tm-validators` | Zod schemas, validation/parsing, type inference | Runtime-agnostic |
 | `@tuanmjnh/tm-utils` | Pure utility functions (no browser/Node/Electron imports) | Runtime-agnostic |
+| `@tuanmjnh/tm-core` | Framework-free runtime helpers: formatting, slug, text, IO/codec, image, tree builders and `filterMenuTree` (app-owned nav filtering) | Runtime-agnostic |
 | `@tuanmjnh/tm-ai-client` | Chat, streaming, adapters (OpenAI-compatible + Anthropic), error normalization, model discovery. App-local AI config drivers — see [`packages/tm-ai-client/README.md`](./packages/tm-ai-client/README.md) for the driver matrix | Browser/server/Electron |
 | `@tuanmjnh/tm-hub-client` | Control Plane SDK (IAM, configs, media, storage, notifications, audit, AI relay) | Browser/server/Electron |
 | `@tuanmjnh/tm-cut-core` | TMCut pure editing engine (zero dependencies) | Node |
 | `@tuanmjnh/tm-mongo` | Fail-fast MongoDB connection pooling, mongoose injected by the app | Node |
-| `@tuanmjnh/tm-ui` | Shared Nuxt UI components, AI connections editor, modals, list primitives | Nuxt UI 4 (Vue 3) |
+| `@tuanmjnh/tm-ui` | Shared Nuxt UI components, AI connections editor, modals, list primitives, `useMenuTree` (reactive nav filtering) | Nuxt UI 4 (Vue 3) |
 
 Planned, only when a real consumer exists: `tm-nuxt`.
 

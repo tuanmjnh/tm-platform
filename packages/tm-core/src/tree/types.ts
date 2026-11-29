@@ -5,3 +5,10 @@ export interface SystemRoute {
   children?: SystemRoute[]
   [key: string]: unknown
 }
+
+/** The minimum a node needs to be gated and nested by `filterMenuTree`. */
+export interface MenuNode {
+  /** A capability code; `null`/absent means "any signed-in user". */
+  requiredPermission?: string | null
+  children?: MenuNode[]
+}
