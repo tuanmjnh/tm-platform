@@ -67,6 +67,7 @@ pnpm install
 pnpm typecheck    # every package
 pnpm build        # every package (tsup + dist/package.json)
 pnpm test         # every package
+pnpm pack:verify  # pack, extract and import every tarball (runs in CI)
 ```
 
 One package at a time:
@@ -108,23 +109,6 @@ packages/
   tm-ui/           -> @tuanmjnh/tm-ui
 examples/nuxt4-app/   # minimal Nuxt 4 consumer
 docs/                 # architecture, rbac, navigation, database, audits, plans
-```
-
-## Commands
-
-```bash
-pnpm install
-pnpm typecheck    # every package
-pnpm build        # every package (tsup + dist/package.json)
-pnpm test         # every package
-```
-
-Per package:
-
-```bash
-pnpm --filter @tuanmjnh/tm-types build
-pnpm --filter @tuanmjnh/tm-types test
-pnpm --filter @tuanmjnh/tm-types pack:dry
 ```
 
 ## Build pipeline

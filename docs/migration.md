@@ -93,12 +93,15 @@ repository layout (`dist/package.json`, not the root manifest).
 
 ## Historical documents
 
-`docs/plans/`, `docs/superpowers/`, `docs/phase-0-audit.md`,
-`docs/tm-platform-multi-app-upgrade-plan.md` and
-`docs/tm-platform-upgrade-plan.md` are **historical**. They record why decisions
-were made and must not be silently deleted — a later reader needs the migration
-context. Where one disagrees with `docs/architecture.md` or `docs/rbac.md`, the
-newer page is what the code does.
+`docs/plans/`, `docs/superpowers/`, `docs/phase-0-audit.md` and
+`docs/tm-platform-multi-app-upgrade-plan.md` are **historical**. They record why
+decisions were made and must not be silently deleted — a later reader needs the
+migration context. Where one disagrees with `docs/architecture.md` or
+`docs/rbac.md`, the newer page is what the code does.
+
+`docs/tm-platform-modular-foundation-implementation-plan.md` is the live plan: it
+carries the phase status and the open decisions. Its §3.2 is the current
+measured baseline; if it disagrees with an older plan, §3.2 wins.
 
 ## Rolling back
 
