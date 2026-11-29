@@ -117,6 +117,11 @@ export const useHub = () => {
     baseUrl: config.public.hubUrl || 'http://localhost:4000',
     appId: config.public.hubAppId || 'my-app',
     getAccessToken: () => auth.accessToken.value,
+    // Read the refresh token from wherever it is shared across tabs (a cookie),
+    // never from per-tab state: a stale token is treated as reuse and revokes
+    // every session for the user+app.
+    getRefreshToken: () => useCookie('refreshToken').value,
+    onTokensRefreshed: (tokens) => auth.setTokens(tokens),
     onUnauthorized: () => {
       auth.logout()
     }
