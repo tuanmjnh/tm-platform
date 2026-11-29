@@ -11,9 +11,13 @@
  *   node scripts/pin-apps.mjs                 # pin to HEAD
  *   node scripts/pin-apps.mjs <sha>           # pin to a specific commit
  *   node scripts/pin-apps.mjs --dry-run       # print the specifiers only
+ *
+ * It rewrites the manifests itself instead of printing `pnpm add` lines: pnpm
+ * resolves every git specifier in a manifest before adding one, so adding a
+ * single package fails while a sibling still names a commit it cannot fetch.
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -90,25 +94,33 @@ for (const app of APPS) {
   }
 
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
-  const deps = { ...manifest.dependencies, ...manifest.devDependencies }
-  const shared = Object.keys(deps)
-    .filter(name => folderByName.has(name))
-    .map(name => ({ name, folder: folderByName.get(name) }))
+  const deps = { ...manifest.dependencies, ...manifest.devDependencies, ...manifest.peerDependencies }
+  const shared = Object.keys(deps).filter(name => folderByName.has(name))
 
   if (shared.length === 0) continue
 
-  const lines = shared.map(entry =>
-    `pnpm --dir ${app.dir} add "${entry.name}@${specifierFor(entry.folder)}"`)
+  let rewritten = 0
+  for (const key of ['dependencies', 'devDependencies', 'peerDependencies']) {
+    for (const [name, range] of Object.entries(manifest[key] ?? {})) {
+      if (!folderByName.has(name) || typeof range !== 'string') continue
+      const next = specifierFor(folderByName.get(name))
+      if (range === next) continue
+      manifest[key][name] = next
+      rewritten++
+    }
+  }
 
-  ok(`${app.name}: ${shared.map(e => e.name).join(', ')}`)
+  ok(`${app.name}: ${shared.join(', ')}`)
   if (dryRun) {
-    for (const line of lines) console.log(`        ${line}`)
+    for (const name of shared) console.log(`        ${name}@${specifierFor(folderByName.get(name))}`)
+  } else if (rewritten > 0) {
+    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
   }
 }
 
 if (dryRun) {
-  console.log(`\n${paint(1, 'dry run — run the commands above to apply')}`)
+  console.log(`\n${paint(1, 'dry run — nothing written')}`)
 } else {
   console.log(`\n${paint(1, 'next')}`)
-  console.log('  run the printed `pnpm add` commands, then commit the manifests and lockfiles')
+  console.log('  run `pnpm install` in each changed app, then commit manifest and lockfile')
 }

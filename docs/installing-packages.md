@@ -56,12 +56,16 @@ in tests, `electron/` and `docs/` before declaring the switch done.
 ## Pinned commit (current)
 
 ```json
-"@tuanmjnh/tm-ui": "git+https://github.com/tuanmjnh/tm-platform.git#3e94773&path:/packages/tm-ui"
+"@tuanmjnh/tm-ui": "git+https://github.com/tuanmjnh/tm-platform.git#af5c29e&path:/packages/tm-ui"
 ```
 
-`node scripts/pin-apps.mjs` writes these for every app and prints the exact
-`pnpm add` commands. It warns when the target commit is not on `origin/main`,
-because a pin to an unpushed commit cannot be installed anywhere else.
+`node scripts/pin-apps.mjs` rewrites the manifest of every app in one pass. It
+warns when the target commit is not on `origin/main`, because a pin to an
+unpushed commit cannot be installed anywhere else.
+
+It edits the manifests rather than printing `pnpm add` lines: pnpm resolves every
+git specifier in a manifest before adding one, so adding a single package fails
+while a sibling still names a commit it cannot fetch.
 
 Update procedure:
 
@@ -69,8 +73,8 @@ Update procedure:
 node scripts/bump.mjs            # bump + rebuild dist for changed packages
 git add -A && git commit
 git push                         # the SHA must exist on origin
-node scripts/pin-apps.mjs        # prints one `pnpm add` line per app
-# run those commands, then commit each app's package.json + lockfile
+node scripts/pin-apps.mjs        # rewrites each app's package.json
+# pnpm install in each changed app, then commit its package.json + lockfile
 ```
 
 ## Branch (`#main`)
