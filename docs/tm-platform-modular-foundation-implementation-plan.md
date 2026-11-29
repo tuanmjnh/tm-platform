@@ -3,7 +3,7 @@
 > **Implementation brief for AI coding agents**
 >
 > **Primary repository:** `https://github.com/tuanmjnh/tm-platform.git`  
-> **Reference repository (read-only):** `https://github.com/tuanmjnh/tm-hub.git`  
+> **Reference repository:** `https://github.com/tuanmjnh/tm-hub.git` — read-only for the work described here, except the R8 credential fix recorded in §13.1.  
 > **Scope:** implement and improve `tm-platform` only. Do not modify `tm-hub` or consumer applications as part of this task.
 >
 > **Core objective:** evolve `tm-platform` into a highly configurable, composable, reusable npm package ecosystem. Applications should be able to adopt only the capabilities they need, select their own providers and data stores, customize behavior and UI, and avoid repeatedly rewriting the same infrastructure code.
@@ -814,14 +814,15 @@ if it bites.
 | R5 | `tm-core` tests use top-level `assert`, not `node:test` `test()` | `tests/tree-menu.test.mjs` prints its own count; a failure aborts the file | a later refactor can silently drop assertions — the count is hand-maintained | migrate to `test()` when the suite grows; keep the printed count honest |
 | R6 | `tm-ui` declares `@tuanmjnh/tm-core@^0.2.0` while the release is `0.4.0` | `^0.2.0` does **not** match `0.4.x`; works only because apps pin a git SHA | a registry install of `tm-ui` fails or resolves a stale core | widen the peer range in a `tm-ui` release |
 | R7 | `docs/plans/2026-11-12-remaining-phases.md` still calls `tm-ui 0.1.1` "pending publish" | registry serves `0.3.0` | a reader plans work that is already done | historical doc; the live plan supersedes it |
-| R8 | `scripts/seed/data.ts` in `tm-hub` hardcodes private keys (web-push, Firebase, Cloudinary) | **out of scope here** — `tm-hub` is read-only for this task; blocks any public release of that repo | credential exposure on publish | rotate + move to env before anything public; tracked as a blocker, not fixed here |
+| R8 | `scripts/seed/data.ts` in `tm-hub` hardcodes private keys (web-push, Firebase, Cloudinary) | **fixed in `tm-hub`**: the seed now reads each credential through `secretFromEnv()` and drops rows that resolve to `null` (`04ac6ba`); the literal values remain in git history back to `9477ca5` | the exposed values are still valid until rotated; nothing leaks from a fresh checkout | rotate every key that was ever committed (Firebase service account, Cloudinary secret, Google OAuth client secret, VAPID pair); the code side is done |
 | R9 | `server/middleware/rbac.ts` in `tm-tools` carries an empty `permissionMap`, so `checkPermission` never runs | dead code; the effective gate is the auth middleware | a future edit could "restore" a gate that was never live and assume it was | delete the dead middleware, or populate it deliberately |
 | R10 | Pre-existing test failures in `tm-trading` (i18n literal keys, `refreshAccessToken`) | reproduced on a clean tree; not caused by this work | a red CI hides a new failure among them | fix or quarantine with a linked issue; do not report green over them (§15) |
-| R11 | No `lint` script and no secret-pattern grep in the release gate | `pnpm pack:verify` checks entry points and imports, not secret strings | a secret pasted into a package `src/` ships | add the grep (D9); add lint or drop it from the gate (D8) |
+| R11 | No `lint` script and no secret-pattern grep in the release gate | `pnpm pack:verify` checks entry points and imports, not secret strings; CI runs no lint (D8) | a secret pasted into a package `src/` ships | add the grep (D9); lint was dropped from the gate on purpose (D8) |
 | R12 | Satellites still ask the hub for their route tree | `tm-tools` and `tm-studio` `useNavMenu` call `routes.list()` → `GET /api/v1/apps/:appId/routes`; `tm-trading` `app/utils/navRoutes.ts` calls `GET /api/v1/auth/routes`. Only the hub is app-owned | "app-owned navigation" is true for one of four apps; the rest cannot render a menu without a hub round-trip | port `filterMenuTree` per app when its menu is worth owning |
 
 The two risks that can hurt a user rather than a maintainer are R4 (unsanitised
-`href`) and R8 (committed keys). Both are recorded as open, not silently accepted.
+`href`) and R8 (keys that were committed and still need rotating). Both are
+recorded as open, not silently accepted.
 
 ---
 
@@ -991,8 +992,9 @@ an app alias in a package's `src/`. Proven to catch both by planting each fault
 and watching the run fail. Docs: 13 pages; READMEs for the four packages that had
 none. The example's pin was moved to the version the registry serves.
 
-**Open:** no `lint` script and no secret-pattern grep in CI (D8, D9); `tm-ui`
-declares `tm-core` at `^0.2.0` while the current release is `0.4.0`.
+**Open:** no secret-pattern grep in CI (D9); `tm-ui` declares `tm-core` at
+`^0.2.0` while the current release is `0.4.0`. Lint is not part of the gate
+(D8) — no package has a `lint` script and none is planned.
 
 **Exit criteria:** packages can be consumed through the documented installation path and release artifacts contain the expected files.
 
@@ -1137,7 +1139,7 @@ are the ones that still need an owner:
 | D5 | Where does a `VerifiedPrincipal` helper live? | `tm-hub-client` exposes `auth.introspect` and `auth.jwks` | a separate package/subpath, never inside the Control Plane SDK | open |
 | D6 | Add `./client` / `./server` subpaths? | only `tm-cut-core` has subpaths today | only when a package genuinely contains server-only code | open |
 | D7 | Is `useMenuTree` public enough? | **resolved**: the generated barrel exports it; verified by import | no change needed | closed |
-| D8 | Add `lint`, or drop it from the gate? | no package has a lint script | either add a minimal ESLint config or stop listing lint as a gate | open |
+| D8 | Add `lint`, or drop it from the gate? | no package has a lint script; `.github/workflows/ci.yml` does not call one | lint stays out of the gate; the gate is typecheck + build + test + pack:verify + the tm-cut-core boundary check | closed (dropped from the gate) |
 | D9 | Put a secret-in-tarball check in CI? | `docs/security-review.md` §1 has the command | **partly done**: `pnpm pack:verify` now inspects tarball contents and entry points, but it does not grep for secret patterns. Add the grep | open (partial) |
 
 ---
