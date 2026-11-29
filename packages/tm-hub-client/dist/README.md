@@ -12,7 +12,7 @@ Unified, isomorphic TypeScript Client SDK for **TM-Hub** (Centralized IAM, Remot
 - **First-Class TypeScript Support**: 100% typed request payloads, responses, models, and error structures.
 - **Automatic Token & Tenant Injection**: Automatically injects `X-App-Id` and `Authorization: Bearer <token>`.
 - **Silent Refresh (optional)**: Pass `getRefreshToken` + `onTokensRefreshed` to auto-retry once on 401.
-- **Client-side Capability Helpers**: `hub.capabilities.has()` / `canAccessApp()` / `load()`. Legacy grants are resolved **one-way** (a pre-v1.2 grant such as `media.upload` satisfies `media.write`; a new capability never satisfies a legacy code), mirroring TM Hub's `shared/rbac.ts`.
+- **Client-side Capability Helpers**: `hub.capabilities.has()` / `canAccessApp()` / `load()`. Legacy grants are resolved **one-way**: a pre-v1.2 code such as `media.write` satisfies the capability that replaced it (`media.upload`), and a current capability never grants a legacy code. Mirrors TM Hub's `shared/rbac.ts`.
 - **Complete Module Coverage**:
   - `auth`: Login, Register, Me, Permissions (JWT claims), Update Profile, Change Password, Refresh token, Logout, Dynamic Route Tree, List/Revoke Sessions.
   - `apps`: List, Get, Create, Update, Delete (batch), Reorder.
