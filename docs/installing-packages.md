@@ -107,7 +107,7 @@ The packages are still published to npm; nothing about the GitHub path removes
 that. To move an app back to the registry:
 
 ```bash
-pnpm remove @tuanmjnh/tm-ui && pnpm add @tuanmjnh/tm-ui@^0.2.1
+pnpm remove @tuanmjnh/tm-ui && pnpm add @tuanmjnh/tm-ui@^0.3.0
 ```
 
 Check what is actually published before pinning a range:
