@@ -13,6 +13,10 @@ render Nuxt UI primitives (`UBadge`, `UIcon`, `UTable`, …) through the host ap
 auto-imports. Tailwind token classes (`bg-success/10`, `text-muted`, …) come
 from the app's theme.
 
+`@tuanmjnh/tm-core` is a **required** peer at `^0.2.0`. `useMenuTree` imports
+`filterMenuTree` statically, and that function first appears in 0.2.0 — a 0.1.x
+tm-core installs without complaint and then throws on import.
+
 ## What is in here
 
 | Group | Components |
