@@ -5,6 +5,13 @@
 
 
 
+
+## 0.5.0
+
+### Minor Changes
+
+- Rebuild for the next pinned release.
+
 ## 0.4.0
 
 ### Minor Changes

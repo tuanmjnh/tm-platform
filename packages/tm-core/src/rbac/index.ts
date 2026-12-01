@@ -176,3 +176,5 @@ export function computeAccessibleRouteIds(
   }
   return ids
 }
+
+export * from './authorize.js'

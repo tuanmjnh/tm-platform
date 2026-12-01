@@ -1,6 +1,13 @@
 # @tuanmjnh/tm-types
 
 
+
+## 0.2.0
+
+### Minor Changes
+
+- Rebuild for the next pinned release.
+
 ## 0.1.1
 
 ### Patch Changes

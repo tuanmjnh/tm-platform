@@ -24,6 +24,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm build
       - run: pnpm test
+      - run: pnpm check:boundaries
       # What a consumer receives. `build` and `test` run against `src/` and
       # against `dist/` in place, so neither can see a tarball that lost its
       # entry point on the way through `files`.

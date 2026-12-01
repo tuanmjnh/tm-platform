@@ -1,0 +1,71 @@
+{
+  "name": "@tuanmjnh/tm-storage",
+  "version": "0.1.0",
+  "description": "Standalone-first object storage contracts, capability model, security guards, and protocol adapters for the TM platform",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./local": {
+      "types": "./dist/local.d.ts",
+      "import": "./dist/local.js",
+      "require": "./dist/local.cjs"
+    },
+    "./s3": {
+      "types": "./dist/s3.d.ts",
+      "import": "./dist/s3.js",
+      "require": "./dist/s3.cjs"
+    },
+    "./supabase": {
+      "types": "./dist/supabase.d.ts",
+      "import": "./dist/supabase.js",
+      "require": "./dist/supabase.cjs"
+    },
+    "./hub": {
+      "types": "./dist/hub.d.ts",
+      "import": "./dist/hub.js",
+      "require": "./dist/hub.cjs"
+    },
+    "./uploadthing": {
+      "types": "./dist/uploadthing.d.ts",
+      "import": "./dist/uploadthing.js",
+      "require": "./dist/uploadthing.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup && node scripts/prepare-dist.mjs",
+    "dev": "tsup --watch",
+    "prepublishOnly": "pnpm build",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm build && node --test \"tests/**/*.test.mjs\"",
+    "pack:dry": "npm pack --dry-run"
+  },
+  "keywords": [
+    "tm",
+    "shared",
+    "platform",
+    "storage",
+    "s3",
+    "r2"
+  ],
+  "author": "tuanmjnh",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsup": "^8.5.1",
+    "typescript": "^5.7.2"
+  }
+}

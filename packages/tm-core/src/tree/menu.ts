@@ -1,5 +1,13 @@
 import type { MenuNode } from './types.js'
 
+const DANGEROUS_URL_PROTOCOL = /^\s*(?:javascript|data|vbscript):/i
+
+/** Validates external/internal menu URLs and rejects dangerous script/data protocols. */
+export function isSafeMenuUrl(url: string | null | undefined): boolean {
+  if (!url) return true
+  return !DANGEROUS_URL_PROTOCOL.test(url)
+}
+
 /**
  * Keep only the nodes the user may see.
  *
@@ -17,6 +25,8 @@ export function filterMenuTree<T extends MenuNode>(
   const out: T[] = []
 
   for (const node of nodes) {
+    if (!isSafeMenuUrl((node as MenuNode & { href?: string }).href)) continue
+
     const children = node.children as T[] | undefined
 
     if (children?.length) {

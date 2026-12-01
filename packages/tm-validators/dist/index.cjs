@@ -26,9 +26,19 @@ __export(index_exports, {
   AIProviderProtocolSchema: () => AIProviderProtocolSchema,
   ApiErrorSchema: () => ApiErrorSchema,
   ApiResponseSchema: () => ApiResponseSchema,
+  ConfigTrustLayerSchema: () => ConfigTrustLayerSchema,
   ModelDefinitionSchema: () => ModelDefinitionSchema,
   PaginationParamsSchema: () => PaginationParamsSchema,
-  ProviderDefinitionSchema: () => ProviderDefinitionSchema
+  ProviderCapabilityValueSchema: () => ProviderCapabilityValueSchema,
+  ProviderCategorySchema: () => ProviderCategorySchema,
+  ProviderConfigFieldOptionSchema: () => ProviderConfigFieldOptionSchema,
+  ProviderConfigFieldSchemaValidator: () => ProviderConfigFieldSchemaValidator,
+  ProviderConfigFieldTypeSchema: () => ProviderConfigFieldTypeSchema,
+  ProviderDefinitionSchema: () => ProviderDefinitionSchema,
+  ProviderDescriptorSchema: () => ProviderDescriptorSchema,
+  ProviderDiagnosticsSchema: () => ProviderDiagnosticsSchema,
+  ProviderHealthStatusSchema: () => ProviderHealthStatusSchema,
+  ProviderMaturitySchema: () => ProviderMaturitySchema
 });
 module.exports = __toCommonJS(index_exports);
 
@@ -86,6 +96,95 @@ var AIConnectionMetadataSchema = import_zod2.z.object({
   credentialRef: import_zod2.z.string().min(1).optional(),
   isActive: import_zod2.z.boolean()
 });
+
+// src/providers.ts
+var import_zod3 = require("zod");
+var ProviderCategorySchema = import_zod3.z.enum([
+  "ai",
+  "storage",
+  "auth",
+  "database",
+  "notification"
+]);
+var ProviderMaturitySchema = import_zod3.z.enum([
+  "stable",
+  "beta",
+  "experimental",
+  "deprecated"
+]);
+var ProviderCapabilityValueSchema = import_zod3.z.union([
+  import_zod3.z.boolean(),
+  import_zod3.z.literal("conditional")
+]);
+var ProviderConfigFieldTypeSchema = import_zod3.z.enum([
+  "text",
+  "secret",
+  "number",
+  "boolean",
+  "select",
+  "url",
+  "json"
+]);
+var ProviderConfigFieldOptionSchema = import_zod3.z.object({
+  label: import_zod3.z.string().min(1),
+  value: import_zod3.z.string()
+});
+var ProviderConfigFieldSchemaValidator = import_zod3.z.object({
+  key: import_zod3.z.string().min(1),
+  label: import_zod3.z.string().min(1),
+  type: ProviderConfigFieldTypeSchema,
+  required: import_zod3.z.boolean().optional(),
+  secret: import_zod3.z.boolean().optional(),
+  defaultValue: import_zod3.z.unknown().optional(),
+  options: import_zod3.z.array(ProviderConfigFieldOptionSchema).optional(),
+  description: import_zod3.z.string().optional(),
+  envVar: import_zod3.z.string().optional(),
+  placeholder: import_zod3.z.string().optional()
+});
+var ProviderDescriptorSchema = import_zod3.z.object({
+  id: import_zod3.z.string().regex(/^[a-z0-9][a-z0-9._-]*$/, "Provider ID must be lowercase alphanumeric with . _ -"),
+  category: ProviderCategorySchema,
+  name: import_zod3.z.string().min(1),
+  description: import_zod3.z.string().optional(),
+  website: import_zod3.z.string().url().optional(),
+  docsUrl: import_zod3.z.string().url().optional(),
+  protocol: import_zod3.z.string().min(1),
+  adapterVersion: import_zod3.z.string().optional(),
+  configSchema: import_zod3.z.array(ProviderConfigFieldSchemaValidator),
+  capabilities: import_zod3.z.record(import_zod3.z.string(), ProviderCapabilityValueSchema),
+  maturity: ProviderMaturitySchema,
+  aliases: import_zod3.z.array(import_zod3.z.string().min(1)).optional(),
+  deprecatedBy: import_zod3.z.string().min(1).optional()
+});
+var ProviderHealthStatusSchema = import_zod3.z.enum([
+  "configured",
+  "credentials_valid",
+  "reachable",
+  "healthy",
+  "capability_verified",
+  "degraded",
+  "offline",
+  "auth_failed",
+  "rate_limited",
+  "unconfigured"
+]);
+var ProviderDiagnosticsSchema = import_zod3.z.object({
+  status: ProviderHealthStatusSchema,
+  ok: import_zod3.z.boolean(),
+  checkedAt: import_zod3.z.string().min(1),
+  latencyMs: import_zod3.z.number().nonnegative().optional(),
+  errorCode: import_zod3.z.string().optional(),
+  message: import_zod3.z.string().optional(),
+  details: import_zod3.z.record(import_zod3.z.string(), import_zod3.z.unknown()).optional()
+});
+var ConfigTrustLayerSchema = import_zod3.z.enum([
+  "defaults",
+  "env",
+  "app",
+  "tenant",
+  "user",
+  "request"
+]);
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   AIConnectionMetadataSchema,
@@ -94,8 +193,18 @@ var AIConnectionMetadataSchema = import_zod2.z.object({
   AIProviderProtocolSchema,
   ApiErrorSchema,
   ApiResponseSchema,
+  ConfigTrustLayerSchema,
   ModelDefinitionSchema,
   PaginationParamsSchema,
-  ProviderDefinitionSchema
+  ProviderCapabilityValueSchema,
+  ProviderCategorySchema,
+  ProviderConfigFieldOptionSchema,
+  ProviderConfigFieldSchemaValidator,
+  ProviderConfigFieldTypeSchema,
+  ProviderDefinitionSchema,
+  ProviderDescriptorSchema,
+  ProviderDiagnosticsSchema,
+  ProviderHealthStatusSchema,
+  ProviderMaturitySchema
 });
 //# sourceMappingURL=index.cjs.map

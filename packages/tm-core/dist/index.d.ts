@@ -134,6 +134,8 @@ interface MenuNode {
     children?: MenuNode[];
 }
 
+/** Validates external/internal menu URLs and rejects dangerous script/data protocols. */
+declare function isSafeMenuUrl(url: string | null | undefined): boolean;
 /**
  * Keep only the nodes the user may see.
  *
@@ -147,6 +149,66 @@ interface MenuNode {
 declare function filterMenuTree<T extends MenuNode>(nodes: T[], hasPermission: (capability: string) => boolean): T[];
 
 declare function buildRouteTree<T extends SystemRoute>(flatRoutes: T[]): T[];
+
+interface AccessContext {
+    userId: string;
+    issuer?: string;
+    appId?: string;
+    tenantId?: string;
+    roles: readonly string[];
+    permissions: readonly string[];
+    isRoot: boolean;
+}
+interface ResourceScope {
+    appId?: string;
+    tenantId?: string;
+    resourceType?: string;
+    resourceId?: string;
+    ownerId?: string;
+}
+interface AuditDecision {
+    allowed: boolean;
+    permission: string;
+    reason: string;
+    userId?: string;
+    appId?: string;
+    tenantId?: string;
+    resourceType?: string;
+    resourceId?: string;
+}
+interface AuthorizationOptions {
+    aliases?: Record<string, readonly string[]>;
+    onAuditDecision?: (decision: AuditDecision) => void;
+}
+declare class AuthorizationError extends Error {
+    readonly code: "authz.forbidden";
+    readonly status = 403;
+    readonly permission: string;
+    constructor(permission: string, message?: string);
+}
+interface PrincipalInput extends GrantClaims {
+    userId?: string;
+    id?: string;
+    sub?: string;
+    issuer?: string;
+    appId?: string;
+    tenantId?: string;
+}
+/**
+ * Resolves a verified server principal into a normalized `AccessContext`.
+ * Returns `null` (default-deny) if the principal is missing or has no user ID.
+ */
+declare function resolveAccessContext(principal: PrincipalInput | null | undefined, source?: {
+    appId?: string;
+    tenantId?: string;
+    permissions?: readonly string[];
+}): AccessContext | null;
+/** Evaluates whether `ctx` is authorized for `permission` within optional `resource` scope. */
+declare function can(ctx: AccessContext | null | undefined, permission: string, resource?: ResourceScope, options?: AuthorizationOptions): boolean;
+declare function hasAny(ctx: AccessContext | null | undefined, permissions: readonly string[], resource?: ResourceScope, options?: AuthorizationOptions): boolean;
+declare function hasAll(ctx: AccessContext | null | undefined, permissions: readonly string[], resource?: ResourceScope, options?: AuthorizationOptions): boolean;
+/** Enforces authorization on a server boundary; throws `AuthorizationError` (403) on denial. */
+declare function requirePermission(ctx: AccessContext | null | undefined, permission: string, resource?: ResourceScope, options?: AuthorizationOptions): AccessContext;
 
 /**
  * Permission evaluation shared by every TM app.
@@ -471,4 +533,214 @@ declare function generateUsernameBatch(count: number, options?: UsernameOptions)
 /** Batch of hex keys. The single-key generator lives in `codec/encoding.ts`. */
 declare function generateRandomKeyBatch(count: number, length?: number): string[];
 
-export { AI_TRANSFER_FORMATS, ALL_XFADE_TRANSITIONS, type AiTransferFormat, type AiTransferIssue, type AiTransferMeta, type AiTransferParseOptions, type AiTransferParseResult, type AiTransferRow, type ApiErrorPayload, type BatchPoolOptions, type BatchPoolResult, DEFAULT_PASSWORD_OPTIONS, type DisplayType, type GrantClaims, type HashAlgorithm, type JwtDecoded, type JwtEncodeOptions, LEGACY_PERMISSION_ALIASES, type MenuNode, type ModulePermission, type PasswordOptions, type PoolItem, type PoolItemStatus, type RealisticFingerprint, type RouteAccessEntry, type SystemRoute, type TextStats, type Translate, type UsernameOptions, type XfadeTransitionItem, b64urlToBuf, bufToB64url, buildRouteTree, canAccessApp, cleanImageUrl, cleanSpaces, cleanTransferValue, computeAccessibleRouteIds, countStats, createInflight, decodeAiTransfer, decodeBase64, decodeBase64Safe, decodeBinary, decodeHex, decodeJwt, decodeUrl, decodeUrlSafe, detectAiTransferFormat, detectDisplayType, downloadFile, encodeBase64, encodeBase64Safe, encodeBinary, encodeHex, encodeJwt, encodeUrl, encodeUrlSafe, ensureForwardSlash, escapeHtml, escapeHtmlSafe, escapeRegExp, filterMenuTree, flattenPermissions, formatDate, formatNumber, formatTimeAgo, generateApiKey, generateEan13, generateEmail, generateHexKey, generateName, generatePassword, generatePasswordBatch, generatePin, generateRandomKey, generateRandomKeyBatch, generateRealisticFingerprint, generateToken, generateUsername, generateUsernameBatch, generateUuid, getApiErrorStatus, getErrorKey, getErrorMessage, getImage, getPresetErrorMessage, grantsCapability, groupFlatPermissions, hasAllCapabilities, hasAllRoutes, hasAnyCapability, hasCapability, isFullAccessRole, isHubConnectionError, isIconify, isImage, isRawSvg, isRootClaims, isSpecialImage, md5, minifySvg, numberLines, parseAiTransfer, readCsv, readJson, removeDuplicateLines, removeEmptyLines, removeVietnameseAccents, reverseCharacters, reverseLines, reverseText, rot13, runBatchPool, runHash, sanitizeSvg, serializeAiTransfer, sha1, sha256, sha384, sha512, slugify, sortLinesAsc, sortLinesDesc, toAlternatingCase, toCamelCase, toCapitalize, toCode, toConstantCase, toInverseCase, toKebabCase, toLowerCase, toNormalize, toPascalCase, toSentenceCase, toSlug, toSnakeCase, toUpperCase, unescapeHtml, unescapeHtmlSafe };
+type ProviderCategory = 'ai' | 'storage' | 'auth' | 'database' | 'notification';
+type ProviderMaturity = 'stable' | 'beta' | 'experimental' | 'deprecated';
+type ProviderCapabilityValue = boolean | 'conditional';
+type ProviderCapabilities = Record<string, ProviderCapabilityValue>;
+type ProviderConfigFieldType = 'text' | 'secret' | 'number' | 'boolean' | 'select' | 'url' | 'json';
+interface ProviderConfigFieldOption {
+    label: string;
+    value: string;
+}
+interface ProviderConfigFieldSchema {
+    key: string;
+    label: string;
+    type: ProviderConfigFieldType;
+    required?: boolean;
+    secret?: boolean;
+    defaultValue?: unknown;
+    options?: readonly ProviderConfigFieldOption[];
+    description?: string;
+    envVar?: string;
+    placeholder?: string;
+}
+interface ProviderDescriptor {
+    id: string;
+    category: ProviderCategory;
+    name: string;
+    description?: string;
+    website?: string;
+    docsUrl?: string;
+    protocol: string;
+    adapterVersion?: string;
+    configSchema: readonly ProviderConfigFieldSchema[];
+    capabilities: ProviderCapabilities;
+    maturity: ProviderMaturity;
+    aliases?: readonly string[];
+    deprecatedBy?: string;
+}
+type ProviderHealthStatus = 'configured' | 'credentials_valid' | 'reachable' | 'healthy' | 'capability_verified' | 'degraded' | 'offline' | 'auth_failed' | 'rate_limited' | 'unconfigured';
+interface ProviderDiagnostics {
+    status: ProviderHealthStatus;
+    ok: boolean;
+    checkedAt: string;
+    latencyMs?: number;
+    errorCode?: string;
+    message?: string;
+    details?: Record<string, unknown>;
+}
+type ConfigTrustLayer = 'defaults' | 'env' | 'app' | 'tenant' | 'user' | 'request';
+type ProviderErrorCode = 'provider.not_found' | 'provider.duplicate' | 'provider.invalid_config' | 'provider.unsupported_capability' | 'provider.auth_failed' | 'provider.rate_limited' | 'provider.timeout' | 'provider.unavailable' | 'provider.secret_unavailable' | 'provider.policy_violation' | 'provider.unknown';
+interface SecretResolverContext {
+    category?: ProviderCategory;
+    providerId?: string;
+}
+interface SecretResolver {
+    resolve(ref: string, context?: SecretResolverContext): Promise<string | undefined> | string | undefined;
+}
+interface ProviderLogger {
+    info?(message: string, meta?: Record<string, unknown>): void;
+    warn?(message: string, meta?: Record<string, unknown>): void;
+    error?(message: string, meta?: Record<string, unknown>): void;
+}
+interface ProviderContext {
+    category: ProviderCategory;
+    providerId: string;
+    signal?: AbortSignal;
+    secretResolver?: SecretResolver;
+    logger?: ProviderLogger;
+}
+interface ProviderInstance {
+    getCapabilities(): ProviderCapabilities;
+    validateConfig?(): Promise<{
+        valid: boolean;
+        errors: string[];
+    }> | {
+        valid: boolean;
+        errors: string[];
+    };
+    testConnection?(options?: {
+        signal?: AbortSignal;
+    }): Promise<ProviderDiagnostics>;
+    healthCheck?(options?: {
+        signal?: AbortSignal;
+    }): Promise<ProviderDiagnostics>;
+    dispose?(): Promise<void> | void;
+}
+type ProviderAdapterFactory<TConfig = Record<string, unknown>, TInstance extends ProviderInstance = ProviderInstance> = (config: TConfig, context: ProviderContext) => Promise<TInstance> | TInstance;
+interface ProviderRegistrationOptions {
+    replace?: boolean;
+}
+
+interface ProviderErrorOptions {
+    providerId?: string;
+    category?: ProviderCategory;
+    retryable?: boolean;
+    cause?: unknown;
+}
+declare class ProviderError extends Error {
+    readonly code: ProviderErrorCode;
+    readonly providerId?: string;
+    readonly category?: ProviderCategory;
+    readonly retryable: boolean;
+    constructor(code: ProviderErrorCode, message: string, options?: ProviderErrorOptions);
+    toJSON(): Record<string, unknown>;
+}
+declare class UnsupportedCapabilityError extends ProviderError {
+    readonly capability: string;
+    constructor(capability: string, options?: Omit<ProviderErrorOptions, 'retryable'> & {
+        message?: string;
+    });
+}
+
+/** Resolves secret references from a key-value environment map (server-only). */
+declare function createEnvSecretResolver(env?: Record<string, string | undefined>): SecretResolver;
+/** Resolves secret references from an explicit in-memory map (tests / controlled runtimes). */
+declare function createMapSecretResolver(entries: Record<string, string | undefined> | ReadonlyMap<string, string>): SecretResolver;
+/**
+ * Recursively redacts secret fields, tokens, and authorization strings from
+ * logs, diagnostics, and error payloads.
+ */
+declare function redactSecrets<T>(input: T, extraSecretKeys?: readonly string[], seen?: WeakSet<object>): T;
+/** Redacts sensitive HTTP headers before logging or telemetry. */
+declare function redactHeaders(headers: Record<string, string | undefined>): Record<string, string | undefined>;
+/**
+ * Guards against accidentally serializing secret fields into browser-visible
+ * runtime config or public provider payloads.
+ */
+declare function assertNoSecretsInPublicConfig(config: Record<string, unknown>, schema: readonly ProviderConfigFieldSchema[]): void;
+
+declare const CONFIG_LAYER_ORDER: readonly ConfigTrustLayer[];
+interface ResolveConfigLayersOptions {
+    layers: Partial<Record<ConfigTrustLayer, Record<string, unknown>>>;
+    /** Keys marked as secrets (never overridable by user/request layers). */
+    secretFields?: readonly string[];
+    /** Keys marked as security/endpoint policy (never overridable by user/request layers). */
+    policyFields?: readonly string[];
+    /** Explicit allowlist of non-secret keys that user preferences may override. */
+    allowUserFields?: readonly string[];
+    /** Explicit allowlist of non-secret keys that per-request options may override. */
+    allowRequestFields?: readonly string[];
+}
+interface ResolveConfigLayersResult {
+    config: Record<string, unknown>;
+    sources: Record<string, ConfigTrustLayer>;
+    blockedOverrides: Array<{
+        key: string;
+        layer: ConfigTrustLayer;
+        reason: string;
+    }>;
+}
+/**
+ * Merges configuration layers in deterministic precedence order while
+ * preventing lower-trust layers (`user`, `request`) from overriding secrets,
+ * security policy fields, or non-allowlisted keys.
+ */
+declare function resolveConfigLayers(options: ResolveConfigLayersOptions): ResolveConfigLayersResult;
+/** Validates a config object against a `ProviderDescriptor`'s schema without exposing secret values. */
+declare function validateProviderConfig(descriptor: Pick<ProviderDescriptor, 'configSchema'>, config: Record<string, unknown>): {
+    valid: boolean;
+    errors: string[];
+};
+
+interface ProviderRegistryOptions {
+    onDeprecationWarning?: (message: string, info: {
+        requestedId: string;
+        targetId: string;
+    }) => void;
+}
+interface ProviderListFilter {
+    category?: ProviderCategory;
+    maturity?: ProviderMaturity;
+}
+/**
+ * Separates serializable provider metadata (`ProviderDescriptor`) from runtime
+ * executable adapter factories (`ProviderAdapterFactory`).
+ */
+declare class ProviderRegistry {
+    private readonly descriptors;
+    private readonly adapters;
+    private readonly aliases;
+    private readonly onDeprecationWarning?;
+    constructor(options?: ProviderRegistryOptions);
+    registerDescriptor(descriptor: ProviderDescriptor, options?: ProviderRegistrationOptions): void;
+    registerAdapter<TConfig = Record<string, unknown>, TInstance extends ProviderInstance = ProviderInstance>(id: string, factory: ProviderAdapterFactory<TConfig, TInstance>, options?: ProviderRegistrationOptions): void;
+    register<TConfig = Record<string, unknown>, TInstance extends ProviderInstance = ProviderInstance>(descriptor: ProviderDescriptor, factory: ProviderAdapterFactory<TConfig, TInstance>, options?: ProviderRegistrationOptions): void;
+    unregister(id: string): boolean;
+    private resolveCanonicalId;
+    getDescriptor(id: string): ProviderDescriptor | undefined;
+    listDescriptors(filter?: ProviderListFilter): ProviderDescriptor[];
+    hasAdapter(id: string): boolean;
+    resolve<TConfig extends Record<string, unknown> = Record<string, unknown>, TInstance extends ProviderInstance = ProviderInstance>(id: string, config: TConfig, context?: Partial<ProviderContext>): Promise<TInstance>;
+}
+
+interface CategoryProviderNamespace {
+    registerProvider<TConfig = Record<string, unknown>, TInstance extends ProviderInstance = ProviderInstance>(descriptor: ProviderDescriptor, factory?: ProviderAdapterFactory<TConfig, TInstance>, options?: ProviderRegistrationOptions): void;
+    providers: {
+        list(): ProviderDescriptor[];
+        get(id: string): ProviderDescriptor | undefined;
+        hasAdapter(id: string): boolean;
+        resolve<TConfig extends Record<string, unknown> = Record<string, unknown>, TInstance extends ProviderInstance = ProviderInstance>(id: string, config: TConfig, context?: Partial<ProviderContext>): Promise<TInstance>;
+    };
+}
+interface PlatformInstance {
+    readonly registry: ProviderRegistry;
+    readonly ai: CategoryProviderNamespace;
+    readonly storage: CategoryProviderNamespace;
+    readonly auth: CategoryProviderNamespace;
+    readonly database: CategoryProviderNamespace;
+    readonly notification: CategoryProviderNamespace;
+}
+declare function createPlatform(options?: ProviderRegistryOptions): PlatformInstance;
+
+export { AI_TRANSFER_FORMATS, ALL_XFADE_TRANSITIONS, type AccessContext, type AiTransferFormat, type AiTransferIssue, type AiTransferMeta, type AiTransferParseOptions, type AiTransferParseResult, type AiTransferRow, type ApiErrorPayload, type AuditDecision, AuthorizationError, type AuthorizationOptions, type BatchPoolOptions, type BatchPoolResult, CONFIG_LAYER_ORDER, type CategoryProviderNamespace, type ConfigTrustLayer, DEFAULT_PASSWORD_OPTIONS, type DisplayType, type GrantClaims, type HashAlgorithm, type JwtDecoded, type JwtEncodeOptions, LEGACY_PERMISSION_ALIASES, type MenuNode, type ModulePermission, type PasswordOptions, type PlatformInstance, type PoolItem, type PoolItemStatus, type PrincipalInput, type ProviderAdapterFactory, type ProviderCapabilities, type ProviderCapabilityValue, type ProviderCategory, type ProviderConfigFieldOption, type ProviderConfigFieldSchema, type ProviderConfigFieldType, type ProviderContext, type ProviderDescriptor, type ProviderDiagnostics, ProviderError, type ProviderErrorCode, type ProviderErrorOptions, type ProviderHealthStatus, type ProviderInstance, type ProviderListFilter, type ProviderLogger, type ProviderMaturity, type ProviderRegistrationOptions, ProviderRegistry, type ProviderRegistryOptions, type RealisticFingerprint, type ResolveConfigLayersOptions, type ResolveConfigLayersResult, type ResourceScope, type RouteAccessEntry, type SecretResolver, type SecretResolverContext, type SystemRoute, type TextStats, type Translate, UnsupportedCapabilityError, type UsernameOptions, type XfadeTransitionItem, assertNoSecretsInPublicConfig, b64urlToBuf, bufToB64url, buildRouteTree, can, canAccessApp, cleanImageUrl, cleanSpaces, cleanTransferValue, computeAccessibleRouteIds, countStats, createEnvSecretResolver, createInflight, createMapSecretResolver, createPlatform, decodeAiTransfer, decodeBase64, decodeBase64Safe, decodeBinary, decodeHex, decodeJwt, decodeUrl, decodeUrlSafe, detectAiTransferFormat, detectDisplayType, downloadFile, encodeBase64, encodeBase64Safe, encodeBinary, encodeHex, encodeJwt, encodeUrl, encodeUrlSafe, ensureForwardSlash, escapeHtml, escapeHtmlSafe, escapeRegExp, filterMenuTree, flattenPermissions, formatDate, formatNumber, formatTimeAgo, generateApiKey, generateEan13, generateEmail, generateHexKey, generateName, generatePassword, generatePasswordBatch, generatePin, generateRandomKey, generateRandomKeyBatch, generateRealisticFingerprint, generateToken, generateUsername, generateUsernameBatch, generateUuid, getApiErrorStatus, getErrorKey, getErrorMessage, getImage, getPresetErrorMessage, grantsCapability, groupFlatPermissions, hasAll, hasAllCapabilities, hasAllRoutes, hasAny, hasAnyCapability, hasCapability, isFullAccessRole, isHubConnectionError, isIconify, isImage, isRawSvg, isRootClaims, isSafeMenuUrl, isSpecialImage, md5, minifySvg, numberLines, parseAiTransfer, readCsv, readJson, redactHeaders, redactSecrets, removeDuplicateLines, removeEmptyLines, removeVietnameseAccents, requirePermission, resolveAccessContext, resolveConfigLayers, reverseCharacters, reverseLines, reverseText, rot13, runBatchPool, runHash, sanitizeSvg, serializeAiTransfer, sha1, sha256, sha384, sha512, slugify, sortLinesAsc, sortLinesDesc, toAlternatingCase, toCamelCase, toCapitalize, toCode, toConstantCase, toInverseCase, toKebabCase, toLowerCase, toNormalize, toPascalCase, toSentenceCase, toSlug, toSnakeCase, toUpperCase, unescapeHtml, unescapeHtmlSafe, validateProviderConfig };

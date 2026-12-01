@@ -1,0 +1,58 @@
+{
+  "name": "@tuanmjnh/tm-storage",
+  "version": "0.1.0",
+  "description": "Standalone-first object storage contracts, capability model, security guards, and protocol adapters for the TM platform",
+  "type": "module",
+  "main": "./index.cjs",
+  "module": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js",
+      "require": "./index.cjs"
+    },
+    "./local": {
+      "types": "./local.d.ts",
+      "import": "./local.js",
+      "require": "./local.cjs"
+    },
+    "./s3": {
+      "types": "./s3.d.ts",
+      "import": "./s3.js",
+      "require": "./s3.cjs"
+    },
+    "./supabase": {
+      "types": "./supabase.d.ts",
+      "import": "./supabase.js",
+      "require": "./supabase.cjs"
+    },
+    "./uploadthing": {
+      "types": "./uploadthing.d.ts",
+      "import": "./uploadthing.js",
+      "require": "./uploadthing.cjs"
+    },
+    "./hub": {
+      "types": "./hub.d.ts",
+      "import": "./hub.js",
+      "require": "./hub.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*"
+  ],
+  "keywords": [
+    "tm",
+    "shared",
+    "platform",
+    "storage",
+    "s3",
+    "r2"
+  ],
+  "author": "tuanmjnh",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
+}

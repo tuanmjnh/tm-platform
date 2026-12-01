@@ -1,11 +1,14 @@
 import { defineConfig } from 'tsup'
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  entry: {
+    index: 'src/index.ts',
+    hub: 'src/hub.ts'
+  },
   format: ['cjs', 'esm'],
   dts: true,
   clean: true,
-  splitting: false,
+  splitting: true,
   sourcemap: true,
   minify: false,
   target: 'es2022',

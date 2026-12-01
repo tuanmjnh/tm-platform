@@ -1,0 +1,51 @@
+{
+  "name": "@tuanmjnh/tm-nuxt",
+  "version": "0.1.0",
+  "description": "Optional Nuxt 4 integration helpers: runtimeConfig secret guard, SSR-isolated server auth/RBAC guard, and route guard",
+  "type": "module",
+  "main": "./index.cjs",
+  "module": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js",
+      "require": "./index.cjs"
+    },
+    "./server": {
+      "types": "./server.d.ts",
+      "import": "./server.js",
+      "require": "./server.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*"
+  ],
+  "keywords": [
+    "tm",
+    "shared",
+    "platform",
+    "nuxt",
+    "ssr"
+  ],
+  "author": "tuanmjnh",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@tuanmjnh/tm-auth": "^0.1.0",
+    "@tuanmjnh/tm-core": "^0.4.0 || ^0.5.0",
+    "nuxt": "^4.0.0",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "nuxt": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  }
+}

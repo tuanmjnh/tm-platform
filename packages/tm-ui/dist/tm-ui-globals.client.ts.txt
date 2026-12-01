@@ -33,6 +33,7 @@ import {
   USkeleton,
   USlideover,
   USlider,
+  USwitch,
   UTable,
   UTabs,
   UTextarea,
@@ -66,6 +67,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   nuxtApp.vueApp.component('USkeleton', USkeleton as unknown as Component)
   nuxtApp.vueApp.component('USlideover', USlideover as unknown as Component)
   nuxtApp.vueApp.component('USlider', USlider as unknown as Component)
+  nuxtApp.vueApp.component('USwitch', USwitch as unknown as Component)
   nuxtApp.vueApp.component('UTable', UTable as unknown as Component)
   nuxtApp.vueApp.component('UTabs', UTabs as unknown as Component)
   nuxtApp.vueApp.component('UTextarea', UTextarea as unknown as Component)

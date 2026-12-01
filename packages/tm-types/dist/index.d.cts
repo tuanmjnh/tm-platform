@@ -137,4 +137,59 @@ interface AIConnectionMetadata {
     isActive: boolean;
 }
 
-export type { AIConnectionMetadata, AIConnectionMode, AIConnectionOwnerType, AIProviderProtocol, ApiResponse, DocsApiReference, DocsApiSection, DocsArchitectureCard, DocsContentLocale, DocsRoadmapItem, DocsRoadmapSection, DocsRoadmapStatus, DocsSdkInstallCommand, DocsSdkSection, DocsSetupSection, DocsSetupStep, HubDocsContent, ModelDefinition, PaginationParams, ProviderDefinition };
+/**
+ * Shared provider registry, configuration, lifecycle, and health contracts.
+ *
+ * Metadata-only and serializable: no executable adapter factories or secret
+ * values belong in these shapes.
+ */
+type ProviderCategory = 'ai' | 'storage' | 'auth' | 'database' | 'notification';
+type ProviderMaturity = 'stable' | 'beta' | 'experimental' | 'deprecated';
+type ProviderCapabilityValue = boolean | 'conditional';
+type ProviderCapabilities = Record<string, ProviderCapabilityValue>;
+type ProviderConfigFieldType = 'text' | 'secret' | 'number' | 'boolean' | 'select' | 'url' | 'json';
+interface ProviderConfigFieldOption {
+    label: string;
+    value: string;
+}
+interface ProviderConfigFieldSchema {
+    key: string;
+    label: string;
+    type: ProviderConfigFieldType;
+    required?: boolean;
+    secret?: boolean;
+    defaultValue?: unknown;
+    options?: readonly ProviderConfigFieldOption[];
+    description?: string;
+    envVar?: string;
+    placeholder?: string;
+}
+interface ProviderDescriptor {
+    id: string;
+    category: ProviderCategory;
+    name: string;
+    description?: string;
+    website?: string;
+    docsUrl?: string;
+    protocol: string;
+    adapterVersion?: string;
+    configSchema: readonly ProviderConfigFieldSchema[];
+    capabilities: ProviderCapabilities;
+    maturity: ProviderMaturity;
+    aliases?: readonly string[];
+    deprecatedBy?: string;
+}
+type ProviderHealthStatus = 'configured' | 'credentials_valid' | 'reachable' | 'healthy' | 'capability_verified' | 'degraded' | 'offline' | 'auth_failed' | 'rate_limited' | 'unconfigured';
+interface ProviderDiagnostics {
+    status: ProviderHealthStatus;
+    ok: boolean;
+    checkedAt: string;
+    latencyMs?: number;
+    errorCode?: string;
+    message?: string;
+    details?: Record<string, unknown>;
+}
+type ConfigTrustLayer = 'defaults' | 'env' | 'app' | 'tenant' | 'user' | 'request';
+type ProviderErrorCode = 'provider.not_found' | 'provider.duplicate' | 'provider.invalid_config' | 'provider.unsupported_capability' | 'provider.auth_failed' | 'provider.rate_limited' | 'provider.timeout' | 'provider.unavailable' | 'provider.secret_unavailable' | 'provider.policy_violation' | 'provider.unknown';
+
+export type { AIConnectionMetadata, AIConnectionMode, AIConnectionOwnerType, AIProviderProtocol, ApiResponse, ConfigTrustLayer, DocsApiReference, DocsApiSection, DocsArchitectureCard, DocsContentLocale, DocsRoadmapItem, DocsRoadmapSection, DocsRoadmapStatus, DocsSdkInstallCommand, DocsSdkSection, DocsSetupSection, DocsSetupStep, HubDocsContent, ModelDefinition, PaginationParams, ProviderCapabilities, ProviderCapabilityValue, ProviderCategory, ProviderConfigFieldOption, ProviderConfigFieldSchema, ProviderConfigFieldType, ProviderDefinition, ProviderDescriptor, ProviderDiagnostics, ProviderErrorCode, ProviderHealthStatus, ProviderMaturity };

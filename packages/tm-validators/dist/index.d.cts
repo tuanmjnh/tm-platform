@@ -103,4 +103,143 @@ declare const AIConnectionMetadataSchema: z.ZodObject<{
 }, z.core.$strip>;
 type AIConnectionMetadata = z.infer<typeof AIConnectionMetadataSchema>;
 
-export { type AIConnectionMetadata, AIConnectionMetadataSchema, type AIConnectionMode, AIConnectionModeSchema, type AIConnectionOwnerType, AIConnectionOwnerTypeSchema, type AIProviderProtocol, AIProviderProtocolSchema, type ApiError, ApiErrorSchema, type ApiResponse, ApiResponseSchema, type ModelDefinition, ModelDefinitionSchema, type PaginationParams, PaginationParamsSchema, type ProviderDefinition, ProviderDefinitionSchema };
+declare const ProviderCategorySchema: z.ZodEnum<{
+    ai: "ai";
+    storage: "storage";
+    auth: "auth";
+    database: "database";
+    notification: "notification";
+}>;
+declare const ProviderMaturitySchema: z.ZodEnum<{
+    stable: "stable";
+    beta: "beta";
+    experimental: "experimental";
+    deprecated: "deprecated";
+}>;
+declare const ProviderCapabilityValueSchema: z.ZodUnion<readonly [z.ZodBoolean, z.ZodLiteral<"conditional">]>;
+declare const ProviderConfigFieldTypeSchema: z.ZodEnum<{
+    number: "number";
+    boolean: "boolean";
+    url: "url";
+    text: "text";
+    secret: "secret";
+    select: "select";
+    json: "json";
+}>;
+declare const ProviderConfigFieldOptionSchema: z.ZodObject<{
+    label: z.ZodString;
+    value: z.ZodString;
+}, z.core.$strip>;
+declare const ProviderConfigFieldSchemaValidator: z.ZodObject<{
+    key: z.ZodString;
+    label: z.ZodString;
+    type: z.ZodEnum<{
+        number: "number";
+        boolean: "boolean";
+        url: "url";
+        text: "text";
+        secret: "secret";
+        select: "select";
+        json: "json";
+    }>;
+    required: z.ZodOptional<z.ZodBoolean>;
+    secret: z.ZodOptional<z.ZodBoolean>;
+    defaultValue: z.ZodOptional<z.ZodUnknown>;
+    options: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        label: z.ZodString;
+        value: z.ZodString;
+    }, z.core.$strip>>>;
+    description: z.ZodOptional<z.ZodString>;
+    envVar: z.ZodOptional<z.ZodString>;
+    placeholder: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>;
+declare const ProviderDescriptorSchema: z.ZodObject<{
+    id: z.ZodString;
+    category: z.ZodEnum<{
+        ai: "ai";
+        storage: "storage";
+        auth: "auth";
+        database: "database";
+        notification: "notification";
+    }>;
+    name: z.ZodString;
+    description: z.ZodOptional<z.ZodString>;
+    website: z.ZodOptional<z.ZodString>;
+    docsUrl: z.ZodOptional<z.ZodString>;
+    protocol: z.ZodString;
+    adapterVersion: z.ZodOptional<z.ZodString>;
+    configSchema: z.ZodArray<z.ZodObject<{
+        key: z.ZodString;
+        label: z.ZodString;
+        type: z.ZodEnum<{
+            number: "number";
+            boolean: "boolean";
+            url: "url";
+            text: "text";
+            secret: "secret";
+            select: "select";
+            json: "json";
+        }>;
+        required: z.ZodOptional<z.ZodBoolean>;
+        secret: z.ZodOptional<z.ZodBoolean>;
+        defaultValue: z.ZodOptional<z.ZodUnknown>;
+        options: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            label: z.ZodString;
+            value: z.ZodString;
+        }, z.core.$strip>>>;
+        description: z.ZodOptional<z.ZodString>;
+        envVar: z.ZodOptional<z.ZodString>;
+        placeholder: z.ZodOptional<z.ZodString>;
+    }, z.core.$strip>>;
+    capabilities: z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodBoolean, z.ZodLiteral<"conditional">]>>;
+    maturity: z.ZodEnum<{
+        stable: "stable";
+        beta: "beta";
+        experimental: "experimental";
+        deprecated: "deprecated";
+    }>;
+    aliases: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    deprecatedBy: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>;
+declare const ProviderHealthStatusSchema: z.ZodEnum<{
+    configured: "configured";
+    credentials_valid: "credentials_valid";
+    reachable: "reachable";
+    healthy: "healthy";
+    capability_verified: "capability_verified";
+    degraded: "degraded";
+    offline: "offline";
+    auth_failed: "auth_failed";
+    rate_limited: "rate_limited";
+    unconfigured: "unconfigured";
+}>;
+declare const ProviderDiagnosticsSchema: z.ZodObject<{
+    status: z.ZodEnum<{
+        configured: "configured";
+        credentials_valid: "credentials_valid";
+        reachable: "reachable";
+        healthy: "healthy";
+        capability_verified: "capability_verified";
+        degraded: "degraded";
+        offline: "offline";
+        auth_failed: "auth_failed";
+        rate_limited: "rate_limited";
+        unconfigured: "unconfigured";
+    }>;
+    ok: z.ZodBoolean;
+    checkedAt: z.ZodString;
+    latencyMs: z.ZodOptional<z.ZodNumber>;
+    errorCode: z.ZodOptional<z.ZodString>;
+    message: z.ZodOptional<z.ZodString>;
+    details: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
+}, z.core.$strip>;
+declare const ConfigTrustLayerSchema: z.ZodEnum<{
+    app: "app";
+    defaults: "defaults";
+    env: "env";
+    tenant: "tenant";
+    user: "user";
+    request: "request";
+}>;
+
+export { type AIConnectionMetadata, AIConnectionMetadataSchema, type AIConnectionMode, AIConnectionModeSchema, type AIConnectionOwnerType, AIConnectionOwnerTypeSchema, type AIProviderProtocol, AIProviderProtocolSchema, type ApiError, ApiErrorSchema, type ApiResponse, ApiResponseSchema, ConfigTrustLayerSchema, type ModelDefinition, ModelDefinitionSchema, type PaginationParams, PaginationParamsSchema, ProviderCapabilityValueSchema, ProviderCategorySchema, ProviderConfigFieldOptionSchema, ProviderConfigFieldSchemaValidator, ProviderConfigFieldTypeSchema, type ProviderDefinition, ProviderDefinitionSchema, ProviderDescriptorSchema, ProviderDiagnosticsSchema, ProviderHealthStatusSchema, ProviderMaturitySchema };

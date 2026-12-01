@@ -1,0 +1,16 @@
+{
+  "name": "@tuanmjnh/example-standalone-node",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.mjs\""
+  },
+  "dependencies": {
+    "@tuanmjnh/tm-ai-client": "workspace:*",
+    "@tuanmjnh/tm-auth": "workspace:*",
+    "@tuanmjnh/tm-core": "workspace:*",
+    "@tuanmjnh/tm-nuxt": "workspace:*",
+    "@tuanmjnh/tm-storage": "workspace:*"
+  }
+}

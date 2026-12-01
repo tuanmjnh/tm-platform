@@ -26,6 +26,7 @@ pnpm add @tuanmjnh/tm-core
 | Errors | `getErrorMessage`, `getApiErrorStatus`, `getErrorKey` |
 | Trees | `buildRouteTree`, `filterMenuTree` |
 | RBAC | `grantsCapability`, `isRootClaims`, `hasCapability`, `hasAnyCapability`, `hasAllCapabilities`, `canAccessApp`, `computeAccessibleRouteIds`, `flattenPermissions`, `groupFlatPermissions`, `isFullAccessRole`, `hasAllRoutes`, `LEGACY_PERMISSION_ALIASES` |
+| Providers | `createPlatform`, `ProviderRegistry`, `resolveConfigLayers`, `validateProviderConfig`, `createEnvSecretResolver`, `createMapSecretResolver`, `redactSecrets`, `redactHeaders`, `assertNoSecretsInPublicConfig`, `ProviderError`, `UnsupportedCapabilityError` |
 
 ## The two pieces other packages depend on
 

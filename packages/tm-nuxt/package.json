@@ -1,0 +1,65 @@
+{
+  "name": "@tuanmjnh/tm-nuxt",
+  "version": "0.1.0",
+  "description": "Optional Nuxt 4 integration helpers: runtimeConfig secret guard, SSR-isolated server auth/RBAC guard, and route guard",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js",
+      "require": "./dist/server.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup && node scripts/prepare-dist.mjs",
+    "dev": "tsup --watch",
+    "prepublishOnly": "pnpm build",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm build && node --test \"tests/**/*.test.mjs\"",
+    "pack:dry": "npm pack --dry-run"
+  },
+  "keywords": [
+    "tm",
+    "shared",
+    "platform",
+    "nuxt",
+    "ssr"
+  ],
+  "author": "tuanmjnh",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@tuanmjnh/tm-auth": "^0.1.0",
+    "@tuanmjnh/tm-core": "^0.4.0 || ^0.5.0",
+    "nuxt": "^4.0.0",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "nuxt": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@tuanmjnh/tm-auth": "workspace:*",
+    "@tuanmjnh/tm-core": "workspace:*",
+    "tsup": "^8.5.1",
+    "typescript": "^5.7.2"
+  }
+}

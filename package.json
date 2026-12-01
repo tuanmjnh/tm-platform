@@ -7,6 +7,7 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
     "pack:verify": "node scripts/pack-verify.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version",
@@ -29,6 +30,9 @@
     "tm-ui:registry": "node scripts/switch-tm-ui.mjs registry",
     "tm-ui:link": "node scripts/switch-tm-ui.mjs link",
     "release:publish:core": "node scripts/release.mjs publish tm-core",
+    "release:publish:auth": "node scripts/release.mjs publish tm-auth",
+    "release:publish:storage": "node scripts/release.mjs publish tm-storage",
+    "release:publish:nuxt": "node scripts/release.mjs publish tm-nuxt",
     "release:bump": "node scripts/bump.mjs",
     "release:pin": "node scripts/pin-apps.mjs"
   },

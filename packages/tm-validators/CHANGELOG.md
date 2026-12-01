@@ -1,6 +1,13 @@
 # @tuanmjnh/tm-validators
 
 
+
+## 0.3.0
+
+### Minor Changes
+
+- Rebuild for the next pinned release.
+
 ## 0.2.1
 
 ### Patch Changes

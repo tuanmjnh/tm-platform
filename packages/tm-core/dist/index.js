@@ -539,9 +539,15 @@ var ALL_XFADE_TRANSITIONS = [
 ];
 
 // src/tree/menu.ts
+var DANGEROUS_URL_PROTOCOL = /^\s*(?:javascript|data|vbscript):/i;
+function isSafeMenuUrl(url) {
+  if (!url) return true;
+  return !DANGEROUS_URL_PROTOCOL.test(url);
+}
 function filterMenuTree(nodes, hasPermission) {
   const out = [];
   for (const node of nodes) {
+    if (!isSafeMenuUrl(node.href)) continue;
     const children = node.children;
     if (children?.length) {
       const kept = filterMenuTree(children, hasPermission);
@@ -571,6 +577,101 @@ function buildRouteTree(flatRoutes) {
     }
   }
   return roots;
+}
+
+// src/rbac/authorize.ts
+var AuthorizationError = class extends Error {
+  code = "authz.forbidden";
+  status = 403;
+  permission;
+  constructor(permission, message = `Forbidden: missing "${permission}"`) {
+    super(message);
+    this.name = "AuthorizationError";
+    this.permission = permission;
+  }
+};
+function resolveAccessContext(principal, source) {
+  if (!principal) return null;
+  const userId = String(principal.userId || principal.id || principal.sub || "").trim();
+  if (!userId) return null;
+  const roles = [];
+  if (typeof principal.role === "string" && principal.role.trim()) {
+    roles.push(principal.role.trim());
+  }
+  if (Array.isArray(principal.roles)) {
+    for (const r of principal.roles) {
+      if (typeof r === "string" && r.trim() && !roles.includes(r.trim())) {
+        roles.push(r.trim());
+      }
+    }
+  }
+  const permSet = /* @__PURE__ */ new Set();
+  for (const p of principal.permissions ?? []) {
+    if (typeof p === "string" && p.trim()) permSet.add(p.trim());
+  }
+  for (const p of source?.permissions ?? []) {
+    if (typeof p === "string" && p.trim()) permSet.add(p.trim());
+  }
+  const permissions = Array.from(permSet);
+  const isRoot = isRootClaims({ role: principal.role, roles, permissions });
+  return {
+    userId,
+    issuer: principal.issuer,
+    appId: source?.appId ?? principal.appId,
+    tenantId: source?.tenantId ?? principal.tenantId,
+    roles,
+    permissions,
+    isRoot
+  };
+}
+function checkScope(ctx, resource) {
+  if (ctx.isRoot) return null;
+  if (resource?.appId && !canAccessApp({ roles: [...ctx.roles], permissions: [...ctx.permissions] }, resource.appId, ctx.appId)) {
+    return "app_scope_mismatch";
+  }
+  if (resource?.tenantId && ctx.tenantId !== resource.tenantId) {
+    return "tenant_scope_mismatch";
+  }
+  if (resource?.ownerId && resource.ownerId !== ctx.userId) {
+    return "resource_owner_mismatch";
+  }
+  return null;
+}
+function can(ctx, permission, resource, options = {}) {
+  const emit = (allowed, reason) => {
+    options.onAuditDecision?.({
+      allowed,
+      permission,
+      reason,
+      userId: ctx?.userId,
+      appId: resource?.appId ?? ctx?.appId,
+      tenantId: resource?.tenantId ?? ctx?.tenantId,
+      resourceType: resource?.resourceType,
+      resourceId: resource?.resourceId
+    });
+    return allowed;
+  };
+  if (!ctx || !ctx.userId) return emit(false, "missing_context");
+  const scopeFailure = checkScope(ctx, resource);
+  if (scopeFailure) return emit(false, scopeFailure);
+  const granted = hasCapability(
+    { roles: [...ctx.roles], permissions: [...ctx.permissions] },
+    permission,
+    options.aliases ?? LEGACY_PERMISSION_ALIASES
+  );
+  return emit(granted, granted ? "granted" : "missing_permission");
+}
+function hasAny(ctx, permissions, resource, options = {}) {
+  return permissions.some((p) => can(ctx, p, resource, options));
+}
+function hasAll(ctx, permissions, resource, options = {}) {
+  return permissions.every((p) => can(ctx, p, resource, options));
+}
+function requirePermission(ctx, permission, resource, options = {}) {
+  if (!can(ctx, permission, resource, options) || !ctx) {
+    throw new AuthorizationError(permission);
+  }
+  return ctx;
 }
 
 // src/rbac/index.ts
@@ -1756,21 +1857,415 @@ function generateRandomKeyBatch(count, length = 64) {
   const n = Math.min(Math.max(count, 1), 50);
   return Array.from({ length: n }, () => generateHexKey(length));
 }
+
+// src/providers/errors.ts
+var ProviderError = class extends Error {
+  code;
+  providerId;
+  category;
+  retryable;
+  constructor(code, message, options = {}) {
+    super(message, options.cause !== void 0 ? { cause: options.cause } : void 0);
+    this.name = "ProviderError";
+    this.code = code;
+    this.providerId = options.providerId;
+    this.category = options.category;
+    this.retryable = options.retryable === true;
+  }
+  toJSON() {
+    return {
+      name: this.name,
+      code: this.code,
+      message: this.message,
+      providerId: this.providerId,
+      category: this.category,
+      retryable: this.retryable
+    };
+  }
+};
+var UnsupportedCapabilityError = class extends ProviderError {
+  capability;
+  constructor(capability, options = {}) {
+    super(
+      "provider.unsupported_capability",
+      options.message || `Capability "${capability}" is not supported by provider "${options.providerId || "unknown"}"`,
+      { ...options, retryable: false }
+    );
+    this.name = "UnsupportedCapabilityError";
+    this.capability = capability;
+  }
+};
+
+// src/providers/secrets.ts
+var REDACTED = "[REDACTED]";
+var SENSITIVE_KEY_PATTERN = /^(?:authorization|proxy-authorization|x-api-key|cf-access-client-secret|cookie|set-cookie)$|secret|token|password|api[-_]?key|private[-_]?key|signed[-_]?url|credential/i;
+var BEARER_PATTERN = /\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{6,}/gi;
+function createEnvSecretResolver(env = globalThis.process?.env ?? {}) {
+  return {
+    resolve(ref) {
+      const key = String(ref || "").trim();
+      if (!key) return void 0;
+      const value = env[key];
+      return typeof value === "string" && value.length > 0 ? value : void 0;
+    }
+  };
+}
+function createMapSecretResolver(entries) {
+  return {
+    resolve(ref) {
+      const key = String(ref || "").trim();
+      if (!key) return void 0;
+      if (entries instanceof Map) return entries.get(key);
+      return entries[key];
+    }
+  };
+}
+function isPlainObject(value) {
+  if (!value || typeof value !== "object") return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+function redactSecrets(input, extraSecretKeys = [], seen = /* @__PURE__ */ new WeakSet()) {
+  if (typeof input === "string") {
+    return input.replace(BEARER_PATTERN, (_m, scheme) => `${scheme} ${REDACTED}`);
+  }
+  if (!input || typeof input !== "object") return input;
+  if (seen.has(input)) return input;
+  seen.add(input);
+  if (Array.isArray(input)) {
+    return input.map((item) => redactSecrets(item, extraSecretKeys, seen));
+  }
+  if (!isPlainObject(input)) return input;
+  const extraSet = new Set(extraSecretKeys.map((k) => k.toLowerCase()));
+  const out = {};
+  for (const [key, value] of Object.entries(input)) {
+    if (SENSITIVE_KEY_PATTERN.test(key) || extraSet.has(key.toLowerCase())) {
+      out[key] = value === void 0 || value === null || value === "" ? value : REDACTED;
+    } else {
+      out[key] = redactSecrets(value, extraSecretKeys, seen);
+    }
+  }
+  return out;
+}
+function redactHeaders(headers) {
+  const out = {};
+  for (const [key, value] of Object.entries(headers)) {
+    if (SENSITIVE_KEY_PATTERN.test(key)) {
+      out[key] = value ? REDACTED : value;
+    } else {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+function assertNoSecretsInPublicConfig(config, schema) {
+  const secretKeys = new Set(
+    schema.filter((f) => f.secret === true || f.type === "secret").map((f) => f.key)
+  );
+  for (const [key, value] of Object.entries(config)) {
+    if (value === void 0 || value === null || value === "") continue;
+    if (secretKeys.has(key) || SENSITIVE_KEY_PATTERN.test(key)) {
+      throw new ProviderError(
+        "provider.policy_violation",
+        `Secret field "${key}" must not be included in public/client configuration`
+      );
+    }
+  }
+}
+
+// src/providers/config.ts
+var CONFIG_LAYER_ORDER = [
+  "defaults",
+  "env",
+  "app",
+  "tenant",
+  "user",
+  "request"
+];
+function resolveConfigLayers(options) {
+  const config = {};
+  const sources = {};
+  const blockedOverrides = [];
+  const secretSet = new Set(options.secretFields ?? []);
+  const policySet = new Set(options.policyFields ?? []);
+  const userAllow = new Set(options.allowUserFields ?? []);
+  const requestAllow = new Set(options.allowRequestFields ?? []);
+  for (const layer of CONFIG_LAYER_ORDER) {
+    const values = options.layers[layer];
+    if (!values) continue;
+    for (const [key, value] of Object.entries(values)) {
+      if (value === void 0) continue;
+      if (layer === "user" || layer === "request") {
+        if (secretSet.has(key)) {
+          blockedOverrides.push({ key, layer, reason: "secret_field_protected" });
+          continue;
+        }
+        if (policySet.has(key)) {
+          blockedOverrides.push({ key, layer, reason: "policy_field_protected" });
+          continue;
+        }
+        const allowlist = layer === "user" ? userAllow : requestAllow;
+        if (!allowlist.has(key)) {
+          blockedOverrides.push({ key, layer, reason: "not_allowlisted" });
+          continue;
+        }
+      }
+      config[key] = value;
+      sources[key] = layer;
+    }
+  }
+  return { config, sources, blockedOverrides };
+}
+function validateFieldValue(field, value) {
+  if (value === void 0 || value === null || value === "") {
+    return field.required ? `Missing required field "${field.key}"` : null;
+  }
+  switch (field.type) {
+    case "boolean":
+      return typeof value === "boolean" ? null : `Field "${field.key}" must be a boolean`;
+    case "number":
+      return typeof value === "number" && Number.isFinite(value) ? null : `Field "${field.key}" must be a finite number`;
+    case "url": {
+      if (typeof value !== "string") return `Field "${field.key}" must be a URL string`;
+      try {
+        const parsed = new URL(value);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+          return `Field "${field.key}" must use http or https`;
+        }
+        return null;
+      } catch {
+        return `Field "${field.key}" must be a valid URL`;
+      }
+    }
+    case "select": {
+      if (typeof value !== "string") return `Field "${field.key}" must be a string`;
+      if (field.options?.length && !field.options.some((o) => o.value === value)) {
+        return `Field "${field.key}" has unsupported option "${value}"`;
+      }
+      return null;
+    }
+    case "text":
+    case "secret":
+      return typeof value === "string" ? null : `Field "${field.key}" must be a string`;
+    case "json":
+      return typeof value === "object" || typeof value === "string" ? null : `Field "${field.key}" must be JSON-compatible`;
+  }
+}
+function validateProviderConfig(descriptor, config) {
+  const errors = [];
+  for (const field of descriptor.configSchema) {
+    const value = config[field.key] ?? field.defaultValue;
+    const err = validateFieldValue(field, value);
+    if (err) errors.push(err);
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+// src/providers/registry.ts
+var ProviderRegistry = class {
+  descriptors = /* @__PURE__ */ new Map();
+  adapters = /* @__PURE__ */ new Map();
+  aliases = /* @__PURE__ */ new Map();
+  onDeprecationWarning;
+  constructor(options = {}) {
+    this.onDeprecationWarning = options.onDeprecationWarning;
+  }
+  registerDescriptor(descriptor, options = {}) {
+    const id = descriptor.id.trim();
+    if (!id) {
+      throw new ProviderError("provider.invalid_config", "Provider descriptor id must be non-empty");
+    }
+    if (this.descriptors.has(id) && !options.replace) {
+      throw new ProviderError("provider.duplicate", `Provider "${id}" is already registered`, {
+        providerId: id,
+        category: descriptor.category
+      });
+    }
+    this.descriptors.set(id, { ...descriptor, id });
+    for (const alias of descriptor.aliases ?? []) {
+      const cleanAlias = alias.trim();
+      if (cleanAlias && cleanAlias !== id) {
+        this.aliases.set(cleanAlias, id);
+      }
+    }
+  }
+  registerAdapter(id, factory, options = {}) {
+    const cleanId = id.trim();
+    if (!cleanId) {
+      throw new ProviderError("provider.invalid_config", "Adapter provider id must be non-empty");
+    }
+    if (this.adapters.has(cleanId) && !options.replace) {
+      throw new ProviderError("provider.duplicate", `Adapter for provider "${cleanId}" is already registered`, {
+        providerId: cleanId
+      });
+    }
+    this.adapters.set(cleanId, factory);
+  }
+  register(descriptor, factory, options = {}) {
+    this.registerDescriptor(descriptor, options);
+    this.registerAdapter(descriptor.id, factory, options);
+  }
+  unregister(id) {
+    const canonical = this.resolveCanonicalId(id);
+    const removedDesc = this.descriptors.delete(canonical);
+    const removedAdapter = this.adapters.delete(canonical);
+    for (const [alias, target] of this.aliases.entries()) {
+      if (target === canonical) this.aliases.delete(alias);
+    }
+    return removedDesc || removedAdapter;
+  }
+  resolveCanonicalId(id) {
+    const clean = id.trim();
+    const mapped = this.aliases.get(clean);
+    if (mapped) {
+      this.onDeprecationWarning?.(
+        `Provider alias "${clean}" is deprecated; use "${mapped}" instead`,
+        { requestedId: clean, targetId: mapped }
+      );
+      return mapped;
+    }
+    return clean;
+  }
+  getDescriptor(id) {
+    const canonical = this.resolveCanonicalId(id);
+    const descriptor = this.descriptors.get(canonical);
+    if (descriptor?.deprecatedBy) {
+      this.onDeprecationWarning?.(
+        `Provider "${descriptor.id}" is deprecated; migrate to "${descriptor.deprecatedBy}"`,
+        { requestedId: descriptor.id, targetId: descriptor.deprecatedBy }
+      );
+    }
+    return descriptor;
+  }
+  listDescriptors(filter = {}) {
+    const items = Array.from(this.descriptors.values());
+    return items.filter((item) => {
+      if (filter.category && item.category !== filter.category) return false;
+      if (filter.maturity && item.maturity !== filter.maturity) return false;
+      return true;
+    });
+  }
+  hasAdapter(id) {
+    const canonical = this.resolveCanonicalId(id);
+    return this.adapters.has(canonical);
+  }
+  async resolve(id, config, context = {}) {
+    const descriptor = this.getDescriptor(id);
+    if (!descriptor) {
+      throw new ProviderError("provider.not_found", `Provider "${id}" is not registered`, {
+        providerId: id
+      });
+    }
+    const factory = this.adapters.get(descriptor.id);
+    if (!factory) {
+      throw new ProviderError(
+        "provider.not_found",
+        `No adapter registered for provider "${descriptor.id}"`,
+        { providerId: descriptor.id, category: descriptor.category }
+      );
+    }
+    const hydrated = { ...config };
+    for (const field of descriptor.configSchema) {
+      if (hydrated[field.key] === void 0 && field.defaultValue !== void 0) {
+        hydrated[field.key] = field.defaultValue;
+      }
+      if ((field.secret || field.type === "secret") && hydrated[field.key] === void 0) {
+        const refKey = `${field.key}Ref`;
+        const refValue = hydrated[refKey];
+        if (typeof refValue === "string" && refValue.trim() && context.secretResolver) {
+          const resolved = await context.secretResolver.resolve(refValue, {
+            category: descriptor.category,
+            providerId: descriptor.id
+          });
+          if (resolved !== void 0) hydrated[field.key] = resolved;
+        }
+      }
+    }
+    const validation = validateProviderConfig(descriptor, hydrated);
+    if (!validation.valid) {
+      throw new ProviderError(
+        "provider.invalid_config",
+        `Invalid configuration for provider "${descriptor.id}": ${validation.errors.join("; ")}`,
+        { providerId: descriptor.id, category: descriptor.category }
+      );
+    }
+    const fullContext = {
+      category: descriptor.category,
+      providerId: descriptor.id,
+      signal: context.signal,
+      secretResolver: context.secretResolver,
+      logger: context.logger
+    };
+    return await factory(hydrated, fullContext);
+  }
+};
+
+// src/providers/platform.ts
+function createCategoryNamespace(registry, category) {
+  return {
+    registerProvider(descriptor, factory, options) {
+      if (descriptor.category !== category) {
+        throw new ProviderError(
+          "provider.invalid_config",
+          `Cannot register "${descriptor.id}" (${descriptor.category}) under "${category}"`,
+          { providerId: descriptor.id, category }
+        );
+      }
+      registry.registerDescriptor(descriptor, options);
+      if (factory) {
+        registry.registerAdapter(descriptor.id, factory, options);
+      }
+    },
+    providers: {
+      list: () => registry.listDescriptors({ category }),
+      get: (id) => {
+        const desc = registry.getDescriptor(id);
+        return desc?.category === category ? desc : void 0;
+      },
+      hasAdapter: (id) => {
+        const desc = registry.getDescriptor(id);
+        return desc?.category === category && registry.hasAdapter(id);
+      },
+      resolve: (id, config, context) => registry.resolve(id, config, context)
+    }
+  };
+}
+function createPlatform(options = {}) {
+  const registry = new ProviderRegistry(options);
+  return {
+    registry,
+    ai: createCategoryNamespace(registry, "ai"),
+    storage: createCategoryNamespace(registry, "storage"),
+    auth: createCategoryNamespace(registry, "auth"),
+    database: createCategoryNamespace(registry, "database"),
+    notification: createCategoryNamespace(registry, "notification")
+  };
+}
 export {
   AI_TRANSFER_FORMATS,
   ALL_XFADE_TRANSITIONS,
+  AuthorizationError,
+  CONFIG_LAYER_ORDER,
   DEFAULT_PASSWORD_OPTIONS,
   LEGACY_PERMISSION_ALIASES,
+  ProviderError,
+  ProviderRegistry,
+  UnsupportedCapabilityError,
+  assertNoSecretsInPublicConfig,
   b64urlToBuf,
   bufToB64url,
   buildRouteTree,
+  can,
   canAccessApp,
   cleanImageUrl,
   cleanSpaces,
   cleanTransferValue,
   computeAccessibleRouteIds,
   countStats,
+  createEnvSecretResolver,
   createInflight,
+  createMapSecretResolver,
+  createPlatform,
   decodeAiTransfer,
   decodeBase64,
   decodeBase64Safe,
@@ -1820,8 +2315,10 @@ export {
   getPresetErrorMessage,
   grantsCapability,
   groupFlatPermissions,
+  hasAll,
   hasAllCapabilities,
   hasAllRoutes,
+  hasAny,
   hasAnyCapability,
   hasCapability,
   isFullAccessRole,
@@ -1830,6 +2327,7 @@ export {
   isImage,
   isRawSvg,
   isRootClaims,
+  isSafeMenuUrl,
   isSpecialImage,
   md5,
   minifySvg,
@@ -1837,9 +2335,14 @@ export {
   parseAiTransfer,
   readCsv,
   readJson,
+  redactHeaders,
+  redactSecrets,
   removeDuplicateLines,
   removeEmptyLines,
   removeVietnameseAccents,
+  requirePermission,
+  resolveAccessContext,
+  resolveConfigLayers,
   reverseCharacters,
   reverseLines,
   reverseText,
@@ -1870,6 +2373,7 @@ export {
   toSnakeCase,
   toUpperCase,
   unescapeHtml,
-  unescapeHtmlSafe
+  unescapeHtmlSafe,
+  validateProviderConfig
 };
 //# sourceMappingURL=index.js.map

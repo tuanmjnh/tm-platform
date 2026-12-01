@@ -1,86 +1,5 @@
-type AIConnectionMode = 'hub' | 'app' | 'local';
-type AIProviderFamily = 'openai-compatible' | 'anthropic';
-type AIRole = 'system' | 'user' | 'assistant';
-interface AIMessage {
-    role: AIRole;
-    content: string;
-}
-interface ChatRequest {
-    model: string;
-    messages: AIMessage[];
-    maxTokens?: number;
-    temperature?: number;
-    jsonMode?: boolean;
-    timeoutMs?: number;
-    signal?: AbortSignal;
-}
-interface ChatResult {
-    content: string;
-    model: string;
-    provider: string;
-    usage: AIUsage | null;
-    latencyMs: number;
-}
-interface AIUsage {
-    inputTokens?: number;
-    outputTokens?: number;
-    totalTokens?: number;
-}
-interface StreamChunk {
-    delta: string;
-    done: boolean;
-    usage?: AIUsage | null;
-}
-interface ModelInfo {
-    id: string;
-    label: string;
-}
-interface ModelListResult {
-    models: ModelInfo[];
-    provider: string;
-    baseUrl: string;
-    count: number;
-}
-interface ClientEndpoint {
-    provider: string;
-    baseUrl: string;
-    apiKey?: string;
-    /** The connection mode decides which runtime may execute the request. */
-    mode?: AIConnectionMode;
-    model?: string;
-}
-interface AIClientOptions {
-    endpoint: ClientEndpoint;
-    /** Injectable fetch for tests and non-standard runtimes. */
-    fetchImpl?: typeof fetch;
-    /** Default per-request timeout. */
-    timeoutMs?: number;
-    /**
-     * Allow a gateway provider (freellmapi/custom/ollama) to run on a public base
-     * URL without a client-side key, when the deployment holds the credential.
-     */
-    allowKeyless?: boolean;
-    /** Reject a `local` mode endpoint resolved by a remote runtime. */
-    assertModeAllowed?: (mode: AIConnectionMode) => void;
-}
-interface ProviderAdapter {
-    family: AIProviderFamily;
-    buildChatRequest(endpoint: ClientEndpoint, request: ChatRequest): {
-        url: string;
-        headers: Record<string, string>;
-        body: unknown;
-    };
-    parseChatResponse(json: unknown): {
-        content: string;
-        usage: AIUsage | null;
-    };
-    parseStreamLine(line: string): StreamChunk | null;
-    buildModelsRequest(endpoint: ClientEndpoint): {
-        url: string;
-        headers: Record<string, string>;
-    };
-    parseModelsResponse(json: unknown): ModelInfo[];
-}
+import { P as ProviderAdapter, d as AIClientOptions, e as ChatRequest, f as ChatResult, S as StreamChunk, M as ModelListResult, g as AIProviderFamily, h as AIEndpointTrustClass, i as AIModelDescriptor, j as AIDiscoverySummary, k as AIUsagePeriod, c as AIUsageSnapshot, l as AIProviderDefinitionView, m as AIProviderManagementService } from './types-YQJS5r_B.cjs';
+export { n as AIConnectionHealthStatus, o as AIConnectionMode, p as AIConnectionTestResult, q as AIConnectionView, r as AIMessage, s as AIModelCapabilities, a as AIModelListQuery, b as AIModelPage, t as AIModelProvenance, u as AIRole, A as AIScope, v as AIUsage, w as AIUsageMetric, x as AIUsageStatus, y as ClientEndpoint, C as ConnectedProviderView, z as CreateAIConnectionInput, B as ModelInfo, U as UpdateAIConnectionInput } from './types-YQJS5r_B.cjs';
 
 type AIClientErrorCode = 'ai.no-base-url' | 'ai.no-model' | 'ai.no-key' | 'ai.rate-limited' | 'ai.timeout' | 'ai.network' | 'ai.http-error' | 'ai.bad-shape' | 'ai.aborted' | 'ai.local-mode-blocked' | 'ai.bad-master-key' | 'ai.no-crypto' | 'ai.store-failed';
 declare class AIClientError extends Error {
@@ -357,4 +276,81 @@ interface SupabaseAIConfigOptions {
 declare const SUPABASE_AI_CONNECTIONS_SQL = "create table if not exists public.ai_connections (\n  owner_id text not null,\n  connection_id text not null,\n  provider_key text not null,\n  base_url text not null default '',\n  api_key_cipher text not null default '',\n  api_key_env text,\n  enabled boolean not null default true,\n  models jsonb not null default '[]'::jsonb,\n  created_at timestamptz not null default now(),\n  updated_at timestamptz not null default now(),\n  primary key (owner_id, connection_id)\n);\n-- Runs with the service-role key only. Enable RLS without policies so the\n-- anon/authenticated keys can never read ciphertext directly.";
 declare function createSupabaseAIConfigStore(client: SupabaseAIConfigClient, ownerId: string, options?: SupabaseAIConfigOptions): AIConfigStore;
 
-export { AIClient, AIClientError, type AIClientErrorCode, type AIClientOptions, type AIConfigStore, type AIConfigStoreScope, type AIConnectionMode, type AIMessage, type AIProviderFamily, type AIProviderInfo, type AIRole, type AIUsage, AI_PROVIDERS, APP_ID_PREFIX, type AppAIConfigParseResult, type AppAIConnection, type AppAIModel, type CatalogConnection, type CatalogModelEntry, type CatalogSource, type ChatRequest, type ChatResult, type ClientEndpoint, type KeyValueStorageLike, type ModelInfo, type ModelListResult, type MongoCollectionLike, type MongoDatabaseLike, type ProviderAdapter, SUPABASE_AI_CONNECTIONS_SQL, type StoredAIConnection, type StoredAIConnectionInput, type StoredAIModel, type StreamChunk, type SupabaseAIConfigClient, type SupabaseAIConfigOptions, type SupabaseFilterLike, type SupabaseTableLike, anthropicAdapter, appCatalogId, catalogProviderKey, createAIClient, createLocalStorageAIConfigStore, createMongoAIConfigStore, createSupabaseAIConfigStore, decodeMasterKey, endpointHost, findAppConnection, fromBase64, generateMasterKey, isLocalEndpoint, mergeCatalog, normalizeBaseUrl, normalizeStoredConnection, openAICompatibleAdapter, openSecret, parseAppConnections, providerDisplayName, providerIconFor, providerInfo, resolveProviderKey, sealSecret, selectableModels, storedToAppConnection, stripAppCatalogId, toAppCatalogConnection, toBase64 };
+interface RemoteEndpointValidationOptions {
+    trustClass?: AIEndpointTrustClass;
+    allowPrivate?: boolean;
+}
+/**
+ * Validates a remote AI endpoint against SSRF risks.
+ * Blocks loopback/private/metadata targets when `trustClass` is `'public'` or `'managed'`
+ * unless `allowPrivate: true` is explicitly configured by trusted server config.
+ */
+declare function assertSafeRemoteAiEndpoint(baseUrl: string, options?: RemoteEndpointValidationOptions): URL;
+interface RemoteEndpointHeaderOptions {
+    apiKey?: string;
+    gatewayToken?: string;
+    accessClientId?: string;
+    accessClientSecret?: string;
+    extraHeaders?: Record<string, string>;
+}
+/** Builds server-only auth/tunnel headers (e.g. Bearer + Cloudflare Access Service Token). */
+declare function buildRemoteEndpointHeaders(options: RemoteEndpointHeaderOptions): Record<string, string>;
+
+interface DiscoveryPageResult {
+    models: Array<{
+        id: string;
+        name?: string;
+        displayName?: string;
+        family?: string;
+        capabilities?: AIModelDescriptor['capabilities'];
+        limits?: AIModelDescriptor['limits'];
+    }>;
+    nextCursor?: string;
+}
+interface DiscoverAllModelsOptions {
+    connectionId: string;
+    providerId: string;
+    existingModels: readonly AIModelDescriptor[];
+    fetchPage: (cursor?: string, signal?: AbortSignal) => Promise<DiscoveryPageResult>;
+    maxPages?: number;
+    maxModels?: number;
+    signal?: AbortSignal;
+}
+interface DiscoverAllModelsOutcome {
+    summary: AIDiscoverySummary;
+    mergedModels: AIModelDescriptor[];
+}
+/**
+ * Walks all provider model pages within safety limits and merges into the
+ * existing catalog without overwriting `manual` entries or `enabled: false` states.
+ */
+declare function discoverAllModels(options: DiscoverAllModelsOptions): Promise<DiscoverAllModelsOutcome>;
+
+interface AIUsageProvider {
+    getUsage(input: {
+        connectionId: string;
+        providerId: string;
+        period?: AIUsagePeriod;
+        signal?: AbortSignal;
+    }): Promise<AIUsageSnapshot>;
+}
+declare function createUnsupportedUsageProvider(message?: string, docsUrl?: string): AIUsageProvider;
+declare function mapUsageHttpError(status: number, input: {
+    providerId: string;
+    connectionId: string;
+    docsUrl?: string;
+}): AIUsageSnapshot;
+
+interface InMemoryAIManagementOptions {
+    fetchImpl?: typeof fetch;
+    usageProviders?: Record<string, AIUsageProvider>;
+    customDefinitions?: AIProviderDefinitionView[];
+    allowPrivateEndpoints?: boolean;
+}
+/**
+ * Standalone in-memory `AIProviderManagementService` for local apps, tests,
+ * and reference implementations of §26 behavior.
+ */
+declare function createInMemoryAIManagementService(options?: InMemoryAIManagementOptions): AIProviderManagementService;
+
+export { AIClient, AIClientError, type AIClientErrorCode, AIClientOptions, type AIConfigStore, type AIConfigStoreScope, AIDiscoverySummary, AIEndpointTrustClass, AIModelDescriptor, AIProviderDefinitionView, AIProviderFamily, type AIProviderInfo, AIProviderManagementService, AIUsagePeriod, type AIUsageProvider, AIUsageSnapshot, AI_PROVIDERS, APP_ID_PREFIX, type AppAIConfigParseResult, type AppAIConnection, type AppAIModel, type CatalogConnection, type CatalogModelEntry, type CatalogSource, ChatRequest, ChatResult, type DiscoverAllModelsOptions, type DiscoverAllModelsOutcome, type DiscoveryPageResult, type InMemoryAIManagementOptions, type KeyValueStorageLike, ModelListResult, type MongoCollectionLike, type MongoDatabaseLike, ProviderAdapter, type RemoteEndpointHeaderOptions, type RemoteEndpointValidationOptions, SUPABASE_AI_CONNECTIONS_SQL, type StoredAIConnection, type StoredAIConnectionInput, type StoredAIModel, StreamChunk, type SupabaseAIConfigClient, type SupabaseAIConfigOptions, type SupabaseFilterLike, type SupabaseTableLike, anthropicAdapter, appCatalogId, assertSafeRemoteAiEndpoint, buildRemoteEndpointHeaders, catalogProviderKey, createAIClient, createInMemoryAIManagementService, createLocalStorageAIConfigStore, createMongoAIConfigStore, createSupabaseAIConfigStore, createUnsupportedUsageProvider, decodeMasterKey, discoverAllModels, endpointHost, findAppConnection, fromBase64, generateMasterKey, isLocalEndpoint, mapUsageHttpError, mergeCatalog, normalizeBaseUrl, normalizeStoredConnection, openAICompatibleAdapter, openSecret, parseAppConnections, providerDisplayName, providerIconFor, providerInfo, resolveProviderKey, sealSecret, selectableModels, storedToAppConnection, stripAppCatalogId, toAppCatalogConnection, toBase64 };
