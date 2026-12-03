@@ -1,5 +1,5 @@
-import { D as DownloadChromeLocalModelsOptions } from './downloader-D14DoZdi.cjs';
-import { C as ChromeExtensionSurface, a as ChromeAISessionPool, b as ChromeLocalAIStatus } from './sessionPool-BmtX1v5U.cjs';
+import { D as DownloadChromeLocalModelsOptions } from './downloader--c7ldidS.cjs';
+import { C as ChromeExtensionSurface, a as ChromeAISessionPool, b as ChromeLocalAIStatus } from './sessionPool-DfF3NuCE.cjs';
 
 interface ChromeStorageAreaLike {
     get(keys: string | string[] | null): Promise<Record<string, unknown>>;

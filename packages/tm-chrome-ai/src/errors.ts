@@ -8,6 +8,7 @@ export type ChromeAIErrorCode =
   | 'chrome-ai.aborted'
   | 'chrome-ai.quota-exceeded'
   | 'chrome-ai.translation-failed'
+  | 'chrome-ai.json-parse-failed'
   | 'chrome-ai.extension-popup-blocked'
   | 'chrome-ai.invalid-input'
   | 'chrome-ai.unknown'
@@ -37,6 +38,36 @@ export class ChromeAIError extends Error {
     )
     this.status = extra.status
     this.surface = extra.surface
+  }
+}
+
+export class ChromeAIUnsupportedError extends ChromeAIError {
+  readonly taskType?: string
+
+  constructor(message: string, extra: ChromeAIErrorExtra & { taskType?: string; code?: 'chrome-ai.unsupported' | 'chrome-ai.unavailable' } = {}) {
+    super(extra.code ?? 'chrome-ai.unsupported', message, { ...extra, fallbackSuggested: extra.fallbackSuggested ?? true })
+    this.name = 'ChromeAIUnsupportedError'
+    this.taskType = extra.taskType
+  }
+}
+
+export class ChromeAIModelNotReadyError extends ChromeAIError {
+  readonly taskType?: string
+  readonly availability?: 'downloadable' | 'downloading'
+
+  constructor(
+    message: string,
+    extra: ChromeAIErrorExtra & {
+      taskType?: string
+      availability?: 'downloadable' | 'downloading'
+      code?: 'chrome-ai.needs-download' | 'chrome-ai.downloading'
+    } = {}
+  ) {
+    const code = extra.code ?? (extra.availability === 'downloading' ? 'chrome-ai.downloading' : 'chrome-ai.needs-download')
+    super(code, message, { ...extra, fallbackSuggested: extra.fallbackSuggested ?? true })
+    this.name = 'ChromeAIModelNotReadyError'
+    this.taskType = extra.taskType
+    this.availability = extra.availability
   }
 }
 

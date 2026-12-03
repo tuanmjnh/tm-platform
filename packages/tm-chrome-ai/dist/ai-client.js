@@ -2,8 +2,8 @@ import {
   ChromeLocalAIClient,
   createAIClientWithChromeLocalFallback,
   createChromeLocalAIClient
-} from "./chunk-3QJCEZHF.js";
-import "./chunk-OHJCW2IT.js";
+} from "./chunk-OKVF52WS.js";
+import "./chunk-PO35DZRG.js";
 export {
   ChromeLocalAIClient,
   createAIClientWithChromeLocalFallback,

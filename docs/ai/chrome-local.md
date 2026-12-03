@@ -1,25 +1,37 @@
 # Chrome Built-in AI (`@tuanmjnh/tm-chrome-ai`)
 
-Guide for integrating on-device Gemini Nano (`LanguageModel`) and `Translator` across TM Platform sub-apps (Nuxt 4 / Web) and Chrome Extensions (Manifest V3).
+Guide for integrating Chrome Built-in AI — Gemini Nano (`LanguageModel`), `Translator`, `LanguageDetector`, `Summarizer`, `Writer`, `Rewriter`, and `Proofreader` — across TM Platform sub-apps (Nuxt 4 / Web) and Chrome Extensions (Manifest V3).
 
-## 1. Architecture & Boundaries
+## 1. Supported Models & Web APIs
 
-- **`@tuanmjnh/tm-chrome-ai`** has zero runtime dependencies and is safe to import in Node/Nitro SSR (`checkChromeLocalAIStatus()` returns `UNSUPPORTED` when outside Chrome).
+| API | Model Category | Underlying Chrome Model / Purpose |
+|---|---|---|
+| `LanguageModel` | Foundation | Gemini Nano (~4GB, e.g. `nano_v3` / `gemma4`) for chat, reasoning, and `extractJSON` |
+| `Translator` | Small Expert | On-device translation packs (e.g. `vi <-> en`), powering Vietnamese pipeline & `translateObject` |
+| `Summarizer` | Small Expert | `summarizer_small_expert_model` — lightweight, fast text summarization |
+| `Proofreader` | Small Expert | `proofreader_small_expert_model` — grammar and spelling correction |
+| `Writer` / `Rewriter` | Small Expert | Task-specialized drafting & tone/length rewriting |
+| `LanguageDetector` | Small Expert | Lightweight language identification |
+
+## 2. Architecture & Boundaries
+
+- **`@tuanmjnh/tm-chrome-ai`** has zero runtime dependencies and is safe to import in Node/Nitro SSR (`checkSystemHealth()` and `checkChromeLocalAIStatus()` return `UNSUPPORTED` when outside Chrome).
 - **`@tuanmjnh/tm-ai-client`** registers the keyless `chrome_local` preset (`family: 'chrome-local'`) in `AI_PROVIDERS` and routes `AIClient` requests through an injected `localRunner` from `@tuanmjnh/tm-chrome-ai/ai-client`.
-- **Browser-only execution**: `LanguageModel` and `Translator` only exist in Chrome browser contexts (Web tab, Chrome Extension Side Panel, Options tab, or Offscreen Document). Never call `localRunner` from server-side Nitro routes.
+- **Browser-only execution**: Built-in AI globals only exist in Chrome browser contexts (Web tab, Chrome Extension Side Panel, Options tab, or Offscreen Document). Never call `localRunner` from server-side Nitro routes.
 
-## 2. Pre-flight Check & Downloader Flow
+## 3. Pre-flight Check & Downloader Flow
 
-1. Call `checkChromeLocalAIStatus()` to inspect `overallStatus` (`READY | NEEDS_DOWNLOAD | DOWNLOADING | UNSUPPORTED`), component states (`languageModel`, `translatorViToEn`, `translatorEnToVi`), and `LanguageModel.params()`.
-2. When `overallStatus === 'NEEDS_DOWNLOAD'`, trigger `downloadChromeLocalModels({ onProgress })` directly from a user click event (Chrome User Activation requirement).
+1. Call `checkSystemHealth()` to inspect all 7 APIs (`tasks`), `LanguageModel.params()`, and `Translator` pairs (`vi <-> en`), or `checkChromeLocalAIStatus()` for prompt + `vi <-> en` readiness.
+2. Call `ensureModelReady(taskType, options, onProgress)` (for individual foundation or Small Expert models) or `downloadChromeLocalModels({ onProgress })` directly from a user click handler (Chrome User Activation requirement). Temporary sessions are `.destroy()`-ed immediately after download.
 3. In Chrome Extensions (MV3), use `downloadChromeLocalModelsFromExtension()` from `@tuanmjnh/tm-chrome-ai/extension` so ~4GB downloads are blocked in ephemeral Popups and directed to Side Panel / Options / Offscreen Document.
 
-## 3. Multilingual Pipeline & Memory Lifecycle
+## 4. High-Level Pipelines & Memory Lifecycle
 
-- **Vietnamese (`vi`)**: Translates input `vi -> en` (`Translator`), prompts `LanguageModel` in English (`expectedOutputs: [{ type: 'text', languages: ['en'] }]`), then translates the complete English result `en -> vi` (`Translator`).
-- **Direct languages (`en`, `ja`, `es`, `fr`, `de`)**: Calls `LanguageModel` directly without `Translator`, including chunk-by-chunk streaming (`promptStreaming()`).
-- **Session pooling & cleanup**: Base sessions are pooled in `ChromeAISessionPool`, cloned per request via `session.clone()`, guarded against `QuotaExceededError` (auto-truncate + clean recreate), and destroyed on provider switch or `registerExtensionLifecycleCleanup()`.
+- **Vietnamese (`vi`)**: `generateText` / `streamText` translate input `vi -> en` (`Translator`), prompt `LanguageModel` in English (`expectedOutputs: [{ type: 'text', languages: ['en'] }]`), then translate output `en -> vi` (full output or incremental `viStreamMode: 'sentence'`).
+- **Direct languages (`en`, `ja`, `es`, `fr`, `de`)**: Calls `LanguageModel` directly without `Translator`, including chunk-by-chunk streaming.
+- **Structured JSON & i18n**: `extractJSON<T>()` uses `responseConstraint` (with safe fallback) + fence stripping; `translateObject<T>()` recursively translates nested objects/arrays while preserving `{name}`, `{{count}}`, `${var}`, `%s` placeholders.
+- **Session pooling & cleanup**: Base sessions are pooled in `ChromeAISessionPool`, cloned per request via `session.clone()`, guarded against `QuotaExceededError` (auto-truncate + clean recreate), and destroyed on provider switch (`disposeAll()`) or `registerExtensionLifecycleCleanup()`.
 
-## 4. Fallback to API-Key Providers
+## 5. Fallback to API-Key Providers
 
-Use `createAIClientWithChromeLocalFallback({ localClient, fallbackClient, fallbackModel })` from `@tuanmjnh/tm-chrome-ai/ai-client` so requests automatically fall back to a configured cloud/API-key `AIClient` when `ChromeAIError.fallbackSuggested === true` (`unsupported`, `unavailable`, `needs-download`, `downloading`).
+Use `ChromeLocalAIAdapter` (root export) or `createAIClientWithChromeLocalFallback()` (`./ai-client`) so requests automatically fall back to a configured cloud/API-key `AIClient` when Chrome Built-in AI is unsupported, unavailable, or not downloaded (`ChromeAIError.fallbackSuggested === true`).

@@ -1,2 +1,2 @@
-export { c as ChromeLocalAIClient, d as ChromeLocalAIClientOptions, e as ChromeLocalFallbackOptions, l as CompatibleAIClientLike, m as CompatibleAIMessage, n as CompatibleAIUsage, o as CompatibleChatRequest, p as CompatibleChatResult, q as CompatibleModelListResult, r as CompatibleStreamChunk, s as createAIClientWithChromeLocalFallback, t as createChromeLocalAIClient } from './aiClient-Dknp0NMH.cjs';
-import './sessionPool-BmtX1v5U.cjs';
+export { m as ChromeLocalAIClient, c as ChromeLocalAIClientOptions, n as ChromeLocalFallbackOptions, d as CompatibleAIClientLike, f as CompatibleAIMessage, r as CompatibleAIUsage, s as CompatibleChatRequest, g as CompatibleChatResult, t as CompatibleModelListResult, h as CompatibleStreamChunk, u as createAIClientWithChromeLocalFallback, v as createChromeLocalAIClient } from './aiClient-DInuNhVa.cjs';
+import './sessionPool-DfF3NuCE.cjs';

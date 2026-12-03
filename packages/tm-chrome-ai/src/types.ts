@@ -1,5 +1,7 @@
 /**
- * TypeScript definitions for Chrome Built-in AI APIs (`LanguageModel` & `Translator`).
+ * TypeScript definitions for Chrome Built-in AI Web APIs:
+ * `LanguageModel`, `Translator`, `LanguageDetector`, `Summarizer`,
+ * `Writer`, `Rewriter`, and `Proofreader`.
  *
  * Kept dependency-free and safe to import in both browser and SSR/Node contexts.
  */
@@ -130,6 +132,220 @@ export interface TranslatorAPI {
 export interface ChromeAIRuntime {
   LanguageModel?: LanguageModelAPI
   Translator?: TranslatorAPI
+  LanguageDetector?: LanguageDetectorAPI
+  Summarizer?: SummarizerAPI
+  Writer?: WriterAPI
+  Rewriter?: RewriterAPI
+  Proofreader?: ProofreaderAPI
+}
+
+// ---------------------------------------------------------------------------
+// LanguageDetector API
+// ---------------------------------------------------------------------------
+
+export interface LanguageDetectionResult {
+  detectedLanguage: string
+  confidence: number
+}
+
+export interface LanguageDetectorCreateOptions {
+  expectedInputLanguages?: string[]
+  signal?: AbortSignal
+  monitor?: (monitor: AICreateMonitor) => void
+}
+
+export interface LanguageDetectorInstance {
+  detect(input: string, options?: { signal?: AbortSignal }): Promise<LanguageDetectionResult[]>
+  destroy?(): void
+}
+
+export interface LanguageDetectorAPI {
+  availability(options?: { expectedInputLanguages?: string[] }): Promise<ChromeAIAvailability>
+  create(options?: LanguageDetectorCreateOptions): Promise<LanguageDetectorInstance>
+}
+
+// ---------------------------------------------------------------------------
+// Summarizer API (uses `summarizer_small_expert_model` in Chrome)
+// ---------------------------------------------------------------------------
+
+export type SummarizerType = 'key-points' | 'tldr' | 'teaser' | 'headline'
+export type SummarizerFormat = 'markdown' | 'plain-text'
+export type SummarizerLength = 'short' | 'medium' | 'long'
+
+export interface SummarizerCreateOptions {
+  type?: SummarizerType
+  format?: SummarizerFormat
+  length?: SummarizerLength
+  sharedContext?: string
+  expectedInputLanguages?: string[]
+  expectedContextLanguages?: string[]
+  outputLanguage?: string
+  signal?: AbortSignal
+  monitor?: (monitor: AICreateMonitor) => void
+}
+
+export interface SummarizerInstance {
+  summarize(input: string, options?: { context?: string; signal?: AbortSignal }): Promise<string>
+  summarizeStreaming?(
+    input: string,
+    options?: { context?: string; signal?: AbortSignal }
+  ): ReadableStream<string> | AsyncIterable<string>
+  destroy?(): void
+}
+
+export interface SummarizerAPI {
+  availability(options?: Omit<SummarizerCreateOptions, 'signal' | 'monitor'>): Promise<ChromeAIAvailability>
+  create(options?: SummarizerCreateOptions): Promise<SummarizerInstance>
+}
+
+// ---------------------------------------------------------------------------
+// Writer API
+// ---------------------------------------------------------------------------
+
+export type WriterTone = 'formal' | 'neutral' | 'casual'
+export type WriterFormat = 'markdown' | 'plain-text'
+export type WriterLength = 'short' | 'medium' | 'long'
+
+export interface WriterCreateOptions {
+  tone?: WriterTone
+  format?: WriterFormat
+  length?: WriterLength
+  sharedContext?: string
+  expectedInputLanguages?: string[]
+  expectedContextLanguages?: string[]
+  outputLanguage?: string
+  signal?: AbortSignal
+  monitor?: (monitor: AICreateMonitor) => void
+}
+
+export interface WriterInstance {
+  write(prompt: string, options?: { context?: string; signal?: AbortSignal }): Promise<string>
+  writeStreaming?(
+    prompt: string,
+    options?: { context?: string; signal?: AbortSignal }
+  ): ReadableStream<string> | AsyncIterable<string>
+  destroy?(): void
+}
+
+export interface WriterAPI {
+  availability(options?: Omit<WriterCreateOptions, 'signal' | 'monitor'>): Promise<ChromeAIAvailability>
+  create(options?: WriterCreateOptions): Promise<WriterInstance>
+}
+
+// ---------------------------------------------------------------------------
+// Rewriter API
+// ---------------------------------------------------------------------------
+
+export type RewriterTone = 'more-formal' | 'as-is' | 'more-casual'
+export type RewriterFormat = 'as-is' | 'markdown' | 'plain-text'
+export type RewriterLength = 'shorter' | 'as-is' | 'longer'
+
+export interface RewriterCreateOptions {
+  tone?: RewriterTone
+  format?: RewriterFormat
+  length?: RewriterLength
+  sharedContext?: string
+  expectedInputLanguages?: string[]
+  expectedContextLanguages?: string[]
+  outputLanguage?: string
+  signal?: AbortSignal
+  monitor?: (monitor: AICreateMonitor) => void
+}
+
+export interface RewriterInstance {
+  rewrite(input: string, options?: { context?: string; signal?: AbortSignal }): Promise<string>
+  rewriteStreaming?(
+    input: string,
+    options?: { context?: string; signal?: AbortSignal }
+  ): ReadableStream<string> | AsyncIterable<string>
+  destroy?(): void
+}
+
+export interface RewriterAPI {
+  availability(options?: Omit<RewriterCreateOptions, 'signal' | 'monitor'>): Promise<ChromeAIAvailability>
+  create(options?: RewriterCreateOptions): Promise<RewriterInstance>
+}
+
+// ---------------------------------------------------------------------------
+// Proofreader API (uses `proofreader_small_expert_model` in Chrome)
+// ---------------------------------------------------------------------------
+
+export interface ProofreadCorrection {
+  startIndex: number
+  endIndex: number
+  correction?: string
+  types?: string[]
+  explanation?: string
+}
+
+export interface ProofreadResult {
+  correctedInput: string
+  corrections: ProofreadCorrection[]
+}
+
+export interface ProofreaderCreateOptions {
+  expectedInputLanguages?: string[]
+  signal?: AbortSignal
+  monitor?: (monitor: AICreateMonitor) => void
+}
+
+export interface ProofreaderInstance {
+  proofread(input: string, options?: { signal?: AbortSignal }): Promise<ProofreadResult>
+  destroy?(): void
+}
+
+export interface ProofreaderAPI {
+  availability(options?: { expectedInputLanguages?: string[] }): Promise<ChromeAIAvailability>
+  create(options?: ProofreaderCreateOptions): Promise<ProofreaderInstance>
+}
+
+// ---------------------------------------------------------------------------
+// Diagnostics & Task Catalog Types
+// ---------------------------------------------------------------------------
+
+export type ChromeAITaskType =
+  | 'language-model'
+  | 'translator'
+  | 'language-detector'
+  | 'summarizer'
+  | 'writer'
+  | 'rewriter'
+  | 'proofreader'
+
+export type ChromeModelCategory = 'foundation' | 'small-expert'
+
+export interface TaskHealthStatus {
+  taskType: ChromeAITaskType
+  apiName: string
+  supported: boolean
+  availability: ChromeAIAvailability
+  ready: boolean
+  needsDownload: boolean
+  downloading: boolean
+  modelCategory: ChromeModelCategory
+  /** Underlying Chrome model family hint (e.g. `nano_v3`, `summarizer_small_expert_model`). */
+  modelHint: string
+}
+
+export interface SystemHealthReport {
+  checkedAt: string
+  overallStatus: ChromeLocalOverallStatus
+  browserSupported: boolean
+  canRunPromptOffline: boolean
+  supportsVietnamesePipeline: boolean
+  languageModelParams: LanguageModelParams | null
+  translatorPairs: {
+    viToEn: ChromeAIAvailability
+    enToVi: ChromeAIAvailability
+  }
+  tasks: Record<ChromeAITaskType, TaskHealthStatus>
+  readyTasks: ChromeAITaskType[]
+  downloadableTasks: ChromeAITaskType[]
+  downloadingTasks: ChromeAITaskType[]
+  unavailableTasks: ChromeAITaskType[]
+  unsupportedApis: ChromeAITaskType[]
+  reason?: string
+  fallbackHint?: string
 }
 
 export interface ChromeLocalAIStatus {
@@ -182,4 +398,14 @@ declare global {
   var LanguageModel: LanguageModelAPI | undefined
   // eslint-disable-next-line no-var
   var Translator: TranslatorAPI | undefined
+  // eslint-disable-next-line no-var
+  var LanguageDetector: LanguageDetectorAPI | undefined
+  // eslint-disable-next-line no-var
+  var Summarizer: SummarizerAPI | undefined
+  // eslint-disable-next-line no-var
+  var Writer: WriterAPI | undefined
+  // eslint-disable-next-line no-var
+  var Rewriter: RewriterAPI | undefined
+  // eslint-disable-next-line no-var
+  var Proofreader: ProofreaderAPI | undefined
 }

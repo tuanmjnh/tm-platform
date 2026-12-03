@@ -8,7 +8,7 @@ import {
   resolveChromeAIRuntime,
   toChromeAIError,
   truncateTextToFitChars
-} from "./chunk-OHJCW2IT.js";
+} from "./chunk-PO35DZRG.js";
 
 // src/types.ts
 var CHROME_AI_DIRECT_LANGUAGES = [
@@ -580,4 +580,4 @@ export {
   createChromeLocalAIClient,
   createAIClientWithChromeLocalFallback
 };
-//# sourceMappingURL=chunk-3QJCEZHF.js.map
+//# sourceMappingURL=chunk-OKVF52WS.js.map

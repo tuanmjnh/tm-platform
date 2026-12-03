@@ -1,6 +1,6 @@
-import { b as ChromeLocalAIStatus, c as ChromeAIRuntime, a as ChromeAISessionPool, i as ChromeAILanguageCode, n as LanguageModelMessage, f as ChromeAIDirectLanguage } from './sessionPool-BmtX1v5U.js';
+import { b as ChromeLocalAIStatus, c as ChromeAIRuntime, a as ChromeAISessionPool, n as ChromeAILanguageCode, x as LanguageModelMessage, p as ChromeAIDirectLanguage } from './sessionPool-DfF3NuCE.js';
 
-type ChromeAIErrorCode = 'chrome-ai.unsupported' | 'chrome-ai.unavailable' | 'chrome-ai.needs-download' | 'chrome-ai.downloading' | 'chrome-ai.aborted' | 'chrome-ai.quota-exceeded' | 'chrome-ai.translation-failed' | 'chrome-ai.extension-popup-blocked' | 'chrome-ai.invalid-input' | 'chrome-ai.unknown';
+type ChromeAIErrorCode = 'chrome-ai.unsupported' | 'chrome-ai.unavailable' | 'chrome-ai.needs-download' | 'chrome-ai.downloading' | 'chrome-ai.aborted' | 'chrome-ai.quota-exceeded' | 'chrome-ai.translation-failed' | 'chrome-ai.json-parse-failed' | 'chrome-ai.extension-popup-blocked' | 'chrome-ai.invalid-input' | 'chrome-ai.unknown';
 interface ChromeAIErrorExtra {
     cause?: unknown;
     status?: ChromeLocalAIStatus;
@@ -13,6 +13,22 @@ declare class ChromeAIError extends Error {
     readonly status?: ChromeLocalAIStatus;
     readonly surface?: string;
     constructor(code: ChromeAIErrorCode, message: string, extra?: ChromeAIErrorExtra);
+}
+declare class ChromeAIUnsupportedError extends ChromeAIError {
+    readonly taskType?: string;
+    constructor(message: string, extra?: ChromeAIErrorExtra & {
+        taskType?: string;
+        code?: 'chrome-ai.unsupported' | 'chrome-ai.unavailable';
+    });
+}
+declare class ChromeAIModelNotReadyError extends ChromeAIError {
+    readonly taskType?: string;
+    readonly availability?: 'downloadable' | 'downloading';
+    constructor(message: string, extra?: ChromeAIErrorExtra & {
+        taskType?: string;
+        availability?: 'downloadable' | 'downloading';
+        code?: 'chrome-ai.needs-download' | 'chrome-ai.downloading';
+    });
 }
 declare function isAbortError(err: unknown): boolean;
 declare function isQuotaExceededError(err: unknown): boolean;
@@ -169,4 +185,4 @@ interface ChromeLocalFallbackOptions {
  */
 declare function createAIClientWithChromeLocalFallback(options: ChromeLocalFallbackOptions): CompatibleAIClientLike;
 
-export { ChromeAIError as C, type ChromeAIErrorCode as a, type ChromeAIErrorExtra as b, ChromeLocalAIClient as c, type ChromeLocalAIClientOptions as d, type ChromeLocalFallbackOptions as e, type ChromeLocalPipelinePhase as f, type ChromeLocalPromptOptions as g, type ChromeLocalPromptResult as h, ChromeLocalProvider as i, type ChromeLocalProviderOptions as j, type ChromeLocalStreamChunk as k, type CompatibleAIClientLike as l, type CompatibleAIMessage as m, type CompatibleAIUsage as n, type CompatibleChatRequest as o, type CompatibleChatResult as p, type CompatibleModelListResult as q, type CompatibleStreamChunk as r, createAIClientWithChromeLocalFallback as s, createChromeLocalAIClient as t, createChromeLocalProvider as u, isAbortError as v, isDirectLanguage as w, isQuotaExceededError as x, looksLikeVietnamese as y, toChromeAIError as z };
+export { looksLikeVietnamese as A, toChromeAIError as B, type ChromeLocalPromptOptions as C, type ChromeLocalStreamChunk as a, type ChromeLocalPromptResult as b, type ChromeLocalAIClientOptions as c, type CompatibleAIClientLike as d, ChromeAIError as e, type CompatibleAIMessage as f, type CompatibleChatResult as g, type CompatibleStreamChunk as h, type ChromeAIErrorCode as i, type ChromeAIErrorExtra as j, ChromeAIModelNotReadyError as k, ChromeAIUnsupportedError as l, ChromeLocalAIClient as m, type ChromeLocalFallbackOptions as n, type ChromeLocalPipelinePhase as o, ChromeLocalProvider as p, type ChromeLocalProviderOptions as q, type CompatibleAIUsage as r, type CompatibleChatRequest as s, type CompatibleModelListResult as t, createAIClientWithChromeLocalFallback as u, createChromeLocalAIClient as v, createChromeLocalProvider as w, isAbortError as x, isDirectLanguage as y, isQuotaExceededError as z };

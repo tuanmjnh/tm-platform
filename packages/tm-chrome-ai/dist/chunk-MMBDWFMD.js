@@ -5,7 +5,7 @@ import {
   isAbortError,
   resolveChromeAIRuntime,
   toChromeAIError
-} from "./chunk-OHJCW2IT.js";
+} from "./chunk-PO35DZRG.js";
 
 // src/downloader.ts
 var STAGE_LABELS = {
@@ -145,4 +145,4 @@ async function downloadChromeLocalModels(options = {}) {
 export {
   downloadChromeLocalModels
 };
-//# sourceMappingURL=chunk-SMPD3E7G.js.map
+//# sourceMappingURL=chunk-MMBDWFMD.js.map

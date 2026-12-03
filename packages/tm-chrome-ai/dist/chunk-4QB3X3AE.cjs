@@ -13,6 +13,25 @@ var ChromeAIError = class extends Error {
     this.surface = extra.surface;
   }
 };
+var ChromeAIUnsupportedError = class extends ChromeAIError {
+  
+  constructor(message, extra = {}) {
+    super(_nullishCoalesce(extra.code, () => ( "chrome-ai.unsupported")), message, { ...extra, fallbackSuggested: _nullishCoalesce(extra.fallbackSuggested, () => ( true)) });
+    this.name = "ChromeAIUnsupportedError";
+    this.taskType = extra.taskType;
+  }
+};
+var ChromeAIModelNotReadyError = class extends ChromeAIError {
+  
+  
+  constructor(message, extra = {}) {
+    const code = _nullishCoalesce(extra.code, () => ( (extra.availability === "downloading" ? "chrome-ai.downloading" : "chrome-ai.needs-download")));
+    super(code, message, { ...extra, fallbackSuggested: _nullishCoalesce(extra.fallbackSuggested, () => ( true)) });
+    this.name = "ChromeAIModelNotReadyError";
+    this.taskType = extra.taskType;
+    this.availability = extra.availability;
+  }
+};
 function isAbortError(err) {
   if (!err || typeof err !== "object") return false;
   const candidate = err;
@@ -52,10 +71,15 @@ function resolveChromeAIRuntime(custom) {
   const scope = globalThis;
   return {
     LanguageModel: "LanguageModel" in scope ? scope.LanguageModel : void 0,
-    Translator: "Translator" in scope ? scope.Translator : void 0
+    Translator: "Translator" in scope ? scope.Translator : void 0,
+    LanguageDetector: "LanguageDetector" in scope ? scope.LanguageDetector : void 0,
+    Summarizer: "Summarizer" in scope ? scope.Summarizer : void 0,
+    Writer: "Writer" in scope ? scope.Writer : void 0,
+    Rewriter: "Rewriter" in scope ? scope.Rewriter : void 0,
+    Proofreader: "Proofreader" in scope ? scope.Proofreader : void 0
   };
 }
-function normalizeAvailability(value) {
+function normalizeChromeAvailability(value) {
   if (value === "available" || value === "downloadable" || value === "downloading" || value === "unavailable") {
     return value;
   }
@@ -127,9 +151,9 @@ async function checkChromeLocalAIStatus(options = {}) {
     hasTranslatorAPI ? runtime.Translator.availability({ sourceLanguage: "en", targetLanguage: "vi" }).catch(() => "unavailable") : Promise.resolve("unavailable"),
     typeof runtime.LanguageModel.params === "function" ? runtime.LanguageModel.params().catch(() => null) : Promise.resolve(null)
   ]);
-  const languageModel = normalizeAvailability(lmRaw);
-  const translatorViToEn = normalizeAvailability(viToEnRaw);
-  const translatorEnToVi = normalizeAvailability(enToViRaw);
+  const languageModel = normalizeChromeAvailability(lmRaw);
+  const translatorViToEn = normalizeChromeAvailability(viToEnRaw);
+  const translatorEnToVi = normalizeChromeAvailability(enToViRaw);
   const requiredParts = requireVi ? [languageModel, translatorViToEn, translatorEnToVi] : [languageModel];
   const { overallStatus, reason } = resolveOverallStatus(browserSupported, requiredParts);
   const supportsVietnamesePipeline = languageModel === "available" && translatorViToEn === "available" && translatorEnToVi === "available";
@@ -373,6 +397,9 @@ var ChromeAISessionPool = (_class = class {
   }
 }, _class);
 var defaultChromeAISessionPool = new ChromeAISessionPool();
+function disposeAll() {
+  defaultChromeAISessionPool.destroyAll();
+}
 
 
 
@@ -389,5 +416,9 @@ var defaultChromeAISessionPool = new ChromeAISessionPool();
 
 
 
-exports.ChromeAIError = ChromeAIError; exports.isAbortError = isAbortError; exports.isQuotaExceededError = isQuotaExceededError; exports.toChromeAIError = toChromeAIError; exports.DEFAULT_LANGUAGE_MODEL_OPTIONS = DEFAULT_LANGUAGE_MODEL_OPTIONS; exports.DEFAULT_FALLBACK_HINT = DEFAULT_FALLBACK_HINT; exports.resolveChromeAIRuntime = resolveChromeAIRuntime; exports.checkChromeLocalAIStatus = checkChromeLocalAIStatus; exports.buildSessionPoolKey = buildSessionPoolKey; exports.buildCreateOptions = buildCreateOptions; exports.truncateTextToFitChars = truncateTextToFitChars; exports.fitPromptToSessionQuota = fitPromptToSessionQuota; exports.ChromeAISessionPool = ChromeAISessionPool; exports.defaultChromeAISessionPool = defaultChromeAISessionPool;
-//# sourceMappingURL=chunk-QGRMNJCN.cjs.map
+
+
+
+
+exports.ChromeAIError = ChromeAIError; exports.ChromeAIUnsupportedError = ChromeAIUnsupportedError; exports.ChromeAIModelNotReadyError = ChromeAIModelNotReadyError; exports.isAbortError = isAbortError; exports.isQuotaExceededError = isQuotaExceededError; exports.toChromeAIError = toChromeAIError; exports.DEFAULT_LANGUAGE_MODEL_OPTIONS = DEFAULT_LANGUAGE_MODEL_OPTIONS; exports.DEFAULT_FALLBACK_HINT = DEFAULT_FALLBACK_HINT; exports.resolveChromeAIRuntime = resolveChromeAIRuntime; exports.normalizeChromeAvailability = normalizeChromeAvailability; exports.checkChromeLocalAIStatus = checkChromeLocalAIStatus; exports.buildSessionPoolKey = buildSessionPoolKey; exports.buildCreateOptions = buildCreateOptions; exports.truncateTextToFitChars = truncateTextToFitChars; exports.fitPromptToSessionQuota = fitPromptToSessionQuota; exports.ChromeAISessionPool = ChromeAISessionPool; exports.defaultChromeAISessionPool = defaultChromeAISessionPool; exports.disposeAll = disposeAll;
+//# sourceMappingURL=chunk-4QB3X3AE.cjs.map

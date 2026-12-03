@@ -1,10 +1,10 @@
 import {
   downloadChromeLocalModels
-} from "./chunk-SMPD3E7G.js";
+} from "./chunk-MMBDWFMD.js";
 import {
   ChromeAIError,
   defaultChromeAISessionPool
-} from "./chunk-OHJCW2IT.js";
+} from "./chunk-PO35DZRG.js";
 
 // src/extension.ts
 function detectExtensionSurface(input = {}) {

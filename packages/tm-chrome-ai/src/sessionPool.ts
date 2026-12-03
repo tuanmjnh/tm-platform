@@ -323,3 +323,8 @@ export class ChromeAISessionPool {
 
 /** Module-level singleton session pool shared across calls unless isolated. */
 export const defaultChromeAISessionPool = new ChromeAISessionPool()
+
+/** Convenience alias to destroy all sessions & translators in the default pool. */
+export function disposeAll(): void {
+  defaultChromeAISessionPool.destroyAll()
+}

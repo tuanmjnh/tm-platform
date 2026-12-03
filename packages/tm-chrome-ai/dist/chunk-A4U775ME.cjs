@@ -8,7 +8,7 @@
 
 
 
-var _chunkQGRMNJCNcjs = require('./chunk-QGRMNJCN.cjs');
+var _chunk4QB3X3AEcjs = require('./chunk-4QB3X3AE.cjs');
 
 // src/types.ts
 var CHROME_AI_DIRECT_LANGUAGES = [
@@ -37,7 +37,7 @@ async function* iterateStreamChunks(stream, signal) {
         if (_optionalChain([signal, 'optionalAccess', _ => _.aborted])) {
           await reader.cancel().catch(() => {
           });
-          throw new (0, _chunkQGRMNJCNcjs.ChromeAIError)("chrome-ai.aborted", "\u0110\xE3 d\u1EEBng t\u1EA1o n\u1ED9i dung.");
+          throw new (0, _chunk4QB3X3AEcjs.ChromeAIError)("chrome-ai.aborted", "\u0110\xE3 d\u1EEBng t\u1EA1o n\u1ED9i dung.");
         }
         const { done, value } = await reader.read();
         if (done) break;
@@ -52,7 +52,7 @@ async function* iterateStreamChunks(stream, signal) {
   }
   for await (const chunk of stream) {
     if (_optionalChain([signal, 'optionalAccess', _2 => _2.aborted])) {
-      throw new (0, _chunkQGRMNJCNcjs.ChromeAIError)("chrome-ai.aborted", "\u0110\xE3 d\u1EEBng t\u1EA1o n\u1ED9i dung.");
+      throw new (0, _chunk4QB3X3AEcjs.ChromeAIError)("chrome-ai.aborted", "\u0110\xE3 d\u1EEBng t\u1EA1o n\u1ED9i dung.");
     }
     if (typeof chunk === "string" && chunk.length > 0) {
       yield chunk;
@@ -73,7 +73,7 @@ var ChromeLocalProvider = (_class = class {
   
   constructor(options = {}) {;_class.prototype.__init.call(this);_class.prototype.__init2.call(this);_class.prototype.__init3.call(this);
     this.runtime = options.runtime;
-    this.pool = _nullishCoalesce(options.sessionPool, () => ( _chunkQGRMNJCNcjs.defaultChromeAISessionPool));
+    this.pool = _nullishCoalesce(options.sessionPool, () => ( _chunk4QB3X3AEcjs.defaultChromeAISessionPool));
     this.defaultSystemPrompt = options.defaultSystemPrompt;
     this.defaultOutputLanguage = _nullishCoalesce(options.defaultOutputLanguage, () => ( "en"));
     this.autoDetectVietnamese = _nullishCoalesce(options.autoDetectVietnamese, () => ( true));
@@ -82,7 +82,7 @@ var ChromeLocalProvider = (_class = class {
     this.streamingChunkMode = _nullishCoalesce(options.streamingChunkMode, () => ( "delta"));
   }
   async checkStatus(requireVietnameseTranslators = true) {
-    return _chunkQGRMNJCNcjs.checkChromeLocalAIStatus.call(void 0, {
+    return _chunk4QB3X3AEcjs.checkChromeLocalAIStatus.call(void 0, {
       runtime: this.runtime,
       requireVietnameseTranslators
     });
@@ -101,20 +101,20 @@ var ChromeLocalProvider = (_class = class {
     const status = await this.checkStatus(needsVietnamesePipeline);
     if (status.overallStatus === "READY") return status;
     if (status.overallStatus === "NEEDS_DOWNLOAD") {
-      throw new (0, _chunkQGRMNJCNcjs.ChromeAIError)(
+      throw new (0, _chunk4QB3X3AEcjs.ChromeAIError)(
         "chrome-ai.needs-download",
         status.reason || "M\xF4 h\xECnh Chrome Built-in AI c\u1EA7n \u0111\u01B0\u1EE3c t\u1EA3i v\u1EC1 tr\u01B0\u1EDBc khi s\u1EED d\u1EE5ng.",
         { status, fallbackSuggested: true }
       );
     }
     if (status.overallStatus === "DOWNLOADING") {
-      throw new (0, _chunkQGRMNJCNcjs.ChromeAIError)(
+      throw new (0, _chunk4QB3X3AEcjs.ChromeAIError)(
         "chrome-ai.downloading",
         status.reason || "M\xF4 h\xECnh Chrome Built-in AI \u0111ang t\u1EA3i xu\u1ED1ng.",
         { status, fallbackSuggested: true }
       );
     }
-    throw new (0, _chunkQGRMNJCNcjs.ChromeAIError)(
+    throw new (0, _chunk4QB3X3AEcjs.ChromeAIError)(
       status.browserSupported ? "chrome-ai.unavailable" : "chrome-ai.unsupported",
       status.reason || "Thi\u1EBFt b\u1ECB ho\u1EB7c tr\xECnh duy\u1EC7t kh\xF4ng h\u1ED7 tr\u1EE3 Chrome Built-in AI.",
       { status, fallbackSuggested: true }
@@ -122,11 +122,11 @@ var ChromeLocalProvider = (_class = class {
   }
   async prepareExecution(prompt, options) {
     if (_optionalChain([options, 'access', _3 => _3.signal, 'optionalAccess', _4 => _4.aborted])) {
-      throw new (0, _chunkQGRMNJCNcjs.ChromeAIError)("chrome-ai.aborted", "Y\xEAu c\u1EA7u \u0111\xE3 b\u1ECB h\u1EE7y.");
+      throw new (0, _chunk4QB3X3AEcjs.ChromeAIError)("chrome-ai.aborted", "Y\xEAu c\u1EA7u \u0111\xE3 b\u1ECB h\u1EE7y.");
     }
     const cleanPrompt = String(_nullishCoalesce(prompt, () => ( ""))).trim();
     if (!cleanPrompt) {
-      throw new (0, _chunkQGRMNJCNcjs.ChromeAIError)("chrome-ai.invalid-input", "Prompt kh\xF4ng \u0111\u01B0\u1EE3c \u0111\u1EC3 tr\u1ED1ng.", {
+      throw new (0, _chunk4QB3X3AEcjs.ChromeAIError)("chrome-ai.invalid-input", "Prompt kh\xF4ng \u0111\u01B0\u1EE3c \u0111\u1EC3 tr\u1ED1ng.", {
         fallbackSuggested: false
       });
     }
@@ -152,8 +152,8 @@ var ChromeLocalProvider = (_class = class {
           effectiveSystemPrompt = await viToEn.translate(rawSystemPrompt, { signal: options.signal });
         }
       } catch (err) {
-        if (_chunkQGRMNJCNcjs.isAbortError.call(void 0, err)) throw _chunkQGRMNJCNcjs.toChromeAIError.call(void 0, err, "chrome-ai.aborted");
-        throw _chunkQGRMNJCNcjs.toChromeAIError.call(void 0, err, "chrome-ai.translation-failed");
+        if (_chunk4QB3X3AEcjs.isAbortError.call(void 0, err)) throw _chunk4QB3X3AEcjs.toChromeAIError.call(void 0, err, "chrome-ai.aborted");
+        throw _chunk4QB3X3AEcjs.toChromeAIError.call(void 0, err, "chrome-ai.translation-failed");
       }
     }
     const sessionConfig = {
@@ -171,7 +171,7 @@ var ChromeLocalProvider = (_class = class {
     };
   }
   async runPromptWithQuotaRecovery(sessionConfig, inputPrompt, options) {
-    const runtime = _chunkQGRMNJCNcjs.resolveChromeAIRuntime.call(void 0, this.runtime);
+    const runtime = _chunk4QB3X3AEcjs.resolveChromeAIRuntime.call(void 0, this.runtime);
     let session = null;
     let truncated = false;
     try {
@@ -179,7 +179,7 @@ var ChromeLocalProvider = (_class = class {
         signal: options.signal,
         runtime
       });
-      const fitted = await _chunkQGRMNJCNcjs.fitPromptToSessionQuota.call(void 0, session, inputPrompt, { signal: options.signal });
+      const fitted = await _chunk4QB3X3AEcjs.fitPromptToSessionQuota.call(void 0, session, inputPrompt, { signal: options.signal });
       truncated = fitted.truncated;
       const output = await session.prompt(fitted.prompt, {
         signal: options.signal,
@@ -192,8 +192,8 @@ var ChromeLocalProvider = (_class = class {
         inputQuota: session.inputQuota
       };
     } catch (err) {
-      if (_chunkQGRMNJCNcjs.isAbortError.call(void 0, err)) throw _chunkQGRMNJCNcjs.toChromeAIError.call(void 0, err, "chrome-ai.aborted");
-      if (!_chunkQGRMNJCNcjs.isQuotaExceededError.call(void 0, err)) throw _chunkQGRMNJCNcjs.toChromeAIError.call(void 0, err);
+      if (_chunk4QB3X3AEcjs.isAbortError.call(void 0, err)) throw _chunk4QB3X3AEcjs.toChromeAIError.call(void 0, err, "chrome-ai.aborted");
+      if (!_chunk4QB3X3AEcjs.isQuotaExceededError.call(void 0, err)) throw _chunk4QB3X3AEcjs.toChromeAIError.call(void 0, err);
       if (session) {
         try {
           session.destroy();
@@ -207,7 +207,7 @@ var ChromeLocalProvider = (_class = class {
         forceRecreate: true
       });
       const fallbackLimit = Math.max(128, Math.floor(inputPrompt.length * 0.5));
-      const shortened = _chunkQGRMNJCNcjs.truncateTextToFitChars.call(void 0, inputPrompt, fallbackLimit);
+      const shortened = _chunk4QB3X3AEcjs.truncateTextToFitChars.call(void 0, inputPrompt, fallbackLimit);
       try {
         const output = await session.prompt(shortened, {
           signal: options.signal,
@@ -220,7 +220,7 @@ var ChromeLocalProvider = (_class = class {
           inputQuota: session.inputQuota
         };
       } catch (retryErr) {
-        throw _chunkQGRMNJCNcjs.toChromeAIError.call(void 0, retryErr);
+        throw _chunk4QB3X3AEcjs.toChromeAIError.call(void 0, retryErr);
       }
     } finally {
       if (session) {
@@ -251,8 +251,8 @@ var ChromeLocalProvider = (_class = class {
       try {
         finalContent = await enToVi.translate(raw.output, { signal: options.signal });
       } catch (err) {
-        if (_chunkQGRMNJCNcjs.isAbortError.call(void 0, err)) throw _chunkQGRMNJCNcjs.toChromeAIError.call(void 0, err, "chrome-ai.aborted");
-        throw _chunkQGRMNJCNcjs.toChromeAIError.call(void 0, err, "chrome-ai.translation-failed");
+        if (_chunk4QB3X3AEcjs.isAbortError.call(void 0, err)) throw _chunk4QB3X3AEcjs.toChromeAIError.call(void 0, err, "chrome-ai.aborted");
+        throw _chunk4QB3X3AEcjs.toChromeAIError.call(void 0, err, "chrome-ai.translation-failed");
       }
     }
     return {
@@ -273,7 +273,7 @@ var ChromeLocalProvider = (_class = class {
       englishOrDirectPrompt,
       sessionConfig
     } = await this.prepareExecution(input, options);
-    const runtime = _chunkQGRMNJCNcjs.resolveChromeAIRuntime.call(void 0, this.runtime);
+    const runtime = _chunk4QB3X3AEcjs.resolveChromeAIRuntime.call(void 0, this.runtime);
     const chunkMode = _nullishCoalesce(options.streamingChunkMode, () => ( this.streamingChunkMode));
     _optionalChain([options, 'access', _13 => _13.onPhase, 'optionalCall', _14 => _14("generating")]);
     let session = null;
@@ -298,7 +298,7 @@ var ChromeLocalProvider = (_class = class {
         signal: options.signal,
         runtime
       });
-      const fitted = await _chunkQGRMNJCNcjs.fitPromptToSessionQuota.call(void 0, session, englishOrDirectPrompt, {
+      const fitted = await _chunk4QB3X3AEcjs.fitPromptToSessionQuota.call(void 0, session, englishOrDirectPrompt, {
         signal: options.signal
       });
       try {
@@ -316,8 +316,8 @@ var ChromeLocalProvider = (_class = class {
           }
         }
       } catch (err) {
-        if (_chunkQGRMNJCNcjs.isAbortError.call(void 0, err)) throw _chunkQGRMNJCNcjs.toChromeAIError.call(void 0, err, "chrome-ai.aborted");
-        if (!_chunkQGRMNJCNcjs.isQuotaExceededError.call(void 0, err)) throw _chunkQGRMNJCNcjs.toChromeAIError.call(void 0, err);
+        if (_chunk4QB3X3AEcjs.isAbortError.call(void 0, err)) throw _chunk4QB3X3AEcjs.toChromeAIError.call(void 0, err, "chrome-ai.aborted");
+        if (!_chunk4QB3X3AEcjs.isQuotaExceededError.call(void 0, err)) throw _chunk4QB3X3AEcjs.toChromeAIError.call(void 0, err);
         if (session) {
           try {
             session.destroy();
@@ -331,7 +331,7 @@ var ChromeLocalProvider = (_class = class {
           runtime,
           forceRecreate: true
         });
-        const shortened = _chunkQGRMNJCNcjs.truncateTextToFitChars.call(void 0, 
+        const shortened = _chunk4QB3X3AEcjs.truncateTextToFitChars.call(void 0, 
           englishOrDirectPrompt,
           Math.max(128, Math.floor(englishOrDirectPrompt.length * 0.5))
         );
@@ -359,7 +359,7 @@ var ChromeLocalProvider = (_class = class {
     }
     if (needsViPipeline) {
       if (_optionalChain([options, 'access', _19 => _19.signal, 'optionalAccess', _20 => _20.aborted])) {
-        throw new (0, _chunkQGRMNJCNcjs.ChromeAIError)("chrome-ai.aborted", "\u0110\xE3 d\u1EEBng t\u1EA1o n\u1ED9i dung.");
+        throw new (0, _chunk4QB3X3AEcjs.ChromeAIError)("chrome-ai.aborted", "\u0110\xE3 d\u1EEBng t\u1EA1o n\u1ED9i dung.");
       }
       _optionalChain([options, 'access', _21 => _21.onPhase, 'optionalCall', _22 => _22("translating-output")]);
       const enToVi = await this.pool.acquireTranslator("en", "vi", {
@@ -370,8 +370,8 @@ var ChromeLocalProvider = (_class = class {
       try {
         vietnameseOutput = await enToVi.translate(englishAccumulated, { signal: options.signal });
       } catch (err) {
-        if (_chunkQGRMNJCNcjs.isAbortError.call(void 0, err)) throw _chunkQGRMNJCNcjs.toChromeAIError.call(void 0, err, "chrome-ai.aborted");
-        throw _chunkQGRMNJCNcjs.toChromeAIError.call(void 0, err, "chrome-ai.translation-failed");
+        if (_chunk4QB3X3AEcjs.isAbortError.call(void 0, err)) throw _chunk4QB3X3AEcjs.toChromeAIError.call(void 0, err, "chrome-ai.aborted");
+        throw _chunk4QB3X3AEcjs.toChromeAIError.call(void 0, err, "chrome-ai.translation-failed");
       }
       if (vietnameseOutput.length > 0) {
         yield {
@@ -397,7 +397,7 @@ var ChromeLocalProvider = (_class = class {
     const results = [];
     for (const item of prompts) {
       if (_optionalChain([options, 'access', _23 => _23.signal, 'optionalAccess', _24 => _24.aborted])) {
-        throw new (0, _chunkQGRMNJCNcjs.ChromeAIError)("chrome-ai.aborted", "\u0110\xE3 d\u1EEBng t\u1EA1o bi\u1EBFn th\u1EC3.");
+        throw new (0, _chunk4QB3X3AEcjs.ChromeAIError)("chrome-ai.aborted", "\u0110\xE3 d\u1EEBng t\u1EA1o bi\u1EBFn th\u1EC3.");
       }
       results.push(await this.prompt(item, options));
     }
@@ -415,7 +415,7 @@ function createChromeLocalProvider(options = {}) {
 // src/aiClient.ts
 function splitMessages(messages) {
   if (!Array.isArray(messages) || messages.length === 0) {
-    throw new (0, _chunkQGRMNJCNcjs.ChromeAIError)("chrome-ai.invalid-input", "messages must be a non-empty array", {
+    throw new (0, _chunk4QB3X3AEcjs.ChromeAIError)("chrome-ai.invalid-input", "messages must be a non-empty array", {
       fallbackSuggested: false
     });
   }
@@ -431,7 +431,7 @@ function splitMessages(messages) {
   const last = conversation.pop();
   const userPrompt = _optionalChain([last, 'optionalAccess', _25 => _25.content, 'optionalAccess', _26 => _26.trim, 'call', _27 => _27()]) || "";
   if (!userPrompt) {
-    throw new (0, _chunkQGRMNJCNcjs.ChromeAIError)("chrome-ai.invalid-input", "Final prompt message cannot be empty", {
+    throw new (0, _chunk4QB3X3AEcjs.ChromeAIError)("chrome-ai.invalid-input", "Final prompt message cannot be empty", {
       fallbackSuggested: false
     });
   }
@@ -448,7 +448,7 @@ function withTimeoutSignal(userSignal, timeoutMs) {
   }
   const controller = new AbortController();
   const timer = setTimeout(() => {
-    controller.abort(new (0, _chunkQGRMNJCNcjs.ChromeAIError)("chrome-ai.aborted", `Timed out after ${timeoutMs}ms`));
+    controller.abort(new (0, _chunk4QB3X3AEcjs.ChromeAIError)("chrome-ai.aborted", `Timed out after ${timeoutMs}ms`));
   }, timeoutMs);
   const signal = userSignal && typeof AbortSignal.any === "function" ? AbortSignal.any([userSignal, controller.signal]) : controller.signal;
   return {
@@ -526,7 +526,7 @@ function createChromeLocalAIClient(options = {}) {
 function createAIClientWithChromeLocalFallback(options) {
   const { localClient, fallbackClient, fallbackModel, onFallback } = options;
   function shouldFallback(err) {
-    return err instanceof _chunkQGRMNJCNcjs.ChromeAIError && err.fallbackSuggested && Boolean(fallbackClient);
+    return err instanceof _chunk4QB3X3AEcjs.ChromeAIError && err.fallbackSuggested && Boolean(fallbackClient);
   }
   return {
     async chat(request) {
@@ -580,4 +580,4 @@ function createAIClientWithChromeLocalFallback(options) {
 
 
 exports.CHROME_AI_DIRECT_LANGUAGES = CHROME_AI_DIRECT_LANGUAGES; exports.looksLikeVietnamese = looksLikeVietnamese; exports.isDirectLanguage = isDirectLanguage; exports.ChromeLocalProvider = ChromeLocalProvider; exports.createChromeLocalProvider = createChromeLocalProvider; exports.ChromeLocalAIClient = ChromeLocalAIClient; exports.createChromeLocalAIClient = createChromeLocalAIClient; exports.createAIClientWithChromeLocalFallback = createAIClientWithChromeLocalFallback;
-//# sourceMappingURL=chunk-M56ZOGVF.cjs.map
+//# sourceMappingURL=chunk-A4U775ME.cjs.map

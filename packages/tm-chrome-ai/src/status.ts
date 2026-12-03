@@ -19,11 +19,16 @@ export function resolveChromeAIRuntime(custom?: ChromeAIRuntime): ChromeAIRuntim
   const scope = globalThis as unknown as Record<string, unknown>
   return {
     LanguageModel: 'LanguageModel' in scope ? (scope.LanguageModel as ChromeAIRuntime['LanguageModel']) : undefined,
-    Translator: 'Translator' in scope ? (scope.Translator as ChromeAIRuntime['Translator']) : undefined
+    Translator: 'Translator' in scope ? (scope.Translator as ChromeAIRuntime['Translator']) : undefined,
+    LanguageDetector: 'LanguageDetector' in scope ? (scope.LanguageDetector as ChromeAIRuntime['LanguageDetector']) : undefined,
+    Summarizer: 'Summarizer' in scope ? (scope.Summarizer as ChromeAIRuntime['Summarizer']) : undefined,
+    Writer: 'Writer' in scope ? (scope.Writer as ChromeAIRuntime['Writer']) : undefined,
+    Rewriter: 'Rewriter' in scope ? (scope.Rewriter as ChromeAIRuntime['Rewriter']) : undefined,
+    Proofreader: 'Proofreader' in scope ? (scope.Proofreader as ChromeAIRuntime['Proofreader']) : undefined
   }
 }
 
-function normalizeAvailability(value: unknown): ChromeAIAvailability {
+export function normalizeChromeAvailability(value: unknown): ChromeAIAvailability {
   if (
     value === 'available'
     || value === 'downloadable'
@@ -133,9 +138,9 @@ export async function checkChromeLocalAIStatus(
       : Promise.resolve(null as LanguageModelParams | null)
   ])
 
-  const languageModel = normalizeAvailability(lmRaw)
-  const translatorViToEn = normalizeAvailability(viToEnRaw)
-  const translatorEnToVi = normalizeAvailability(enToViRaw)
+  const languageModel = normalizeChromeAvailability(lmRaw)
+  const translatorViToEn = normalizeChromeAvailability(viToEnRaw)
+  const translatorEnToVi = normalizeChromeAvailability(enToViRaw)
 
   const requiredParts = requireVi
     ? [languageModel, translatorViToEn, translatorEnToVi]
