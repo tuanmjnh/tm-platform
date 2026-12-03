@@ -115,12 +115,19 @@ export function createInMemoryAIManagementService(
       if (!def) {
         throw new AIClientError('ai.bad-shape', `Unknown provider "${input.providerId}"`)
       }
-      const baseUrl = (input.baseUrl ?? def.defaultBaseUrl ?? '').trim().replace(/\/+$/, '')
+      const isChromeLocal = def.family === 'chrome-local'
+      const baseUrl = isChromeLocal
+        ? 'chrome://ai'
+        : (input.baseUrl ?? def.defaultBaseUrl ?? '').trim().replace(/\/+$/, '')
       if (!baseUrl) {
         throw new AIClientError('ai.no-base-url', `Base URL is required for provider "${input.providerId}"`)
       }
-      const trustClass = input.trustClass ?? (isLocalEndpoint(baseUrl) ? 'local' : 'public')
-      assertSafeRemoteAiEndpoint(baseUrl, { trustClass, allowPrivate: options.allowPrivateEndpoints })
+      const trustClass = isChromeLocal
+        ? 'local'
+        : (input.trustClass ?? (isLocalEndpoint(baseUrl) ? 'local' : 'public'))
+      if (!isChromeLocal) {
+        assertSafeRemoteAiEndpoint(baseUrl, { trustClass, allowPrivate: options.allowPrivateEndpoints })
+      }
 
       const now = new Date().toISOString()
       const id = `conn-${++seq}`
@@ -175,6 +182,32 @@ export function createInMemoryAIManagementService(
       const started = Date.now()
       const testedAt = new Date().toISOString()
       const def = definitions.get(conn.providerId)
+      if (def?.family === 'chrome-local') {
+        const lm = (globalThis as { LanguageModel?: { availability?: () => Promise<string> } }).LanguageModel
+        if (!lm || typeof lm.availability !== 'function') {
+          const latencyMs = Date.now() - started
+          conn.healthStatus = 'offline'
+          conn.lastTestedAt = testedAt
+          conn.latencyMs = latencyMs
+          conn.lastError = 'LanguageModel API unavailable in current runtime'
+          return { connectionId: id, status: 'offline', ok: false, testedAt, latencyMs, message: conn.lastError }
+        }
+        const avail = await lm.availability().catch(() => 'unavailable')
+        const latencyMs = Date.now() - started
+        const ok = avail === 'available'
+        conn.healthStatus = ok ? 'connected' : avail === 'unavailable' ? 'offline' : 'degraded'
+        conn.lastTestedAt = testedAt
+        conn.latencyMs = latencyMs
+        conn.lastError = ok ? undefined : `Gemini Nano status: ${avail}`
+        return {
+          connectionId: id,
+          status: conn.healthStatus,
+          ok,
+          testedAt,
+          latencyMs,
+          ...(conn.lastError ? { message: conn.lastError } : {})
+        }
+      }
       const adapter = def?.family === 'anthropic' ? anthropicAdapter : openAICompatibleAdapter
       const built = adapter.buildModelsRequest({
         provider: conn.providerId,
@@ -228,6 +261,38 @@ export function createInMemoryAIManagementService(
     async discoverModels(id: string, opts?: { signal?: AbortSignal }): Promise<AIDiscoverySummary> {
       const conn = getConnOrThrow(id)
       const def = definitions.get(conn.providerId)
+      if (def?.family === 'chrome-local') {
+        const now = new Date().toISOString()
+        const existing = modelsByConnection.get(id) ?? []
+        const already = existing.find(m => m.id === 'gemini-nano')
+        const model: AIModelDescriptor = already ?? {
+          id: 'gemini-nano',
+          providerId: conn.providerId,
+          connectionId: id,
+          name: 'gemini-nano',
+          displayName: 'Gemini Nano (Chrome Built-in Local)',
+          capabilities: { chat: true, streaming: true },
+          provenance: 'provider-reported',
+          enabled: true,
+          isDefault: conn.defaultModelId === 'gemini-nano',
+          lastVerifiedAt: now
+        }
+        if (!already) {
+          modelsByConnection.set(id, [...existing, model])
+        }
+        return {
+          connectionId: id,
+          providerId: conn.providerId,
+          discovered: 1,
+          inserted: already ? 0 : 1,
+          updated: 0,
+          unchanged: already ? 1 : 0,
+          skipped: 0,
+          failed: 0,
+          truncated: false,
+          syncedAt: now
+        }
+      }
       const adapter = def?.family === 'anthropic' ? anthropicAdapter : openAICompatibleAdapter
       const existing = modelsByConnection.get(id) ?? []
 

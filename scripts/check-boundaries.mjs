@@ -15,6 +15,7 @@ const STANDALONE_PACKAGES = [
   'tm-nuxt',
   'tm-mongo',
   'tm-ai-client',
+  'tm-chrome-ai',
   'tm-ui'
 ]
 

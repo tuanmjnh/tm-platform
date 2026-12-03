@@ -15,7 +15,8 @@ business logic.
 | `@tuanmjnh/tm-validators` | Zod schemas, validation/parsing, type inference | Runtime-agnostic |
 | `@tuanmjnh/tm-utils` | Pure utility functions (no browser/Node/Electron imports) | Runtime-agnostic |
 | `@tuanmjnh/tm-core` | Framework-free helpers: format, slug, text, IO/codec, image, route/menu trees, the RBAC evaluator | Runtime-agnostic |
-| `@tuanmjnh/tm-ai-client` | Chat, streaming, adapters (OpenAI-compatible + Anthropic), error normalization, model discovery, app-local AI config drivers | Browser/server/Electron |
+| `@tuanmjnh/tm-ai-client` | Chat, streaming, adapters (OpenAI-compatible + Anthropic + `chrome_local` runner hook), error normalization, model discovery, app-local AI config drivers | Browser/server/Electron |
+| `@tuanmjnh/tm-chrome-ai` | Chrome Built-in AI (`LanguageModel` / Gemini Nano + `Translator`) health check, progress downloader, `vi <-> en` pipeline, session pooling, fallback & MV3 Extension helpers | Browser (Chrome / Extension MV3), SSR-safe import |
 | `@tuanmjnh/tm-hub-client` | Control Plane SDK (IAM, configs, media, storage, notifications, audit, AI relay) | Browser/server/Electron |
 | `@tuanmjnh/tm-cut-core` | TMCut pure editing engine (zero dependencies) | Node |
 | `@tuanmjnh/tm-mongo` | Fail-fast MongoDB connection pooling, mongoose injected by the app | Node |
@@ -103,6 +104,7 @@ packages/
   tm-utils/
   tm-core/
   tm-ai-client/
+  tm-chrome-ai/    -> @tuanmjnh/tm-chrome-ai
   tm-hub-client/   -> @tuanmjnh/tm-hub-client
   tm-cut-core/     -> @tuanmjnh/tm-cut-core
   tm-mongo/        -> @tuanmjnh/tm-mongo
@@ -135,6 +137,7 @@ Publishing one package at a time:
 
 ```bash
 pnpm release:publish:ai-client          # @tuanmjnh/tm-ai-client
+pnpm release:publish:chrome-ai          # @tuanmjnh/tm-chrome-ai
 pnpm release:publish:types              # @tuanmjnh/tm-types
 pnpm release:publish:utils              # @tuanmjnh/tm-utils
 pnpm release:publish:validators         # @tuanmjnh/tm-validators
@@ -194,7 +197,7 @@ Measured against the tree, not against the plan.
 - Foundation: pnpm workspace, CI (`typecheck`, `build`, `test`, engine boundary check), dual ESM/CJS build pipeline, committed `dist/`
 - Primitives: `tm-types`, `tm-validators`, `tm-utils`
 - `tm-core`: helpers plus the shared RBAC evaluator and the route/menu tree builders
-- `tm-ai-client`, `tm-hub-client`, `tm-cut-core`, `tm-mongo`, `tm-ui`: shipped
+- `tm-ai-client`, `tm-chrome-ai`, `tm-hub-client`, `tm-cut-core`, `tm-mongo`, `tm-ui`: shipped
 - AI routing in `tm-tools`: `server/utils/aiGateway.ts` chooses hub vs explicit local connection; see `tm-tools/docs/ai-local-mode.md`
 
 Not built: `tm-nuxt`, `tm-auth`, `tm-db-*` adapters, a shared admin package. See

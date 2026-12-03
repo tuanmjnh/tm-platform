@@ -1,0 +1,59 @@
+{
+  "name": "@tuanmjnh/tm-chrome-ai",
+  "version": "0.1.0",
+  "description": "Chrome Built-in AI (Gemini Nano + Translator) lifecycle, downloader, session pooling, and multi-provider adapter for TM apps and Chrome Extensions",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./extension": {
+      "types": "./dist/extension.d.ts",
+      "import": "./dist/extension.js",
+      "require": "./dist/extension.cjs"
+    },
+    "./ai-client": {
+      "types": "./dist/ai-client.d.ts",
+      "import": "./dist/ai-client.js",
+      "require": "./dist/ai-client.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup && node scripts/prepare-dist.mjs",
+    "dev": "tsup --watch",
+    "prepublishOnly": "pnpm build",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm build && node --test \"tests/**/*.test.mjs\"",
+    "login": "npm login",
+    "publish": "npm run build && npm publish ./dist",
+    "git:cache": "git rm -r --cached . && git add .",
+    "pack:dry": "npm pack --dry-run"
+  },
+  "keywords": [
+    "tm",
+    "shared",
+    "platform",
+    "chrome-ai",
+    "gemini-nano",
+    "translator",
+    "extension"
+  ],
+  "author": "tuanmjnh",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1",
+    "typescript": "^5.7.2"
+  }
+}

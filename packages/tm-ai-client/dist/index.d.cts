@@ -1,5 +1,5 @@
-import { P as ProviderAdapter, d as AIClientOptions, e as ChatRequest, f as ChatResult, S as StreamChunk, M as ModelListResult, g as AIProviderFamily, h as AIEndpointTrustClass, i as AIModelDescriptor, j as AIDiscoverySummary, k as AIUsagePeriod, c as AIUsageSnapshot, l as AIProviderDefinitionView, m as AIProviderManagementService } from './types-YQJS5r_B.cjs';
-export { n as AIConnectionHealthStatus, o as AIConnectionMode, p as AIConnectionTestResult, q as AIConnectionView, r as AIMessage, s as AIModelCapabilities, a as AIModelListQuery, b as AIModelPage, t as AIModelProvenance, u as AIRole, A as AIScope, v as AIUsage, w as AIUsageMetric, x as AIUsageStatus, y as ClientEndpoint, C as ConnectedProviderView, z as CreateAIConnectionInput, B as ModelInfo, U as UpdateAIConnectionInput } from './types-YQJS5r_B.cjs';
+import { P as ProviderAdapter, d as AIClientOptions, e as ChatRequest, f as ChatResult, S as StreamChunk, M as ModelListResult, g as AIProviderFamily, h as AIEndpointTrustClass, i as AIModelDescriptor, j as AIDiscoverySummary, k as AIUsagePeriod, c as AIUsageSnapshot, l as AIProviderDefinitionView, m as AIProviderManagementService } from './types-D_1k9XYe.cjs';
+export { n as AIConnectionHealthStatus, o as AIConnectionMode, p as AIConnectionTestResult, q as AIConnectionView, r as AIMessage, s as AIModelCapabilities, a as AIModelListQuery, b as AIModelPage, t as AIModelProvenance, u as AIRole, A as AIScope, v as AIUsage, w as AIUsageMetric, x as AIUsageStatus, y as ClientEndpoint, C as ConnectedProviderView, z as CreateAIConnectionInput, L as LocalAIRunner, B as ModelInfo, U as UpdateAIConnectionInput } from './types-D_1k9XYe.cjs';
 
 type AIClientErrorCode = 'ai.no-base-url' | 'ai.no-model' | 'ai.no-key' | 'ai.rate-limited' | 'ai.timeout' | 'ai.network' | 'ai.http-error' | 'ai.bad-shape' | 'ai.aborted' | 'ai.local-mode-blocked' | 'ai.bad-master-key' | 'ai.no-crypto' | 'ai.store-failed';
 declare class AIClientError extends Error {
@@ -24,7 +24,9 @@ declare class AIClient {
     private readonly timeoutMs;
     private readonly allowKeyless;
     private readonly assertModeAllowed?;
+    private readonly localRunner?;
     constructor(options: AIClientOptions);
+    private resolveChromeLocalRunner;
     chat(request: ChatRequest): Promise<ChatResult>;
     stream(request: ChatRequest): AsyncGenerator<StreamChunk>;
     listModels(): Promise<ModelListResult>;

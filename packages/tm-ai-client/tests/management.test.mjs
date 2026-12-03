@@ -154,4 +154,42 @@ const localFreeClient = new AIClient({
 const freeReply = await localFreeClient.chat({ model: 'gemini-2.5-flash', messages: [{ role: 'user', content: 'hi' }] })
 assert.equal(freeReply.content, 'local ok')
 
+// 5. Browser-local Chrome Built-in AI (`chrome_local`)
+const chromeConn = await freeSvc.createConnection({ providerId: 'chrome_local', name: 'Gemini Nano Local' })
+assert.equal(chromeConn.mode, 'local')
+assert.equal(chromeConn.trustClass, 'local')
+assert.equal(chromeConn.baseUrl, 'chrome://ai')
+assert.equal((await freeSvc.discoverModels(chromeConn.id)).discovered, 1)
+assert.equal((await freeSvc.testConnection(chromeConn.id)).status, 'offline')
+
+const chromeClientNoRunner = new AIClient({
+  endpoint: { provider: 'chrome_local', baseUrl: '', mode: 'local' }
+})
+await assert.rejects(
+  () => chromeClientNoRunner.chat({ model: 'gemini-nano', messages: [{ role: 'user', content: 'hi' }] }),
+  err => err instanceof AIClientError && err.code === 'ai.local-mode-blocked'
+)
+
+const chromeClientWithRunner = new AIClient({
+  endpoint: { provider: 'chrome_local', baseUrl: '', mode: 'local' },
+  localRunner: {
+    async chat(req) {
+      return {
+        content: `nano:${req.messages[0].content}`,
+        model: req.model,
+        provider: 'chrome_local',
+        usage: null,
+        latencyMs: 1
+      }
+    },
+    async *stream() {
+      yield { delta: 'nano-stream', done: false }
+      yield { delta: '', done: true }
+    }
+  }
+})
+const nanoReply = await chromeClientWithRunner.chat({ model: 'gemini-nano', messages: [{ role: 'user', content: 'xin chao' }] })
+assert.equal(nanoReply.content, 'nano:xin chao')
+assert.equal(nanoReply.provider, 'chrome_local')
+
 console.log('tm-ai-client management: all assertions passed')

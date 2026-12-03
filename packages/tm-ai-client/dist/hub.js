@@ -1,7 +1,7 @@
 import {
   AI_PROVIDERS,
   createUnsupportedUsageProvider
-} from "./chunk-ZXSH453N.js";
+} from "./chunk-GMB47HQM.js";
 
 // src/hub.ts
 function createHubAIManagementAdapter(hubClient, options = {}) {

@@ -14,6 +14,7 @@ Recommended reading order for developers and AI coding agents:
    - [Navigation](./navigation.md)
    - [Storage Foundation & Provider Catalog](./storage/README.md)
    - [Remote & Local AI Endpoints (Vercel / Tunnels)](./ai/remote-endpoints.md)
+   - [Chrome Built-in AI (Gemini Nano + Translator)](./ai/chrome-local.md)
 3. **Guides & Operations**:
    - [Installing Packages](./installing-packages.md)
    - [Deploying on Vercel](./guides/deploy-on-vercel.md)

@@ -20,6 +20,7 @@ Guidance for AI coding agents working in `tm-platform`.
 | `@tuanmjnh/tm-auth` | `packages/tm-auth` | Standalone auth contracts, SSR session manager, HS256 JWT verifier, Supabase Auth, optional `./hub` |
 | `@tuanmjnh/tm-storage` | `packages/tm-storage` | Storage contracts, SSRF/path guards, memory, `./s3`, `./local`, `./supabase`, optional `./hub` |
 | `@tuanmjnh/tm-ai-client` | `packages/tm-ai-client` | AI client, adapters, presets, management service, paginated discovery, usage/quota, SSRF guard, optional `./hub` |
+| `@tuanmjnh/tm-chrome-ai` | `packages/tm-chrome-ai` | Chrome Built-in AI (Gemini Nano + Translator) health check, downloader, `vi <-> en` pipeline, session pooling, `./ai-client` & `./extension` |
 | `@tuanmjnh/tm-mongo` | `packages/tm-mongo` | Injected-driver fail-fast MongoDB connection pooling |
 | `@tuanmjnh/tm-nuxt` | `packages/tm-nuxt` | Optional Nuxt 4 runtimeConfig guard, route guard, `./server` auth/RBAC guard |
 | `@tuanmjnh/tm-ui` | `packages/tm-ui` | Transport-agnostic Nuxt UI v4 components & AI management UI |

@@ -1,11 +1,11 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }
 
 
-var _chunkGQCZSKP4cjs = require('./chunk-GQCZSKP4.cjs');
+var _chunkYO5SQSN6cjs = require('./chunk-YO5SQSN6.cjs');
 
 // src/hub.ts
 function createHubAIManagementAdapter(hubClient, options = {}) {
-  const unsupportedUsage = _chunkGQCZSKP4cjs.createUnsupportedUsageProvider.call(void 0, 
+  const unsupportedUsage = _chunkYO5SQSN6cjs.createUnsupportedUsageProvider.call(void 0, 
     "Not supported by TM Hub API (no usage/quota endpoint available)"
   );
   return {
@@ -15,7 +15,7 @@ function createHubAIManagementAdapter(hubClient, options = {}) {
       for (const entry of _nullishCoalesce(res.providers, () => ( []))) {
         const conns = _nullishCoalesce(entry.connections, () => ( []));
         if (conns.length === 0) continue;
-        const preset = _chunkGQCZSKP4cjs.AI_PROVIDERS.find((p) => p.key === entry.provider);
+        const preset = _chunkYO5SQSN6cjs.AI_PROVIDERS.find((p) => p.key === entry.provider);
         const provider = {
           id: entry.provider,
           name: _nullishCoalesce(_nullishCoalesce(entry.displayName, () => ( _optionalChain([preset, 'optionalAccess', _2 => _2.name]))), () => ( entry.provider)),

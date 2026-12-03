@@ -2,6 +2,13 @@
 
 
 
+
+## 0.6.0
+
+### Minor Changes
+
+- Add `chrome_local` keyless provider preset (`family: 'chrome-local'`) in `AI_PROVIDERS`, `localRunner` delegation hook in `AIClientOptions`, and browser-local support in `createInMemoryAIManagementService()` for `@tuanmjnh/tm-chrome-ai`.
+
 ## 0.5.0
 
 ### Minor Changes

@@ -58,6 +58,7 @@ The full table of who owns what, and which of these rules CI enforces, is in
 | `tm-types`, `tm-utils`, `tm-validators` | yes | yes | yes | yes |
 | `tm-core` | yes | yes | yes | yes |
 | `tm-ai-client` | yes (fetch) | yes (fetch) | yes | yes |
+| `tm-chrome-ai` | yes (Chrome Built-in AI) | SSR-safe import (`UNSUPPORTED` outside Chrome) | yes (Chromium renderer) | no |
 | `tm-hub-client` | yes (fetch) | yes (fetch) | yes | yes |
 | `tm-mongo` | no — Node only | yes | no | yes |
 | `tm-cut-core` | yes (pure) | yes | yes | yes |

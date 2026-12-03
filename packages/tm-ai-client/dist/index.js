@@ -7,7 +7,7 @@ import {
   providerIconFor,
   providerInfo,
   resolveProviderKey
-} from "./chunk-ZXSH453N.js";
+} from "./chunk-GMB47HQM.js";
 
 // src/errors.ts
 var AIClientError = class extends Error {
@@ -216,11 +216,19 @@ var anthropicAdapter = {
 
 // src/client.ts
 var DEFAULT_TIMEOUT_MS = 6e4;
+function isChromeLocal(endpoint) {
+  const key = resolveProviderKey(endpoint.provider);
+  return key === "chrome_local" || providerInfo(endpoint.provider)?.family === "chrome-local";
+}
 function adapterFor(endpoint) {
   const family = String(endpoint.provider || "").trim().toLowerCase();
   return family === "anthropic" ? anthropicAdapter : openAICompatibleAdapter;
 }
 function assertEndpoint(endpoint, options) {
+  if (isChromeLocal(endpoint)) {
+    options.assertModeAllowed?.("local");
+    return;
+  }
   if (!String(endpoint.baseUrl || "").trim()) {
     throw new AIClientError("ai.no-base-url", `Provider "${endpoint.provider}" has no base URL`);
   }
@@ -228,6 +236,7 @@ function assertEndpoint(endpoint, options) {
 }
 function assertCredentials(endpoint, allowKeyless) {
   if (endpoint.apiKey) return;
+  if (isChromeLocal(endpoint)) return;
   if (isLocalEndpoint(endpoint.baseUrl)) return;
   if (allowKeyless) return;
   throw new AIClientError("ai.no-key", `Missing API key for provider "${endpoint.provider}"`);
@@ -245,17 +254,31 @@ var AIClient = class {
   timeoutMs;
   allowKeyless;
   assertModeAllowed;
+  localRunner;
   constructor(options) {
     this.endpoint = options.endpoint;
     this.fetchImpl = options.fetchImpl || globalThis.fetch;
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.allowKeyless = options.allowKeyless === true;
     this.assertModeAllowed = options.assertModeAllowed;
+    this.localRunner = options.localRunner;
+  }
+  resolveChromeLocalRunner() {
+    if (!this.localRunner) {
+      throw new AIClientError(
+        "ai.local-mode-blocked",
+        'Provider "chrome_local" runs in Chrome browser via @tuanmjnh/tm-chrome-ai (pass localRunner in AIClientOptions)'
+      );
+    }
+    return this.localRunner;
   }
   async chat(request) {
-    const adapter = adapterFor(this.endpoint);
     assertEndpoint(this.endpoint, { endpoint: this.endpoint, assertModeAllowed: this.assertModeAllowed });
     assertCredentials(this.endpoint, this.allowKeyless);
+    if (isChromeLocal(this.endpoint)) {
+      return await this.resolveChromeLocalRunner().chat(request);
+    }
+    const adapter = adapterFor(this.endpoint);
     if (!request.messages || request.messages.length === 0) {
       throw new AIClientError("ai.bad-shape", "messages must be a non-empty array");
     }
@@ -305,9 +328,13 @@ var AIClient = class {
     }
   }
   async *stream(request) {
-    const adapter = adapterFor(this.endpoint);
     assertEndpoint(this.endpoint, { endpoint: this.endpoint, assertModeAllowed: this.assertModeAllowed });
     assertCredentials(this.endpoint, this.allowKeyless);
+    if (isChromeLocal(this.endpoint)) {
+      yield* this.resolveChromeLocalRunner().stream(request);
+      return;
+    }
+    const adapter = adapterFor(this.endpoint);
     if (!request.messages || request.messages.length === 0) {
       throw new AIClientError("ai.bad-shape", "messages must be a non-empty array");
     }
@@ -363,9 +390,19 @@ var AIClient = class {
     }
   }
   async listModels() {
-    const adapter = adapterFor(this.endpoint);
     assertEndpoint(this.endpoint, { endpoint: this.endpoint, assertModeAllowed: this.assertModeAllowed });
     assertCredentials(this.endpoint, this.allowKeyless);
+    if (isChromeLocal(this.endpoint)) {
+      const runner = this.resolveChromeLocalRunner();
+      if (runner.listModels) return await runner.listModels();
+      return {
+        models: [{ id: "gemini-nano", label: "Gemini Nano (Chrome Built-in Local)" }],
+        provider: "chrome_local",
+        baseUrl: "chrome://ai",
+        count: 1
+      };
+    }
+    const adapter = adapterFor(this.endpoint);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     const built = adapter.buildModelsRequest(this.endpoint);
@@ -1208,12 +1245,15 @@ function createInMemoryAIManagementService(options = {}) {
       if (!def) {
         throw new AIClientError("ai.bad-shape", `Unknown provider "${input.providerId}"`);
       }
-      const baseUrl = (input.baseUrl ?? def.defaultBaseUrl ?? "").trim().replace(/\/+$/, "");
+      const isChromeLocal2 = def.family === "chrome-local";
+      const baseUrl = isChromeLocal2 ? "chrome://ai" : (input.baseUrl ?? def.defaultBaseUrl ?? "").trim().replace(/\/+$/, "");
       if (!baseUrl) {
         throw new AIClientError("ai.no-base-url", `Base URL is required for provider "${input.providerId}"`);
       }
-      const trustClass = input.trustClass ?? (isLocalEndpoint(baseUrl) ? "local" : "public");
-      assertSafeRemoteAiEndpoint(baseUrl, { trustClass, allowPrivate: options.allowPrivateEndpoints });
+      const trustClass = isChromeLocal2 ? "local" : input.trustClass ?? (isLocalEndpoint(baseUrl) ? "local" : "public");
+      if (!isChromeLocal2) {
+        assertSafeRemoteAiEndpoint(baseUrl, { trustClass, allowPrivate: options.allowPrivateEndpoints });
+      }
       const now = (/* @__PURE__ */ new Date()).toISOString();
       const id = `conn-${++seq}`;
       const conn = {
@@ -1265,6 +1305,32 @@ function createInMemoryAIManagementService(options = {}) {
       const started = Date.now();
       const testedAt = (/* @__PURE__ */ new Date()).toISOString();
       const def = definitions.get(conn.providerId);
+      if (def?.family === "chrome-local") {
+        const lm = globalThis.LanguageModel;
+        if (!lm || typeof lm.availability !== "function") {
+          const latencyMs2 = Date.now() - started;
+          conn.healthStatus = "offline";
+          conn.lastTestedAt = testedAt;
+          conn.latencyMs = latencyMs2;
+          conn.lastError = "LanguageModel API unavailable in current runtime";
+          return { connectionId: id, status: "offline", ok: false, testedAt, latencyMs: latencyMs2, message: conn.lastError };
+        }
+        const avail = await lm.availability().catch(() => "unavailable");
+        const latencyMs = Date.now() - started;
+        const ok = avail === "available";
+        conn.healthStatus = ok ? "connected" : avail === "unavailable" ? "offline" : "degraded";
+        conn.lastTestedAt = testedAt;
+        conn.latencyMs = latencyMs;
+        conn.lastError = ok ? void 0 : `Gemini Nano status: ${avail}`;
+        return {
+          connectionId: id,
+          status: conn.healthStatus,
+          ok,
+          testedAt,
+          latencyMs,
+          ...conn.lastError ? { message: conn.lastError } : {}
+        };
+      }
       const adapter = def?.family === "anthropic" ? anthropicAdapter : openAICompatibleAdapter;
       const built = adapter.buildModelsRequest({
         provider: conn.providerId,
@@ -1317,6 +1383,38 @@ function createInMemoryAIManagementService(options = {}) {
     async discoverModels(id, opts) {
       const conn = getConnOrThrow(id);
       const def = definitions.get(conn.providerId);
+      if (def?.family === "chrome-local") {
+        const now = (/* @__PURE__ */ new Date()).toISOString();
+        const existing2 = modelsByConnection.get(id) ?? [];
+        const already = existing2.find((m) => m.id === "gemini-nano");
+        const model = already ?? {
+          id: "gemini-nano",
+          providerId: conn.providerId,
+          connectionId: id,
+          name: "gemini-nano",
+          displayName: "Gemini Nano (Chrome Built-in Local)",
+          capabilities: { chat: true, streaming: true },
+          provenance: "provider-reported",
+          enabled: true,
+          isDefault: conn.defaultModelId === "gemini-nano",
+          lastVerifiedAt: now
+        };
+        if (!already) {
+          modelsByConnection.set(id, [...existing2, model]);
+        }
+        return {
+          connectionId: id,
+          providerId: conn.providerId,
+          discovered: 1,
+          inserted: already ? 0 : 1,
+          updated: 0,
+          unchanged: already ? 1 : 0,
+          skipped: 0,
+          failed: 0,
+          truncated: false,
+          syncedAt: now
+        };
+      }
       const adapter = def?.family === "anthropic" ? anthropicAdapter : openAICompatibleAdapter;
       const existing = modelsByConnection.get(id) ?? [];
       const outcome = await discoverAllModels({

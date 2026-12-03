@@ -1,0 +1,44 @@
+{
+  "name": "@tuanmjnh/tm-chrome-ai",
+  "version": "0.1.0",
+  "description": "Chrome Built-in AI (Gemini Nano + Translator) lifecycle, downloader, session pooling, and multi-provider adapter for TM apps and Chrome Extensions",
+  "type": "module",
+  "main": "./index.cjs",
+  "module": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js",
+      "require": "./index.cjs"
+    },
+    "./extension": {
+      "types": "./extension.d.ts",
+      "import": "./extension.js",
+      "require": "./extension.cjs"
+    },
+    "./ai-client": {
+      "types": "./ai-client.d.ts",
+      "import": "./ai-client.js",
+      "require": "./ai-client.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*"
+  ],
+  "keywords": [
+    "tm",
+    "shared",
+    "platform",
+    "chrome-ai",
+    "gemini-nano",
+    "translator",
+    "extension"
+  ],
+  "author": "tuanmjnh",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,6 +1,6 @@
 export type AIConnectionMode = 'hub' | 'app' | 'local'
 
-export type AIProviderFamily = 'openai-compatible' | 'anthropic'
+export type AIProviderFamily = 'openai-compatible' | 'anthropic' | 'chrome-local'
 
 export type AIRole = 'system' | 'user' | 'assistant'
 
@@ -60,6 +60,12 @@ export interface ClientEndpoint {
   model?: string
 }
 
+export interface LocalAIRunner {
+  chat(request: ChatRequest): Promise<ChatResult>
+  stream(request: ChatRequest): AsyncGenerator<StreamChunk>
+  listModels?(): Promise<ModelListResult>
+}
+
 export interface AIClientOptions {
   endpoint: ClientEndpoint
   /** Injectable fetch for tests and non-standard runtimes. */
@@ -73,6 +79,8 @@ export interface AIClientOptions {
   allowKeyless?: boolean
   /** Reject a `local` mode endpoint resolved by a remote runtime. */
   assertModeAllowed?: (mode: AIConnectionMode) => void
+  /** Optional browser-local AI runner (e.g. `@tuanmjnh/tm-chrome-ai/ai-client`) for `chrome_local`. */
+  localRunner?: LocalAIRunner
 }
 
 export interface ProviderAdapter {

@@ -16,6 +16,7 @@ tm-core         —                     (zero runtime dependency)
 tm-mongo        —                     (mongoose injected by the app)
 tm-cut-core     —                     (zero runtime dependency)
 tm-ai-client    —                     (fetch only)
+tm-chrome-ai    —                     (Chrome Built-in AI globals only; SSR-safe)
 tm-hub-client   —                     (fetch only)
 tm-ui           tm-core, vue, @nuxt/ui, @vueuse/core,
                 @he-tree/vue, sortablejs
@@ -33,7 +34,8 @@ and cannot form a cycle.
 | `tm-utils` | Pure helpers with no browser, Node or Electron import | Anything that needs a platform API |
 | `tm-validators` | Zod schemas, parsing, inferred types | Domain rules that need a database |
 | `tm-core` | Format/slug/text/IO/codec/image/random helpers, route-tree and menu-tree builders, the RBAC **evaluator** | Capability catalogs (app data), a DB layer, Nuxt or Vue |
-| `tm-ai-client` | Chat, streaming, OpenAI-compatible and Anthropic adapters, error normalization, model discovery, app-local AI config drivers | Provider credentials, a relay server, hub policy |
+| `tm-ai-client` | Chat, streaming, OpenAI-compatible and Anthropic adapters, `chrome_local` runner hook, error normalization, model discovery, app-local AI config drivers | Provider credentials, a relay server, hub policy |
+| `tm-chrome-ai` | Chrome Built-in AI (`LanguageModel` + `Translator`) status check, model downloader, `vi <-> en` translation pipeline, session pooling, MV3 Extension helpers | UI components, server secrets, HTTP API calls |
 | `tm-hub-client` | Control-plane SDK: IAM, routes, configs, media, storage, notifications, audit, AI relay | The hub's authorization decisions |
 | `tm-cut-core` | Pure TMCut editing engine | Any host API (`vue`, `node:*`, DOM) |
 | `tm-mongo` | Fail-fast connection pooling, mongoose injected | Owning a driver or a schema |

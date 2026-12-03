@@ -179,6 +179,15 @@ export const AI_PROVIDERS: readonly AIProviderInfo[] = [
     docsUrl: null
   },
   {
+    key: 'chrome_local',
+    name: 'Chrome Built-in AI (Gemini Nano - Local)',
+    family: 'chrome-local',
+    icon: 'i-simple-icons-googlechrome',
+    defaultBaseUrl: null,
+    keyless: true,
+    docsUrl: 'https://developer.chrome.com/docs/ai/built-in'
+  },
+  {
     key: 'opencode',
     name: 'OpenCode server',
     family: 'openai-compatible',
@@ -223,6 +232,7 @@ export function resolveProviderKey(raw: unknown): string | null {
   const value = typeof raw === 'string' ? raw.trim().toLowerCase() : ''
   if (!value) return null
   if (BY_KEY.has(value)) return value
+  if (value === 'chrome-local') return 'chrome_local'
   if (value === 'openai-compatible' || value === 'openai_compatible') return 'custom'
   return null
 }
@@ -241,5 +251,6 @@ export function providerIconFor(key: unknown, family?: unknown): string {
   const info = providerInfo(key)
   if (info) return info.icon
   if (family === 'anthropic') return 'i-simple-icons-anthropic'
+  if (family === 'chrome-local') return 'i-simple-icons-googlechrome'
   return 'i-lucide-bot'
 }

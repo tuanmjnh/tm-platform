@@ -1,11 +1,13 @@
 import { AIClientError, isLocalEndpoint } from './errors'
 import { openAICompatibleAdapter } from './adapters/openai'
 import { anthropicAdapter } from './adapters/anthropic'
+import { providerInfo, resolveProviderKey } from './config/providers'
 import type {
   AIClientOptions,
   ChatRequest,
   ChatResult,
   ClientEndpoint,
+  LocalAIRunner,
   ModelListResult,
   ProviderAdapter,
   StreamChunk
@@ -19,12 +21,21 @@ const DEFAULT_TIMEOUT_MS = 60_000
  * preset may expose the OpenAI-compatible surface. Only `anthropic` is
  * distinct; everything else speaks the OpenAI contract.
  */
+function isChromeLocal(endpoint: ClientEndpoint): boolean {
+  const key = resolveProviderKey(endpoint.provider)
+  return key === 'chrome_local' || providerInfo(endpoint.provider)?.family === 'chrome-local'
+}
+
 function adapterFor(endpoint: ClientEndpoint): ProviderAdapter {
   const family = String(endpoint.provider || '').trim().toLowerCase()
   return family === 'anthropic' ? anthropicAdapter : openAICompatibleAdapter
 }
 
 function assertEndpoint(endpoint: ClientEndpoint, options: AIClientOptions): void {
+  if (isChromeLocal(endpoint)) {
+    options.assertModeAllowed?.('local')
+    return
+  }
   if (!String(endpoint.baseUrl || '').trim()) {
     throw new AIClientError('ai.no-base-url', `Provider "${endpoint.provider}" has no base URL`)
   }
@@ -35,6 +46,7 @@ function assertEndpoint(endpoint: ClientEndpoint, options: AIClientOptions): voi
 
 function assertCredentials(endpoint: ClientEndpoint, allowKeyless: boolean): void {
   if (endpoint.apiKey) return
+  if (isChromeLocal(endpoint)) return
   if (isLocalEndpoint(endpoint.baseUrl)) return
   // The caller opts in when its deployment fronts the endpoint and holds the
   // credential. Which providers qualify is app policy, so it stays out of here.
@@ -57,6 +69,7 @@ export class AIClient {
   private readonly timeoutMs: number
   private readonly allowKeyless: boolean
   private readonly assertModeAllowed?: (mode: 'hub' | 'app' | 'local') => void
+  private readonly localRunner?: LocalAIRunner
 
   constructor(options: AIClientOptions) {
     this.endpoint = options.endpoint
@@ -64,12 +77,28 @@ export class AIClient {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
     this.allowKeyless = options.allowKeyless === true
     this.assertModeAllowed = options.assertModeAllowed
+    this.localRunner = options.localRunner
+  }
+
+  private resolveChromeLocalRunner(): LocalAIRunner {
+    if (!this.localRunner) {
+      throw new AIClientError(
+        'ai.local-mode-blocked',
+        'Provider "chrome_local" runs in Chrome browser via @tuanmjnh/tm-chrome-ai (pass localRunner in AIClientOptions)'
+      )
+    }
+    return this.localRunner
   }
 
   async chat(request: ChatRequest): Promise<ChatResult> {
-    const adapter = adapterFor(this.endpoint)
     assertEndpoint(this.endpoint, { endpoint: this.endpoint, assertModeAllowed: this.assertModeAllowed })
     assertCredentials(this.endpoint, this.allowKeyless)
+
+    if (isChromeLocal(this.endpoint)) {
+      return await this.resolveChromeLocalRunner().chat(request)
+    }
+
+    const adapter = adapterFor(this.endpoint)
 
     if (!request.messages || request.messages.length === 0) {
       throw new AIClientError('ai.bad-shape', 'messages must be a non-empty array')
@@ -126,9 +155,15 @@ export class AIClient {
   }
 
   async *stream(request: ChatRequest): AsyncGenerator<StreamChunk> {
-    const adapter = adapterFor(this.endpoint)
     assertEndpoint(this.endpoint, { endpoint: this.endpoint, assertModeAllowed: this.assertModeAllowed })
     assertCredentials(this.endpoint, this.allowKeyless)
+
+    if (isChromeLocal(this.endpoint)) {
+      yield* this.resolveChromeLocalRunner().stream(request)
+      return
+    }
+
+    const adapter = adapterFor(this.endpoint)
     if (!request.messages || request.messages.length === 0) {
       throw new AIClientError('ai.bad-shape', 'messages must be a non-empty array')
     }
@@ -191,9 +226,21 @@ export class AIClient {
   }
 
   async listModels(): Promise<ModelListResult> {
-    const adapter = adapterFor(this.endpoint)
     assertEndpoint(this.endpoint, { endpoint: this.endpoint, assertModeAllowed: this.assertModeAllowed })
     assertCredentials(this.endpoint, this.allowKeyless)
+
+    if (isChromeLocal(this.endpoint)) {
+      const runner = this.resolveChromeLocalRunner()
+      if (runner.listModels) return await runner.listModels()
+      return {
+        models: [{ id: 'gemini-nano', label: 'Gemini Nano (Chrome Built-in Local)' }],
+        provider: 'chrome_local',
+        baseUrl: 'chrome://ai',
+        count: 1
+      }
+    }
+
+    const adapter = adapterFor(this.endpoint)
 
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), this.timeoutMs)

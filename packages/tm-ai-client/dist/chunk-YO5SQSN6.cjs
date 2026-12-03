@@ -1,4 +1,4 @@
-// src/config/providers.ts
+"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }// src/config/providers.ts
 var AI_PROVIDERS = [
   {
     key: "openai",
@@ -154,6 +154,15 @@ var AI_PROVIDERS = [
     docsUrl: null
   },
   {
+    key: "chrome_local",
+    name: "Chrome Built-in AI (Gemini Nano - Local)",
+    family: "chrome-local",
+    icon: "i-simple-icons-googlechrome",
+    defaultBaseUrl: null,
+    keyless: true,
+    docsUrl: "https://developer.chrome.com/docs/ai/built-in"
+  },
+  {
     key: "opencode",
     name: "OpenCode server",
     family: "openai-compatible",
@@ -190,20 +199,22 @@ function resolveProviderKey(raw) {
   const value = typeof raw === "string" ? raw.trim().toLowerCase() : "";
   if (!value) return null;
   if (BY_KEY.has(value)) return value;
+  if (value === "chrome-local") return "chrome_local";
   if (value === "openai-compatible" || value === "openai_compatible") return "custom";
   return null;
 }
 function catalogProviderKey(raw) {
   const value = typeof raw === "string" ? raw.trim() : "";
-  return resolveProviderKey(value) ?? (value || "custom");
+  return _nullishCoalesce(resolveProviderKey(value), () => ( (value || "custom")));
 }
 function providerDisplayName(key) {
-  return providerInfo(key)?.name ?? (typeof key === "string" && key.trim() ? key.trim() : "Custom endpoint");
+  return _nullishCoalesce(_optionalChain([providerInfo, 'call', _ => _(key), 'optionalAccess', _2 => _2.name]), () => ( (typeof key === "string" && key.trim() ? key.trim() : "Custom endpoint")));
 }
 function providerIconFor(key, family) {
   const info = providerInfo(key);
   if (info) return info.icon;
   if (family === "anthropic") return "i-simple-icons-anthropic";
+  if (family === "chrome-local") return "i-simple-icons-googlechrome";
   return "i-lucide-bot";
 }
 
@@ -258,14 +269,14 @@ function mapUsageHttpError(status, input) {
   };
 }
 
-export {
-  AI_PROVIDERS,
-  providerInfo,
-  resolveProviderKey,
-  catalogProviderKey,
-  providerDisplayName,
-  providerIconFor,
-  createUnsupportedUsageProvider,
-  mapUsageHttpError
-};
-//# sourceMappingURL=chunk-ZXSH453N.js.map
+
+
+
+
+
+
+
+
+
+exports.AI_PROVIDERS = AI_PROVIDERS; exports.providerInfo = providerInfo; exports.resolveProviderKey = resolveProviderKey; exports.catalogProviderKey = catalogProviderKey; exports.providerDisplayName = providerDisplayName; exports.providerIconFor = providerIconFor; exports.createUnsupportedUsageProvider = createUnsupportedUsageProvider; exports.mapUsageHttpError = mapUsageHttpError;
+//# sourceMappingURL=chunk-YO5SQSN6.cjs.map

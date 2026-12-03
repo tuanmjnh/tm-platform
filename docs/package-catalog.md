@@ -8,7 +8,8 @@
 | `@tuanmjnh/tm-core` | `0.4.0` | `implemented-and-tested` | Provider registry, config precedence, secret redaction, RBAC evaluator & server authz, menu filtering, format/codec/async | — |
 | `@tuanmjnh/tm-auth` | `0.1.0` | `implemented-and-tested` | Standalone auth contracts, SSR session manager, HS256 JWT verifier, Supabase Auth adapter | `@tuanmjnh/tm-auth/hub` |
 | `@tuanmjnh/tm-storage` | `0.1.0` | `implemented-and-tested` | Storage contracts, SSRF/path guards, memory, S3/R2 (`./s3`), local FS (`./local`), Supabase (`./supabase`) | `@tuanmjnh/tm-storage/hub` |
-| `@tuanmjnh/tm-ai-client` | `0.4.2` | `implemented-and-tested` | AI client, OpenAI/Anthropic adapters, presets, management service, paginated discovery, cursor model list, usage/quota, SSRF guard | `@tuanmjnh/tm-ai-client/hub` |
+| `@tuanmjnh/tm-ai-client` | `0.6.0` | `implemented-and-tested` | AI client, OpenAI/Anthropic/`chrome_local` runner, presets, management service, paginated discovery, cursor model list, usage/quota, SSRF guard | `@tuanmjnh/tm-ai-client/hub` |
+| `@tuanmjnh/tm-chrome-ai` | `0.1.0` | `implemented-and-tested` | Chrome Built-in AI (Gemini Nano + Translator) pre-flight check, downloader, `vi <-> en` pipeline, session pool, `./ai-client` fallback & `./extension` MV3 helpers | — |
 | `@tuanmjnh/tm-mongo` | `0.1.1` | `implemented-and-tested` | Injected-driver fail-fast MongoDB connection pooling | — |
 | `@tuanmjnh/tm-nuxt` | `0.1.0` | `implemented-and-tested` | Optional Nuxt 4 `runtimeConfig.public` guard, hydration-safe route guard, SSR-isolated server auth guard | — |
 | `@tuanmjnh/tm-ui` | `0.3.0` | `implemented-and-tested` | Transport-agnostic Nuxt UI v4 primitives, `GridList`, `useMenuTree`, AI provider management components | — |

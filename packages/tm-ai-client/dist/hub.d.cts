@@ -1,4 +1,4 @@
-import { A as AIScope, C as ConnectedProviderView, a as AIModelListQuery, b as AIModelPage, c as AIUsageSnapshot } from './types-YQJS5r_B.cjs';
+import { A as AIScope, C as ConnectedProviderView, a as AIModelListQuery, b as AIModelPage, c as AIUsageSnapshot } from './types-D_1k9XYe.cjs';
 
 interface HubAIClientLike {
     ai: {
