@@ -1,6 +1,6 @@
 import {
   downloadChromeLocalModels
-} from "./chunk-MMBDWFMD.js";
+} from "./chunk-SQSHUGZ6.js";
 import {
   CHROME_AI_DIRECT_LANGUAGES,
   ChromeLocalAIClient,
@@ -10,8 +10,9 @@ import {
   createChromeLocalProvider,
   isDirectLanguage,
   looksLikeVietnamese
-} from "./chunk-OKVF52WS.js";
+} from "./chunk-CPF2NV44.js";
 import {
+  CHROME_AI_ERROR_CODES,
   ChromeAIError,
   ChromeAIModelNotReadyError,
   ChromeAISessionPool,
@@ -30,53 +31,92 @@ import {
   resolveChromeAIRuntime,
   toChromeAIError,
   truncateTextToFitChars
-} from "./chunk-PO35DZRG.js";
+} from "./chunk-ALQWMRCG.js";
 
 // src/diagnostics.ts
 var CHROME_TASK_MODEL_CATALOG = {
   "language-model": {
     taskType: "language-model",
     apiName: "LanguageModel",
+    internalModelName: "nano_v3_cpu_model",
     modelCategory: "foundation",
-    modelHint: "Gemini Nano foundation model (~4GB, e.g. nano_v3 / gemma4)"
+    estimatedSize: "~4 GB",
+    purpose: "General-purpose brain for free-form chat, ideation, post drafting, classification, and structured JSON extraction (heaviest RAM/VRAM footprint).",
+    modelHint: "nano_v3_cpu_model (Gemini Nano ~4 GB)",
+    supportedLanguages: ["en", "ja", "es", "fr", "de"]
   },
   translator: {
     taskType: "translator",
     apiName: "Translator",
+    internalModelName: "TranslateKit",
     modelCategory: "small-expert",
-    modelHint: "On-device translation language packs (e.g. vi <-> en)"
+    estimatedSize: "~30-50 MB / pair",
+    purpose: "Bidirectional on-device translation packs (strong Vietnamese vi <-> en support) and i18n JSON localization.",
+    modelHint: "TranslateKit bidirectional language packs (incl. vi <-> en)",
+    supportedLanguages: ["vi", "en", "ja", "es", "fr", "de", "ko", "zh"]
   },
   "language-detector": {
     taskType: "language-detector",
     apiName: "LanguageDetector",
+    internalModelName: "TranslateKit",
     modelCategory: "small-expert",
-    modelHint: "Lightweight language identification model"
+    estimatedSize: "~20-40 MB",
+    purpose: "Lightweight on-device language identification returning ranked language codes and confidence scores.",
+    modelHint: "TranslateKit lightweight language identification model",
+    supportedLanguages: ["*"]
   },
   summarizer: {
     taskType: "summarizer",
     apiName: "Summarizer",
+    internalModelName: "summarizer_small_expert_model",
     modelCategory: "small-expert",
-    modelHint: "summarizer_small_expert_model"
+    estimatedSize: "~30-80 MB",
+    purpose: "Lightweight summarization expert for articles, web pages, emails, and comments (key-points, tldr, teaser, headline). Prefer this over 4GB LanguageModel for summarization.",
+    modelHint: "summarizer_small_expert_model (fast summarization)",
+    supportedLanguages: ["en", "ja", "es"]
   },
   writer: {
     taskType: "writer",
     apiName: "Writer",
+    internalModelName: "laya_en_wint8 / laya_ml_wint8",
     modelCategory: "small-expert",
-    modelHint: "Chrome Writer task-specialized model / Nano adapter"
+    estimatedSize: "~100-300 MB",
+    purpose: "Lightweight LoRA writer adapter (en for English, ml for multilingual) for fast draft generation with tone, format, and length controls.",
+    modelHint: "laya_en_wint8 (English) & laya_ml_wint8 (Multilingual) LoRA adapters",
+    supportedLanguages: ["en", "ja", "es"]
   },
   rewriter: {
     taskType: "rewriter",
     apiName: "Rewriter",
+    internalModelName: "laya_en_wint8 / laya_ml_wint8",
     modelCategory: "small-expert",
-    modelHint: "Chrome Rewriter task-specialized model / Nano adapter"
+    estimatedSize: "~100-300 MB",
+    purpose: "Lightweight LoRA rewriter adapter (en for English, ml for multilingual) to adjust tone (more-formal/more-casual) and length (shorter/longer).",
+    modelHint: "laya_en_wint8 (English) & laya_ml_wint8 (Multilingual) LoRA adapters",
+    supportedLanguages: ["en", "ja", "es"]
   },
   proofreader: {
     taskType: "proofreader",
     apiName: "Proofreader",
+    internalModelName: "proofreader_small_expert_model",
     modelCategory: "small-expert",
-    modelHint: "proofreader_small_expert_model"
+    estimatedSize: "~30-80 MB",
+    purpose: "Lightweight proofreading expert that fixes spelling, grammar, and punctuation in text inputs while preserving the author voice.",
+    modelHint: "proofreader_small_expert_model (grammar & spelling correction)",
+    supportedLanguages: ["en"]
   }
 };
+var CHROME_SYSTEM_RESERVED_MODELS = [
+  {
+    id: "gemma4_cpu_model",
+    internalModelName: "gemma4_cpu_model",
+    apiName: "Chrome Internal System",
+    modelCategory: "system-reserved",
+    estimatedSize: "~4 GB",
+    purpose: "Next-generation Chrome system-reserved model used internally for browser features (anti-scam protection, smart history). No public Web or Extension API is exposed yet.",
+    publicApiAvailable: false
+  }
+];
 function buildTaskStatus(taskType, supported, availability) {
   const meta = CHROME_TASK_MODEL_CATALOG[taskType];
   return {
@@ -88,6 +128,9 @@ function buildTaskStatus(taskType, supported, availability) {
     needsDownload: supported && availability === "downloadable",
     downloading: supported && availability === "downloading",
     modelCategory: meta.modelCategory,
+    internalModelName: meta.internalModelName,
+    estimatedSize: meta.estimatedSize,
+    purpose: meta.purpose,
     modelHint: meta.modelHint
   };
 }
@@ -162,14 +205,14 @@ async function checkSystemHealth(options = {}) {
       overallStatus = "NEEDS_DOWNLOAD";
     } else {
       overallStatus = "UNSUPPORTED";
-      reason = hasLM ? "Thi\u1EBFt b\u1ECB ch\u01B0a \u0111\xE1p \u1EE9ng ph\u1EA7n c\u1EE9ng/dung l\u01B0\u1EE3ng tr\u1ED1ng (~22GB) cho Chrome Built-in AI." : "Tr\xECnh duy\u1EC7t kh\xF4ng h\u1ED7 tr\u1EE3 Chrome Built-in AI APIs.";
+      reason = hasLM ? "Device does not meet hardware or free disk space (~22GB) requirements for Chrome Built-in AI." : "Browser does not support Chrome Built-in AI APIs.";
     }
   } else if (lmAvail === "downloading" || hasTranslator && translatorAvail === "downloading") {
     overallStatus = "DOWNLOADING";
-    reason = "M\xF4 h\xECnh AI ho\u1EB7c g\xF3i ng\xF4n ng\u1EEF \u0111ang \u0111\u01B0\u1EE3c t\u1EA3i xu\u1ED1ng ng\u1EA7m.";
+    reason = "AI model or translation pack is currently downloading in the background.";
   } else if (lmAvail === "downloadable" || hasTranslator && translatorAvail === "downloadable") {
     overallStatus = "NEEDS_DOWNLOAD";
-    reason = "C\u1EA7n t\u1EA3i m\xF4 h\xECnh Gemini Nano ho\u1EB7c g\xF3i d\u1ECBch Vi\u1EC7t-Anh tr\u01B0\u1EDBc khi ch\u1EA1y.";
+    reason = "Gemini Nano (~4GB) or Vietnamese-English translation packs must be downloaded before use.";
   } else {
     overallStatus = "READY";
   }
@@ -191,6 +234,40 @@ async function checkSystemHealth(options = {}) {
     ...overallStatus === "UNSUPPORTED" ? { fallbackHint: DEFAULT_FALLBACK_HINT } : {}
   };
 }
+async function getAllModelsStatus(options = {}) {
+  const health = await checkSystemHealth(options);
+  const models = Object.keys(health.tasks).map((id) => {
+    const task = health.tasks[id];
+    const meta = CHROME_TASK_MODEL_CATALOG[id];
+    return {
+      id,
+      apiName: task.apiName,
+      internalModelName: task.internalModelName,
+      modelCategory: meta.modelCategory,
+      estimatedSize: task.estimatedSize,
+      purpose: task.purpose,
+      supported: task.supported,
+      status: task.availability,
+      ready: task.ready,
+      needsDownload: task.needsDownload,
+      downloading: task.downloading,
+      supportedLanguages: meta.supportedLanguages
+    };
+  });
+  const byId = models.reduce((acc, entry) => {
+    acc[entry.id] = entry;
+    return acc;
+  }, {});
+  return {
+    checkedAt: health.checkedAt,
+    overallStatus: health.overallStatus,
+    languageModelParams: health.languageModelParams,
+    translatorPairs: health.translatorPairs,
+    models,
+    byId,
+    systemModels: [...CHROME_SYSTEM_RESERVED_MODELS]
+  };
+}
 function makePercentMonitor(onProgress) {
   return (monitor) => {
     if (!monitor || typeof monitor.addEventListener !== "function") return;
@@ -204,7 +281,10 @@ function makePercentMonitor(onProgress) {
 }
 async function ensureSimpleTaskReady(taskType, api, apiLabel, opts, signal, monitor, onProgress) {
   if (!api?.availability || !api?.create) {
-    throw new ChromeAIUnsupportedError(`Tr\xECnh duy\u1EC7t kh\xF4ng h\u1ED7 tr\u1EE3 ${apiLabel} API.`, { taskType });
+    throw new ChromeAIUnsupportedError(`Browser does not support the ${apiLabel} API.`, {
+      taskType,
+      messageParams: { apiName: apiLabel }
+    });
   }
   const avail = normalizeChromeAvailability(await api.availability(opts));
   if (avail === "available") {
@@ -212,9 +292,10 @@ async function ensureSimpleTaskReady(taskType, api, apiLabel, opts, signal, moni
     return "available";
   }
   if (avail === "unavailable") {
-    throw new ChromeAIUnsupportedError(`${apiLabel} kh\xF4ng kh\u1EA3 d\u1EE5ng tr\xEAn thi\u1EBFt b\u1ECB n\xE0y.`, {
-      code: "chrome-ai.unavailable",
-      taskType
+    throw new ChromeAIUnsupportedError(`${apiLabel} is unavailable on this device.`, {
+      code: CHROME_AI_ERROR_CODES.UNAVAILABLE,
+      taskType,
+      messageParams: { apiName: apiLabel }
     });
   }
   const instance = await api.create({ ...opts, signal, monitor });
@@ -227,7 +308,7 @@ async function ensureSimpleTaskReady(taskType, api, apiLabel, opts, signal, moni
 }
 async function ensureModelReady(taskType, options = {}, onProgress) {
   if (options.signal?.aborted) {
-    throw new ChromeAIError("chrome-ai.aborted", "Y\xEAu c\u1EA7u t\u1EA3i m\xF4 h\xECnh \u0111\xE3 b\u1ECB h\u1EE7y.", {
+    throw new ChromeAIError(CHROME_AI_ERROR_CODES.ABORTED, "Model download was aborted.", {
       fallbackSuggested: false
     });
   }
@@ -243,7 +324,7 @@ async function ensureModelReady(taskType, options = {}, onProgress) {
       return await ensureSimpleTaskReady(
         taskType,
         runtime.LanguageModel,
-        "LanguageModel (Gemini Nano)",
+        "LanguageModel",
         opts,
         options.signal,
         monitor,
@@ -259,7 +340,7 @@ async function ensureModelReady(taskType, options = {}, onProgress) {
       return await ensureSimpleTaskReady(
         taskType,
         runtime.Translator,
-        `Translator (${pair.sourceLanguage} -> ${pair.targetLanguage})`,
+        "Translator",
         pair,
         options.signal,
         monitor,
@@ -268,10 +349,10 @@ async function ensureModelReady(taskType, options = {}, onProgress) {
     }
     const simpleMap = {
       "language-detector": { api: runtime.LanguageDetector, label: "LanguageDetector" },
-      summarizer: { api: runtime.Summarizer, label: "Summarizer (Small Expert Model)" },
+      summarizer: { api: runtime.Summarizer, label: "Summarizer" },
       writer: { api: runtime.Writer, label: "Writer" },
       rewriter: { api: runtime.Rewriter, label: "Rewriter" },
-      proofreader: { api: runtime.Proofreader, label: "Proofreader (Small Expert Model)" }
+      proofreader: { api: runtime.Proofreader, label: "Proofreader" }
     };
     const entry = simpleMap[taskType];
     return await ensureSimpleTaskReady(
@@ -284,13 +365,58 @@ async function ensureModelReady(taskType, options = {}, onProgress) {
       onProgress
     );
   } catch (err) {
-    if (isAbortError(err)) throw toChromeAIError(err, "chrome-ai.aborted");
+    if (isAbortError(err)) throw toChromeAIError(err, CHROME_AI_ERROR_CODES.ABORTED);
     if (err instanceof ChromeAIError) throw err;
     throw toChromeAIError(err);
   }
 }
+async function downloadModelById(modelId, options = {}, onProgress) {
+  await ensureModelReady(modelId, options, onProgress);
+  const report = await getAllModelsStatus({ runtime: options.runtime });
+  return report.byId[modelId];
+}
 
 // src/pipeline.ts
+function makeProgressMonitor(onProgress) {
+  return (m) => {
+    m?.addEventListener?.("downloadprogress", (event) => {
+      const raw = typeof event?.loaded === "number" && Number.isFinite(event.loaded) ? event.loaded : 0;
+      const loaded = Math.max(0, Math.min(1, raw));
+      onProgress?.(Math.round(loaded * 100), { loaded, total: event?.total });
+    });
+  };
+}
+async function* iterateTextStream(stream, signal) {
+  const maybeReadable = stream;
+  if (typeof maybeReadable.getReader === "function") {
+    const reader = maybeReadable.getReader();
+    try {
+      while (true) {
+        if (signal?.aborted) {
+          await reader.cancel().catch(() => {
+          });
+          throw new ChromeAIError("chrome-ai.aborted", "Streaming generation was aborted.");
+        }
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (typeof value === "string" && value.length > 0) {
+          yield value;
+        }
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    return;
+  }
+  for await (const chunk of stream) {
+    if (signal?.aborted) {
+      throw new ChromeAIError("chrome-ai.aborted", "Streaming generation was aborted.");
+    }
+    if (typeof chunk === "string" && chunk.length > 0) {
+      yield chunk;
+    }
+  }
+}
 async function generateText(prompt, options = {}) {
   const provider = new ChromeLocalProvider({
     runtime: options.runtime,
@@ -321,9 +447,7 @@ async function streamText(prompt, options = {}, onChunk) {
   if (!isSentenceViMode) {
     let full = "";
     for await (const chunk of provider.promptStreaming(prompt, options)) {
-      if (chunk.delta) {
-        full += chunk.delta;
-      }
+      if (chunk.delta) full += chunk.delta;
       onChunk?.(chunk.delta, chunk);
     }
     return full;
@@ -413,7 +537,7 @@ function parseJsonSafe(raw) {
     }
     throw new ChromeAIError(
       "chrome-ai.json-parse-failed",
-      `Kh\xF4ng th\u1EC3 parse JSON h\u1EE3p l\u1EC7 t\u1EEB ph\u1EA3n h\u1ED3i c\u1EE7a Gemini Nano: ${cleaned.slice(0, 160)}`,
+      `Failed to parse valid JSON from model output: ${cleaned.slice(0, 160)}`,
       { fallbackSuggested: false }
     );
   }
@@ -421,7 +545,8 @@ function parseJsonSafe(raw) {
 async function extractJSON(text, schemaDescription, options = {}) {
   if (!String(text ?? "").trim()) {
     throw new ChromeAIError("chrome-ai.invalid-input", "Input text for extractJSON cannot be empty.", {
-      fallbackSuggested: false
+      fallbackSuggested: false,
+      messageParams: { detail: "Input text cannot be empty" }
     });
   }
   const provider = new ChromeLocalProvider({
@@ -462,10 +587,84 @@ ${text.trim()}`,
     }
   }
   const parsed = parseJsonSafe(rawOutput);
-  if (options.validate) {
-    return options.validate(parsed);
+  return options.validate ? options.validate(parsed) : parsed;
+}
+async function translateText(text, sourceLang, targetLang, onProgressOrOptions, maybeOptions = {}) {
+  const onProgress = typeof onProgressOrOptions === "function" ? onProgressOrOptions : onProgressOrOptions?.onDownloadProgress;
+  const options = typeof onProgressOrOptions === "function" ? maybeOptions : onProgressOrOptions ?? maybeOptions;
+  if (options.signal?.aborted) {
+    throw new ChromeAIError("chrome-ai.aborted", "Translation request was aborted.", {
+      fallbackSuggested: false
+    });
   }
-  return parsed;
+  if (!sourceLang?.trim() || !targetLang?.trim()) {
+    throw new ChromeAIError("chrome-ai.invalid-input", "sourceLang and targetLang are required.", {
+      fallbackSuggested: false,
+      messageParams: { detail: "sourceLang and targetLang are required" }
+    });
+  }
+  if (!String(text ?? "").trim()) return text;
+  if (sourceLang.toLowerCase() === targetLang.toLowerCase()) return text;
+  const runtime = resolveChromeAIRuntime(options.runtime);
+  if (!runtime.Translator?.availability || !runtime.Translator?.create) {
+    throw new ChromeAIUnsupportedError("Browser does not support the Translator API.", {
+      taskType: "translator",
+      messageParams: { apiName: "Translator" }
+    });
+  }
+  const avail = normalizeChromeAvailability(
+    await runtime.Translator.availability({ sourceLanguage: sourceLang, targetLanguage: targetLang })
+  );
+  if (avail === "unavailable") {
+    throw new ChromeAIUnsupportedError(
+      `Translation pack ${sourceLang} -> ${targetLang} is unavailable on this device.`,
+      {
+        code: "chrome-ai.unavailable",
+        taskType: "translator",
+        messageParams: { apiName: `Translator (${sourceLang} -> ${targetLang})` }
+      }
+    );
+  }
+  if ((avail === "downloadable" || avail === "downloading") && !options.autoDownload && !onProgress) {
+    throw new ChromeAIModelNotReadyError(
+      `Translation pack ${sourceLang} -> ${targetLang} must be downloaded (${avail}).`,
+      {
+        taskType: "translator",
+        availability: avail,
+        messageParams: { apiName: `Translator (${sourceLang} -> ${targetLang})` }
+      }
+    );
+  }
+  if (options.reuseSession && !onProgress) {
+    const pool = options.sessionPool ?? defaultChromeAISessionPool;
+    const translator = await pool.acquireTranslator(sourceLang, targetLang, {
+      signal: options.signal,
+      runtime
+    });
+    try {
+      return await translator.translate(text, { signal: options.signal });
+    } catch (err) {
+      if (isAbortError(err)) throw toChromeAIError(err, "chrome-ai.aborted");
+      throw toChromeAIError(err, "chrome-ai.translation-failed");
+    }
+  }
+  const instance = await runtime.Translator.create({
+    sourceLanguage: sourceLang,
+    targetLanguage: targetLang,
+    signal: options.signal,
+    monitor: makeProgressMonitor(onProgress)
+  });
+  try {
+    return await instance.translate(text, { signal: options.signal });
+  } catch (err) {
+    if (isAbortError(err)) throw toChromeAIError(err, "chrome-ai.aborted");
+    throw toChromeAIError(err, "chrome-ai.translation-failed");
+  } finally {
+    try {
+      instance.destroy?.();
+    } catch {
+    }
+  }
 }
 var DEFAULT_PLACEHOLDER_PATTERNS = [
   /\{\{[^}]+\}\}/g,
@@ -500,15 +699,20 @@ function countTranslatableStrings(value) {
   }
   return 0;
 }
-async function translateObject(jsonObj, sourceLang, targetLang, onProgress, options = {}) {
+function structuredCloneSafe(value) {
+  if (typeof structuredClone === "function") return structuredClone(value);
+  return JSON.parse(JSON.stringify(value));
+}
+async function translateJSON(jsonObj, sourceLang, targetLang, onProgress, options = {}) {
   if (options.signal?.aborted) {
-    throw new ChromeAIError("chrome-ai.aborted", "Qu\xE1 tr\xECnh d\u1ECBch object \u0111\xE3 b\u1ECB h\u1EE7y.", {
+    throw new ChromeAIError("chrome-ai.aborted", "Object translation was aborted.", {
       fallbackSuggested: false
     });
   }
   if (!sourceLang?.trim() || !targetLang?.trim()) {
-    throw new ChromeAIError("chrome-ai.invalid-input", "sourceLang v\xE0 targetLang l\xE0 b\u1EAFt bu\u1ED9c.", {
-      fallbackSuggested: false
+    throw new ChromeAIError("chrome-ai.invalid-input", "sourceLang and targetLang are required.", {
+      fallbackSuggested: false,
+      messageParams: { detail: "sourceLang and targetLang are required" }
     });
   }
   const total = countTranslatableStrings(jsonObj);
@@ -518,8 +722,9 @@ async function translateObject(jsonObj, sourceLang, targetLang, onProgress, opti
   }
   const runtime = resolveChromeAIRuntime(options.runtime);
   if (!runtime.Translator?.availability || !runtime.Translator?.create) {
-    throw new ChromeAIUnsupportedError("Tr\xECnh duy\u1EC7t kh\xF4ng h\u1ED7 tr\u1EE3 Translator API.", {
-      taskType: "translator"
+    throw new ChromeAIUnsupportedError("Browser does not support the Translator API.", {
+      taskType: "translator",
+      messageParams: { apiName: "Translator" }
     });
   }
   const avail = normalizeChromeAvailability(
@@ -527,14 +732,22 @@ async function translateObject(jsonObj, sourceLang, targetLang, onProgress, opti
   );
   if (avail === "unavailable") {
     throw new ChromeAIUnsupportedError(
-      `G\xF3i d\u1ECBch ${sourceLang} -> ${targetLang} kh\xF4ng kh\u1EA3 d\u1EE5ng tr\xEAn thi\u1EBFt b\u1ECB n\xE0y.`,
-      { code: "chrome-ai.unavailable", taskType: "translator" }
+      `Translation pack ${sourceLang} -> ${targetLang} is unavailable on this device.`,
+      {
+        code: "chrome-ai.unavailable",
+        taskType: "translator",
+        messageParams: { apiName: `Translator (${sourceLang} -> ${targetLang})` }
+      }
     );
   }
   if ((avail === "downloadable" || avail === "downloading") && !options.autoDownload) {
     throw new ChromeAIModelNotReadyError(
-      `G\xF3i d\u1ECBch ${sourceLang} -> ${targetLang} c\u1EA7n \u0111\u01B0\u1EE3c t\u1EA3i v\u1EC1 (${avail}).`,
-      { taskType: "translator", availability: avail }
+      `Translation pack ${sourceLang} -> ${targetLang} must be downloaded (${avail}).`,
+      {
+        taskType: "translator",
+        availability: avail,
+        messageParams: { apiName: `Translator (${sourceLang} -> ${targetLang})` }
+      }
     );
   }
   const pool = options.sessionPool ?? defaultChromeAISessionPool;
@@ -546,7 +759,7 @@ async function translateObject(jsonObj, sourceLang, targetLang, onProgress, opti
   let completed = 0;
   async function walk(node, path) {
     if (options.signal?.aborted) {
-      throw new ChromeAIError("chrome-ai.aborted", "Qu\xE1 tr\xECnh d\u1ECBch object \u0111\xE3 b\u1ECB h\u1EE7y.", {
+      throw new ChromeAIError("chrome-ai.aborted", "Object translation was aborted.", {
         fallbackSuggested: false
       });
     }
@@ -588,46 +801,39 @@ async function translateObject(jsonObj, sourceLang, targetLang, onProgress, opti
   }
   return await walk(jsonObj, "");
 }
-function structuredCloneSafe(value) {
-  if (typeof structuredClone === "function") {
-    return structuredClone(value);
-  }
-  return JSON.parse(JSON.stringify(value));
-}
+var translateObject = translateJSON;
 async function runSmallExpertTask(taskType, api, apiLabel, createOptions, taskOptions, execute) {
   if (taskOptions.signal?.aborted) {
-    throw new ChromeAIError("chrome-ai.aborted", `T\xE1c v\u1EE5 ${apiLabel} \u0111\xE3 b\u1ECB h\u1EE7y.`, {
+    throw new ChromeAIError("chrome-ai.aborted", `${apiLabel} request was aborted.`, {
       fallbackSuggested: false
     });
   }
   if (!api?.availability || !api?.create) {
-    throw new ChromeAIUnsupportedError(`Tr\xECnh duy\u1EC7t kh\xF4ng h\u1ED7 tr\u1EE3 ${apiLabel} API.`, { taskType });
+    throw new ChromeAIUnsupportedError(`Browser does not support the ${apiLabel} API.`, {
+      taskType,
+      messageParams: { apiName: apiLabel }
+    });
   }
   const avail = normalizeChromeAvailability(await api.availability(createOptions));
   if (avail === "unavailable") {
-    throw new ChromeAIUnsupportedError(`${apiLabel} kh\xF4ng kh\u1EA3 d\u1EE5ng tr\xEAn thi\u1EBFt b\u1ECB n\xE0y.`, {
+    throw new ChromeAIUnsupportedError(`${apiLabel} is unavailable on this device.`, {
       code: "chrome-ai.unavailable",
-      taskType
+      taskType,
+      messageParams: { apiName: apiLabel }
     });
   }
-  if ((avail === "downloadable" || avail === "downloading") && !taskOptions.autoDownload) {
+  if ((avail === "downloadable" || avail === "downloading") && !taskOptions.autoDownload && !taskOptions.onDownloadProgress) {
     throw new ChromeAIModelNotReadyError(
-      `${apiLabel} c\u1EA7n \u0111\u01B0\u1EE3c t\u1EA3i v\u1EC1 tr\u01B0\u1EDBc khi s\u1EED d\u1EE5ng (${avail}).`,
-      { taskType, availability: avail }
+      `${apiLabel} model must be downloaded before use (${avail}).`,
+      { taskType, availability: avail, messageParams: { apiName: apiLabel } }
     );
   }
-  const monitor = (m) => {
-    m?.addEventListener?.("downloadprogress", (event) => {
-      const loaded = typeof event?.loaded === "number" ? Math.max(0, Math.min(1, event.loaded)) : 0;
-      taskOptions.onDownloadProgress?.(Math.round(loaded * 100), { loaded, total: event?.total });
-    });
-  };
   let instance = null;
   try {
     instance = await api.create({
       ...createOptions,
       signal: taskOptions.signal,
-      monitor
+      monitor: makeProgressMonitor(taskOptions.onDownloadProgress)
     });
     return await execute(instance);
   } catch (err) {
@@ -641,10 +847,71 @@ async function runSmallExpertTask(taskType, api, apiLabel, createOptions, taskOp
     }
   }
 }
-async function summarize(text, options = {}) {
-  if (!String(text ?? "").trim()) {
-    throw new ChromeAIError("chrome-ai.invalid-input", "V\u0103n b\u1EA3n c\u1EA7n t\xF3m t\u1EAFt kh\xF4ng \u0111\u01B0\u1EE3c \u0111\u1EC3 tr\u1ED1ng.", {
+async function* streamSmallExpertTask(taskType, api, apiLabel, createOptions, taskOptions, getStream, onChunk) {
+  if (taskOptions.signal?.aborted) {
+    throw new ChromeAIError("chrome-ai.aborted", `${apiLabel} streaming request was aborted.`, {
       fallbackSuggested: false
+    });
+  }
+  if (!api?.availability || !api?.create) {
+    throw new ChromeAIUnsupportedError(`Browser does not support the ${apiLabel} API.`, {
+      taskType,
+      messageParams: { apiName: apiLabel }
+    });
+  }
+  const avail = normalizeChromeAvailability(await api.availability(createOptions));
+  if (avail === "unavailable") {
+    throw new ChromeAIUnsupportedError(`${apiLabel} is unavailable on this device.`, {
+      code: "chrome-ai.unavailable",
+      taskType,
+      messageParams: { apiName: apiLabel }
+    });
+  }
+  if ((avail === "downloadable" || avail === "downloading") && !taskOptions.autoDownload && !taskOptions.onDownloadProgress) {
+    throw new ChromeAIModelNotReadyError(
+      `${apiLabel} model must be downloaded before use (${avail}).`,
+      { taskType, availability: avail, messageParams: { apiName: apiLabel } }
+    );
+  }
+  let instance = null;
+  try {
+    instance = await api.create({
+      ...createOptions,
+      signal: taskOptions.signal,
+      monitor: makeProgressMonitor(taskOptions.onDownloadProgress)
+    });
+    const streamOrPromise = getStream(instance);
+    if (streamOrPromise && (typeof streamOrPromise.getReader === "function" || typeof streamOrPromise[Symbol.asyncIterator] === "function")) {
+      for await (const delta of iterateTextStream(
+        streamOrPromise,
+        taskOptions.signal
+      )) {
+        onChunk?.(delta);
+        yield delta;
+      }
+    } else {
+      const full = await streamOrPromise;
+      if (full) {
+        onChunk?.(full);
+        yield full;
+      }
+    }
+  } catch (err) {
+    if (isAbortError(err)) throw toChromeAIError(err, "chrome-ai.aborted");
+    if (err instanceof ChromeAIError) throw err;
+    throw toChromeAIError(err);
+  } finally {
+    try {
+      instance?.destroy?.();
+    } catch {
+    }
+  }
+}
+async function summarizeText(text, options = {}, onProgress) {
+  if (!String(text ?? "").trim()) {
+    throw new ChromeAIError("chrome-ai.invalid-input", "Text to summarize cannot be empty.", {
+      fallbackSuggested: false,
+      messageParams: { detail: "Text to summarize cannot be empty" }
     });
   }
   const runtime = resolveChromeAIRuntime(options.runtime);
@@ -652,16 +919,37 @@ async function summarize(text, options = {}) {
   return runSmallExpertTask(
     "summarizer",
     runtime.Summarizer,
-    "Summarizer (summarizer_small_expert_model)",
+    "Summarizer",
     createOpts,
-    { runtime, signal, autoDownload, onDownloadProgress },
+    { runtime, signal, autoDownload, onDownloadProgress: onProgress ?? onDownloadProgress },
     (instance) => instance.summarize(text, { context, signal })
   );
 }
-async function write(prompt, options = {}) {
+var summarize = summarizeText;
+async function* summarizeStreaming(text, options = {}, onChunk, onProgress) {
+  if (!String(text ?? "").trim()) {
+    throw new ChromeAIError("chrome-ai.invalid-input", "Text to summarize cannot be empty.", {
+      fallbackSuggested: false,
+      messageParams: { detail: "Text to summarize cannot be empty" }
+    });
+  }
+  const runtime = resolveChromeAIRuntime(options.runtime);
+  const { runtime: _r, sessionPool: _p, signal, autoDownload, onDownloadProgress, context, ...createOpts } = options;
+  yield* streamSmallExpertTask(
+    "summarizer",
+    runtime.Summarizer,
+    "Summarizer",
+    createOpts,
+    { runtime, signal, autoDownload, onDownloadProgress: onProgress ?? onDownloadProgress },
+    (instance) => typeof instance.summarizeStreaming === "function" ? instance.summarizeStreaming(text, { context, signal }) : instance.summarize(text, { context, signal }),
+    onChunk
+  );
+}
+async function writeDraft(prompt, options = {}, onProgress) {
   if (!String(prompt ?? "").trim()) {
-    throw new ChromeAIError("chrome-ai.invalid-input", "Prompt cho Writer kh\xF4ng \u0111\u01B0\u1EE3c \u0111\u1EC3 tr\u1ED1ng.", {
-      fallbackSuggested: false
+    throw new ChromeAIError("chrome-ai.invalid-input", "Writer prompt cannot be empty.", {
+      fallbackSuggested: false,
+      messageParams: { detail: "Writer prompt cannot be empty" }
     });
   }
   const runtime = resolveChromeAIRuntime(options.runtime);
@@ -671,14 +959,35 @@ async function write(prompt, options = {}) {
     runtime.Writer,
     "Writer",
     createOpts,
-    { runtime, signal, autoDownload, onDownloadProgress },
+    { runtime, signal, autoDownload, onDownloadProgress: onProgress ?? onDownloadProgress },
     (instance) => instance.write(prompt, { context, signal })
   );
 }
-async function rewrite(text, toneOrOptions = {}) {
+var write = writeDraft;
+async function* writeStreaming(prompt, options = {}, onChunk, onProgress) {
+  if (!String(prompt ?? "").trim()) {
+    throw new ChromeAIError("chrome-ai.invalid-input", "Writer prompt cannot be empty.", {
+      fallbackSuggested: false,
+      messageParams: { detail: "Writer prompt cannot be empty" }
+    });
+  }
+  const runtime = resolveChromeAIRuntime(options.runtime);
+  const { runtime: _r, sessionPool: _p, signal, autoDownload, onDownloadProgress, context, ...createOpts } = options;
+  yield* streamSmallExpertTask(
+    "writer",
+    runtime.Writer,
+    "Writer",
+    createOpts,
+    { runtime, signal, autoDownload, onDownloadProgress: onProgress ?? onDownloadProgress },
+    (instance) => typeof instance.writeStreaming === "function" ? instance.writeStreaming(prompt, { context, signal }) : instance.write(prompt, { context, signal }),
+    onChunk
+  );
+}
+async function rewriteText(text, toneOrOptions = {}, onProgress) {
   if (!String(text ?? "").trim()) {
-    throw new ChromeAIError("chrome-ai.invalid-input", "V\u0103n b\u1EA3n c\u1EA7n vi\u1EBFt l\u1EA1i kh\xF4ng \u0111\u01B0\u1EE3c \u0111\u1EC3 tr\u1ED1ng.", {
-      fallbackSuggested: false
+    throw new ChromeAIError("chrome-ai.invalid-input", "Text to rewrite cannot be empty.", {
+      fallbackSuggested: false,
+      messageParams: { detail: "Text to rewrite cannot be empty" }
     });
   }
   const options = typeof toneOrOptions === "string" ? { tone: toneOrOptions } : toneOrOptions;
@@ -689,14 +998,36 @@ async function rewrite(text, toneOrOptions = {}) {
     runtime.Rewriter,
     "Rewriter",
     createOpts,
-    { runtime, signal, autoDownload, onDownloadProgress },
+    { runtime, signal, autoDownload, onDownloadProgress: onProgress ?? onDownloadProgress },
     (instance) => instance.rewrite(text, { context, signal })
   );
 }
-async function proofread(text, options = {}) {
+var rewrite = rewriteText;
+async function* rewriteStreaming(text, toneOrOptions = {}, onChunk, onProgress) {
   if (!String(text ?? "").trim()) {
-    throw new ChromeAIError("chrome-ai.invalid-input", "V\u0103n b\u1EA3n c\u1EA7n so\xE1t l\u1ED7i kh\xF4ng \u0111\u01B0\u1EE3c \u0111\u1EC3 tr\u1ED1ng.", {
-      fallbackSuggested: false
+    throw new ChromeAIError("chrome-ai.invalid-input", "Text to rewrite cannot be empty.", {
+      fallbackSuggested: false,
+      messageParams: { detail: "Text to rewrite cannot be empty" }
+    });
+  }
+  const options = typeof toneOrOptions === "string" ? { tone: toneOrOptions } : toneOrOptions;
+  const runtime = resolveChromeAIRuntime(options.runtime);
+  const { runtime: _r, sessionPool: _p, signal, autoDownload, onDownloadProgress, context, ...createOpts } = options;
+  yield* streamSmallExpertTask(
+    "rewriter",
+    runtime.Rewriter,
+    "Rewriter",
+    createOpts,
+    { runtime, signal, autoDownload, onDownloadProgress: onProgress ?? onDownloadProgress },
+    (instance) => typeof instance.rewriteStreaming === "function" ? instance.rewriteStreaming(text, { context, signal }) : instance.rewrite(text, { context, signal }),
+    onChunk
+  );
+}
+async function proofreadText(text, options = {}, onProgress) {
+  if (!String(text ?? "").trim()) {
+    throw new ChromeAIError("chrome-ai.invalid-input", "Text to proofread cannot be empty.", {
+      fallbackSuggested: false,
+      messageParams: { detail: "Text to proofread cannot be empty" }
     });
   }
   const runtime = resolveChromeAIRuntime(options.runtime);
@@ -704,16 +1035,18 @@ async function proofread(text, options = {}) {
   return runSmallExpertTask(
     "proofreader",
     runtime.Proofreader,
-    "Proofreader (proofreader_small_expert_model)",
+    "Proofreader",
     createOpts,
-    { runtime, signal, autoDownload, onDownloadProgress },
+    { runtime, signal, autoDownload, onDownloadProgress: onProgress ?? onDownloadProgress },
     (instance) => instance.proofread(text, { signal })
   );
 }
-async function detectLanguage(text, options = {}) {
+var proofread = proofreadText;
+async function detectLanguage(text, options = {}, onProgress) {
   if (!String(text ?? "").trim()) {
-    throw new ChromeAIError("chrome-ai.invalid-input", "V\u0103n b\u1EA3n c\u1EA7n nh\u1EADn di\u1EC7n ng\xF4n ng\u1EEF kh\xF4ng \u0111\u01B0\u1EE3c \u0111\u1EC3 tr\u1ED1ng.", {
-      fallbackSuggested: false
+    throw new ChromeAIError("chrome-ai.invalid-input", "Text for language detection cannot be empty.", {
+      fallbackSuggested: false,
+      messageParams: { detail: "Text for language detection cannot be empty" }
     });
   }
   const runtime = resolveChromeAIRuntime(options.runtime);
@@ -723,10 +1056,251 @@ async function detectLanguage(text, options = {}) {
     runtime.LanguageDetector,
     "LanguageDetector",
     createOpts,
-    { runtime, signal, autoDownload, onDownloadProgress },
+    { runtime, signal, autoDownload, onDownloadProgress: onProgress ?? onDownloadProgress },
     (instance) => instance.detect(text, { signal })
   );
 }
+
+// src/router.ts
+function shouldFallbackToLanguageModel(err, allowFallback) {
+  if (!allowFallback || isAbortError(err)) return false;
+  return err instanceof ChromeAIUnsupportedError;
+}
+var TaskDispatcher = class {
+  runtime;
+  sessionPool;
+  allowFallback;
+  defaultOutputLanguage;
+  constructor(options = {}) {
+    this.runtime = options.runtime;
+    this.sessionPool = options.sessionPool;
+    this.allowFallback = options.allowLanguageModelFallback ?? true;
+    this.defaultOutputLanguage = options.defaultOutputLanguage ?? "en";
+  }
+  baseOpts(opts) {
+    return {
+      ...opts,
+      runtime: opts.runtime ?? this.runtime,
+      sessionPool: opts.sessionPool ?? this.sessionPool
+    };
+  }
+  /** Routes translation strictly to `Translator` (`TranslateKit`). */
+  async translate(text, sourceLang, targetLang, options = {}) {
+    const startedAt = Date.now();
+    const result = await translateText(text, sourceLang, targetLang, this.baseOpts(options));
+    return {
+      result,
+      apiUsed: "Translator",
+      modelUsed: "TranslateKit",
+      fallbackUsed: false,
+      latencyMs: Date.now() - startedAt
+    };
+  }
+  /** Routes language detection to `LanguageDetector` (`TranslateKit`). */
+  async detectLanguage(text, options = {}) {
+    const startedAt = Date.now();
+    const result = await detectLanguage(text, this.baseOpts(options));
+    return {
+      result,
+      apiUsed: "LanguageDetector",
+      modelUsed: "TranslateKit",
+      fallbackUsed: false,
+      latencyMs: Date.now() - startedAt
+    };
+  }
+  /**
+   * Prefers `Summarizer` (`summarizer_small_expert_model`); automatically falls back
+   * to `LanguageModel` (`nano_v3_cpu_model`) if unavailable.
+   */
+  async summarize(text, options = {}) {
+    const startedAt = Date.now();
+    const merged = this.baseOpts(options);
+    try {
+      const result = await summarizeText(text, merged);
+      return {
+        result,
+        apiUsed: "Summarizer",
+        modelUsed: "summarizer_small_expert_model",
+        fallbackUsed: false,
+        latencyMs: Date.now() - startedAt
+      };
+    } catch (err) {
+      if (!shouldFallbackToLanguageModel(err, this.allowFallback)) throw err;
+      const outLang = merged.outputLanguage ?? this.defaultOutputLanguage;
+      const res = await generateText(
+        `Summarize the following text (type: ${merged.type ?? "tldr"}, length: ${merged.length ?? "medium"}, format: ${merged.format ?? "plain-text"}):
+
+${text}`,
+        {
+          runtime: merged.runtime,
+          sessionPool: merged.sessionPool,
+          signal: merged.signal,
+          outputLanguage: outLang,
+          systemPrompt: "You are a concise summarization assistant."
+        }
+      );
+      return {
+        result: res.content,
+        apiUsed: "LanguageModel",
+        modelUsed: "nano_v3_cpu_model",
+        fallbackUsed: true,
+        latencyMs: Date.now() - startedAt
+      };
+    }
+  }
+  /**
+   * Prefers `Writer` (`laya_en_wint8 / laya_ml_wint8`); falls back to `LanguageModel`
+   * if unavailable.
+   */
+  async write(prompt, options = {}) {
+    const startedAt = Date.now();
+    const merged = this.baseOpts(options);
+    try {
+      const result = await writeDraft(prompt, merged);
+      return {
+        result,
+        apiUsed: "Writer",
+        modelUsed: "laya_en_wint8 / laya_ml_wint8",
+        fallbackUsed: false,
+        latencyMs: Date.now() - startedAt
+      };
+    } catch (err) {
+      if (!shouldFallbackToLanguageModel(err, this.allowFallback)) throw err;
+      const outLang = merged.outputLanguage ?? this.defaultOutputLanguage;
+      const res = await generateText(
+        `Draft content (tone: ${merged.tone ?? "neutral"}, length: ${merged.length ?? "medium"}, format: ${merged.format ?? "plain-text"}):
+
+${prompt}`,
+        {
+          runtime: merged.runtime,
+          sessionPool: merged.sessionPool,
+          signal: merged.signal,
+          outputLanguage: outLang,
+          systemPrompt: merged.sharedContext || "You are a helpful writing assistant."
+        }
+      );
+      return {
+        result: res.content,
+        apiUsed: "LanguageModel",
+        modelUsed: "nano_v3_cpu_model",
+        fallbackUsed: true,
+        latencyMs: Date.now() - startedAt
+      };
+    }
+  }
+  /**
+   * Prefers `Rewriter` (`laya_en_wint8 / laya_ml_wint8`); falls back to `LanguageModel`
+   * if unavailable.
+   */
+  async rewrite(text, toneOrOptions = {}) {
+    const startedAt = Date.now();
+    const opts = typeof toneOrOptions === "string" ? { tone: toneOrOptions } : toneOrOptions;
+    const merged = this.baseOpts(opts);
+    try {
+      const result = await rewriteText(text, merged);
+      return {
+        result,
+        apiUsed: "Rewriter",
+        modelUsed: "laya_en_wint8 / laya_ml_wint8",
+        fallbackUsed: false,
+        latencyMs: Date.now() - startedAt
+      };
+    } catch (err) {
+      if (!shouldFallbackToLanguageModel(err, this.allowFallback)) throw err;
+      const outLang = merged.outputLanguage ?? this.defaultOutputLanguage;
+      const res = await generateText(
+        `Rewrite the following text (tone: ${merged.tone ?? "as-is"}, length: ${merged.length ?? "as-is"}):
+
+${text}`,
+        {
+          runtime: merged.runtime,
+          sessionPool: merged.sessionPool,
+          signal: merged.signal,
+          outputLanguage: outLang,
+          systemPrompt: "Rewrite the provided text preserving its core meaning."
+        }
+      );
+      return {
+        result: res.content,
+        apiUsed: "LanguageModel",
+        modelUsed: "nano_v3_cpu_model",
+        fallbackUsed: true,
+        latencyMs: Date.now() - startedAt
+      };
+    }
+  }
+  /**
+   * Prefers `Proofreader` (`proofreader_small_expert_model`); falls back to
+   * `LanguageModel` returning `{ correctedInput, corrections: [] }` if unavailable.
+   */
+  async proofread(text, options = {}) {
+    const startedAt = Date.now();
+    const merged = this.baseOpts(options);
+    try {
+      const result = await proofreadText(text, merged);
+      return {
+        result,
+        apiUsed: "Proofreader",
+        modelUsed: "proofreader_small_expert_model",
+        fallbackUsed: false,
+        latencyMs: Date.now() - startedAt
+      };
+    } catch (err) {
+      if (!shouldFallbackToLanguageModel(err, this.allowFallback)) throw err;
+      const res = await generateText(
+        `Fix spelling, grammar, and punctuation errors in the following text without changing its tone or meaning. Return ONLY the corrected text:
+
+${text}`,
+        {
+          runtime: merged.runtime,
+          sessionPool: merged.sessionPool,
+          signal: merged.signal,
+          outputLanguage: "en",
+          temperature: 0.1
+        }
+      );
+      return {
+        result: { correctedInput: res.content, corrections: [] },
+        apiUsed: "LanguageModel",
+        modelUsed: "nano_v3_cpu_model",
+        fallbackUsed: true,
+        latencyMs: Date.now() - startedAt
+      };
+    }
+  }
+  /** Routes free-form generation to `LanguageModel` (`nano_v3_cpu_model` + `vi <-> en` pipeline). */
+  async generate(prompt, options = {}) {
+    const startedAt = Date.now();
+    const merged = this.baseOpts(options);
+    const res = await generateText(prompt, {
+      ...merged,
+      outputLanguage: merged.outputLanguage ?? this.defaultOutputLanguage
+    });
+    return {
+      result: res.content,
+      apiUsed: "LanguageModel",
+      modelUsed: "nano_v3_cpu_model",
+      fallbackUsed: false,
+      latencyMs: Date.now() - startedAt
+    };
+  }
+  /** Routes structured JSON extraction to `LanguageModel` (`nano_v3_cpu_model`). */
+  async extractJSON(text, schemaDescription, options = {}) {
+    const startedAt = Date.now();
+    const result = await extractJSON(text, schemaDescription, this.baseOpts(options));
+    return {
+      result,
+      apiUsed: "LanguageModel",
+      modelUsed: "nano_v3_cpu_model",
+      fallbackUsed: false,
+      latencyMs: Date.now() - startedAt
+    };
+  }
+};
+function createTaskDispatcher(options = {}) {
+  return new TaskDispatcher(options);
+}
+var smartRouter = new TaskDispatcher();
 
 // src/adapter.ts
 var ChromeLocalAIAdapter = class {
@@ -825,6 +1399,8 @@ function createChromeLocalAIAdapter(options = {}) {
 }
 export {
   CHROME_AI_DIRECT_LANGUAGES,
+  CHROME_AI_ERROR_CODES,
+  CHROME_SYSTEM_RESERVED_MODELS,
   CHROME_TASK_MODEL_CATALOG,
   ChromeAIError,
   ChromeAIModelNotReadyError,
@@ -835,6 +1411,7 @@ export {
   ChromeLocalProvider,
   DEFAULT_FALLBACK_HINT,
   DEFAULT_LANGUAGE_MODEL_OPTIONS,
+  TaskDispatcher,
   buildCreateOptions,
   buildSessionPoolKey,
   checkChromeLocalAIStatus,
@@ -843,27 +1420,40 @@ export {
   createChromeLocalAIAdapter,
   createChromeLocalAIClient,
   createChromeLocalProvider,
+  createTaskDispatcher,
   defaultChromeAISessionPool,
   detectLanguage,
   disposeAll,
   downloadChromeLocalModels,
+  downloadModelById,
   ensureModelReady,
   extractJSON,
   fitPromptToSessionQuota,
   generateText,
+  getAllModelsStatus,
   isAbortError,
   isDirectLanguage,
   isQuotaExceededError,
   looksLikeVietnamese,
   normalizeChromeAvailability,
   proofread,
+  proofreadText,
   resolveChromeAIRuntime,
   rewrite,
+  rewriteStreaming,
+  rewriteText,
+  smartRouter,
   streamText,
   summarize,
+  summarizeStreaming,
+  summarizeText,
   toChromeAIError,
+  translateJSON,
   translateObject,
+  translateText,
   truncateTextToFitChars,
-  write
+  write,
+  writeDraft,
+  writeStreaming
 };
 //# sourceMappingURL=index.js.map

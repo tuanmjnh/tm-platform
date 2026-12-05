@@ -1,4 +1,5 @@
 import {
+  CHROME_AI_ERROR_CODES,
   ChromeAIError,
   ChromeAIUnsupportedError,
   isAbortError,
@@ -12,6 +13,7 @@ import {
 } from './status'
 import type {
   AICreateMonitor,
+  AllModelsStatusReport,
   ChromeAIAvailability,
   ChromeAIRuntime,
   ChromeAITaskType,
@@ -22,10 +24,12 @@ import type {
   LanguageModelAvailabilityOptions,
   LanguageModelCreateOptions,
   LanguageModelParams,
+  ModelStatusEntry,
   ProofreaderCreateOptions,
   RewriterCreateOptions,
   SummarizerCreateOptions,
   SystemHealthReport,
+  SystemReservedModelInfo,
   TaskHealthStatus,
   TranslatorCreateOptions,
   TranslatorLanguagePair,
@@ -35,58 +39,106 @@ import type {
 export interface ChromeTaskCatalogEntry {
   taskType: ChromeAITaskType
   apiName: string
-  modelCategory: ChromeModelCategory
+  internalModelName: string
+  modelCategory: Exclude<ChromeModelCategory, 'system-reserved'>
+  estimatedSize: string
+  purpose: string
   modelHint: string
+  supportedLanguages: readonly string[]
 }
 
 /**
- * Catalog mapping each Chrome Built-in AI Web API to its underlying on-device
- * foundation or Small Expert Model in Chrome.
+ * Full inventory mapping each Chrome Built-in AI Web API to its underlying
+ * on-device model (`nano_v3_cpu_model`, `summarizer_small_expert_model`,
+ * `proofreader_small_expert_model`, `laya_en_wint8 / laya_ml_wint8`, `TranslateKit`).
  */
 export const CHROME_TASK_MODEL_CATALOG: Record<ChromeAITaskType, ChromeTaskCatalogEntry> = {
   'language-model': {
     taskType: 'language-model',
     apiName: 'LanguageModel',
+    internalModelName: 'nano_v3_cpu_model',
     modelCategory: 'foundation',
-    modelHint: 'Gemini Nano foundation model (~4GB, e.g. nano_v3 / gemma4)'
+    estimatedSize: '~4 GB',
+    purpose: 'General-purpose brain for free-form chat, ideation, post drafting, classification, and structured JSON extraction (heaviest RAM/VRAM footprint).',
+    modelHint: 'nano_v3_cpu_model (Gemini Nano ~4 GB)',
+    supportedLanguages: ['en', 'ja', 'es', 'fr', 'de']
   },
   translator: {
     taskType: 'translator',
     apiName: 'Translator',
+    internalModelName: 'TranslateKit',
     modelCategory: 'small-expert',
-    modelHint: 'On-device translation language packs (e.g. vi <-> en)'
+    estimatedSize: '~30-50 MB / pair',
+    purpose: 'Bidirectional on-device translation packs (strong Vietnamese vi <-> en support) and i18n JSON localization.',
+    modelHint: 'TranslateKit bidirectional language packs (incl. vi <-> en)',
+    supportedLanguages: ['vi', 'en', 'ja', 'es', 'fr', 'de', 'ko', 'zh']
   },
   'language-detector': {
     taskType: 'language-detector',
     apiName: 'LanguageDetector',
+    internalModelName: 'TranslateKit',
     modelCategory: 'small-expert',
-    modelHint: 'Lightweight language identification model'
+    estimatedSize: '~20-40 MB',
+    purpose: 'Lightweight on-device language identification returning ranked language codes and confidence scores.',
+    modelHint: 'TranslateKit lightweight language identification model',
+    supportedLanguages: ['*']
   },
   summarizer: {
     taskType: 'summarizer',
     apiName: 'Summarizer',
+    internalModelName: 'summarizer_small_expert_model',
     modelCategory: 'small-expert',
-    modelHint: 'summarizer_small_expert_model'
+    estimatedSize: '~30-80 MB',
+    purpose: 'Lightweight summarization expert for articles, web pages, emails, and comments (key-points, tldr, teaser, headline). Prefer this over 4GB LanguageModel for summarization.',
+    modelHint: 'summarizer_small_expert_model (fast summarization)',
+    supportedLanguages: ['en', 'ja', 'es']
   },
   writer: {
     taskType: 'writer',
     apiName: 'Writer',
+    internalModelName: 'laya_en_wint8 / laya_ml_wint8',
     modelCategory: 'small-expert',
-    modelHint: 'Chrome Writer task-specialized model / Nano adapter'
+    estimatedSize: '~100-300 MB',
+    purpose: 'Lightweight LoRA writer adapter (en for English, ml for multilingual) for fast draft generation with tone, format, and length controls.',
+    modelHint: 'laya_en_wint8 (English) & laya_ml_wint8 (Multilingual) LoRA adapters',
+    supportedLanguages: ['en', 'ja', 'es']
   },
   rewriter: {
     taskType: 'rewriter',
     apiName: 'Rewriter',
+    internalModelName: 'laya_en_wint8 / laya_ml_wint8',
     modelCategory: 'small-expert',
-    modelHint: 'Chrome Rewriter task-specialized model / Nano adapter'
+    estimatedSize: '~100-300 MB',
+    purpose: 'Lightweight LoRA rewriter adapter (en for English, ml for multilingual) to adjust tone (more-formal/more-casual) and length (shorter/longer).',
+    modelHint: 'laya_en_wint8 (English) & laya_ml_wint8 (Multilingual) LoRA adapters',
+    supportedLanguages: ['en', 'ja', 'es']
   },
   proofreader: {
     taskType: 'proofreader',
     apiName: 'Proofreader',
+    internalModelName: 'proofreader_small_expert_model',
     modelCategory: 'small-expert',
-    modelHint: 'proofreader_small_expert_model'
+    estimatedSize: '~30-80 MB',
+    purpose: 'Lightweight proofreading expert that fixes spelling, grammar, and punctuation in text inputs while preserving the author voice.',
+    modelHint: 'proofreader_small_expert_model (grammar & spelling correction)',
+    supportedLanguages: ['en']
   }
 }
+
+/**
+ * Chrome internal models reserved for browser features (not exposed as public Web APIs).
+ */
+export const CHROME_SYSTEM_RESERVED_MODELS: readonly SystemReservedModelInfo[] = [
+  {
+    id: 'gemma4_cpu_model',
+    internalModelName: 'gemma4_cpu_model',
+    apiName: 'Chrome Internal System',
+    modelCategory: 'system-reserved',
+    estimatedSize: '~4 GB',
+    purpose: 'Next-generation Chrome system-reserved model used internally for browser features (anti-scam protection, smart history). No public Web or Extension API is exposed yet.',
+    publicApiAvailable: false
+  }
+]
 
 export interface CheckSystemHealthOptions {
   runtime?: ChromeAIRuntime
@@ -114,6 +166,9 @@ function buildTaskStatus(
     needsDownload: supported && availability === 'downloadable',
     downloading: supported && availability === 'downloading',
     modelCategory: meta.modelCategory,
+    internalModelName: meta.internalModelName,
+    estimatedSize: meta.estimatedSize,
+    purpose: meta.purpose,
     modelHint: meta.modelHint
   }
 }
@@ -126,10 +181,10 @@ function combineAvailabilities(list: ChromeAIAvailability[]): ChromeAIAvailabili
 }
 
 /**
- * Concurrently inspects all Chrome Built-in AI Web APIs (`LanguageModel`,
+ * Concurrently inspects all 7 Chrome Built-in AI Web APIs (`LanguageModel`,
  * `Translator` for `vi <-> en`, `LanguageDetector`, `Summarizer`, `Writer`,
  * `Rewriter`, and `Proofreader`) and returns a comprehensive health report
- * including foundation vs Small Expert Model status and `LanguageModel.params()`.
+ * including foundation vs Small Expert Model metadata and `LanguageModel.params()`.
  */
 export async function checkSystemHealth(
   options: CheckSystemHealthOptions = {}
@@ -223,15 +278,15 @@ export async function checkSystemHealth(
     } else {
       overallStatus = 'UNSUPPORTED'
       reason = hasLM
-        ? 'Thiết bị chưa đáp ứng phần cứng/dung lượng trống (~22GB) cho Chrome Built-in AI.'
-        : 'Trình duyệt không hỗ trợ Chrome Built-in AI APIs.'
+        ? 'Device does not meet hardware or free disk space (~22GB) requirements for Chrome Built-in AI.'
+        : 'Browser does not support Chrome Built-in AI APIs.'
     }
   } else if (lmAvail === 'downloading' || (hasTranslator && translatorAvail === 'downloading')) {
     overallStatus = 'DOWNLOADING'
-    reason = 'Mô hình AI hoặc gói ngôn ngữ đang được tải xuống ngầm.'
+    reason = 'AI model or translation pack is currently downloading in the background.'
   } else if (lmAvail === 'downloadable' || (hasTranslator && translatorAvail === 'downloadable')) {
     overallStatus = 'NEEDS_DOWNLOAD'
-    reason = 'Cần tải mô hình Gemini Nano hoặc gói dịch Việt-Anh trước khi chạy.'
+    reason = 'Gemini Nano (~4GB) or Vietnamese-English translation packs must be downloaded before use.'
   } else {
     overallStatus = 'READY'
   }
@@ -252,6 +307,51 @@ export async function checkSystemHealth(
     unsupportedApis,
     ...(reason ? { reason } : {}),
     ...(overallStatus === 'UNSUPPORTED' ? { fallbackHint: DEFAULT_FALLBACK_HINT } : {})
+  }
+}
+
+/**
+ * Returns structured status entries for all 7 developer-accessible Chrome Built-in AI
+ * models plus system-reserved models (`gemma4_cpu_model`), complete with internal
+ * model names, estimated footprints, and usage guidance.
+ */
+export async function getAllModelsStatus(
+  options: CheckSystemHealthOptions = {}
+): Promise<AllModelsStatusReport> {
+  const health = await checkSystemHealth(options)
+
+  const models: ModelStatusEntry[] = (Object.keys(health.tasks) as ChromeAITaskType[]).map((id) => {
+    const task = health.tasks[id]
+    const meta = CHROME_TASK_MODEL_CATALOG[id]
+    return {
+      id,
+      apiName: task.apiName,
+      internalModelName: task.internalModelName,
+      modelCategory: meta.modelCategory,
+      estimatedSize: task.estimatedSize,
+      purpose: task.purpose,
+      supported: task.supported,
+      status: task.availability,
+      ready: task.ready,
+      needsDownload: task.needsDownload,
+      downloading: task.downloading,
+      supportedLanguages: meta.supportedLanguages
+    }
+  })
+
+  const byId = models.reduce<Record<ChromeAITaskType, ModelStatusEntry>>((acc, entry) => {
+    acc[entry.id] = entry
+    return acc
+  }, {} as Record<ChromeAITaskType, ModelStatusEntry>)
+
+  return {
+    checkedAt: health.checkedAt,
+    overallStatus: health.overallStatus,
+    languageModelParams: health.languageModelParams,
+    translatorPairs: health.translatorPairs,
+    models,
+    byId,
+    systemModels: [...CHROME_SYSTEM_RESERVED_MODELS]
   }
 }
 
@@ -289,14 +389,6 @@ function makePercentMonitor(
   }
 }
 
-/**
- * Ensures the model for a specific Chrome Built-in AI `taskType` (foundation
- * `LanguageModel` ~4GB or Small Expert Models such as `Translator`, `Summarizer`,
- * `Proofreader`, `Writer`, `Rewriter`, `LanguageDetector`) is downloaded and ready.
- *
- * Emits percentage `0 -> 100` via `onProgress`, and immediately destroys the
- * temporary instance in `finally` to release RAM/VRAM.
- */
 async function ensureSimpleTaskReady(
   taskType: ChromeAITaskType,
   api: {
@@ -310,7 +402,10 @@ async function ensureSimpleTaskReady(
   onProgress?: EnsureModelProgressCallback
 ): Promise<'available'> {
   if (!api?.availability || !api?.create) {
-    throw new ChromeAIUnsupportedError(`Trình duyệt không hỗ trợ ${apiLabel} API.`, { taskType })
+    throw new ChromeAIUnsupportedError(`Browser does not support the ${apiLabel} API.`, {
+      taskType,
+      messageParams: { apiName: apiLabel }
+    })
   }
   const avail = normalizeChromeAvailability(await api.availability(opts))
   if (avail === 'available') {
@@ -318,9 +413,10 @@ async function ensureSimpleTaskReady(
     return 'available'
   }
   if (avail === 'unavailable') {
-    throw new ChromeAIUnsupportedError(`${apiLabel} không khả dụng trên thiết bị này.`, {
-      code: 'chrome-ai.unavailable',
-      taskType
+    throw new ChromeAIUnsupportedError(`${apiLabel} is unavailable on this device.`, {
+      code: CHROME_AI_ERROR_CODES.UNAVAILABLE,
+      taskType,
+      messageParams: { apiName: apiLabel }
     })
   }
   const instance = await api.create({ ...opts, signal, monitor })
@@ -332,13 +428,21 @@ async function ensureSimpleTaskReady(
   return 'available'
 }
 
+/**
+ * Ensures the model for a specific `taskType` (foundation `language-model` ~4GB or
+ * a lightweight Small Expert Model such as `summarizer`, `proofreader`, `translator`,
+ * `writer`, `rewriter`, or `language-detector`) is downloaded and ready.
+ *
+ * Emits `0 -> 100` progress via `onProgress`, and immediately destroys the temporary
+ * creation instance in `finally` to release RAM/VRAM.
+ */
 export async function ensureModelReady<T extends ChromeAITaskType>(
   taskType: T,
   options: Partial<EnsureModelReadyOptionsMap[T]> & EnsureModelExtraOptions = {},
   onProgress?: EnsureModelProgressCallback
 ): Promise<'available'> {
   if (options.signal?.aborted) {
-    throw new ChromeAIError('chrome-ai.aborted', 'Yêu cầu tải mô hình đã bị hủy.', {
+    throw new ChromeAIError(CHROME_AI_ERROR_CODES.ABORTED, 'Model download was aborted.', {
       fallbackSuggested: false
     })
   }
@@ -356,7 +460,7 @@ export async function ensureModelReady<T extends ChromeAITaskType>(
       return await ensureSimpleTaskReady(
         taskType,
         runtime.LanguageModel,
-        'LanguageModel (Gemini Nano)',
+        'LanguageModel',
         opts,
         options.signal,
         monitor,
@@ -373,7 +477,7 @@ export async function ensureModelReady<T extends ChromeAITaskType>(
       return await ensureSimpleTaskReady(
         taskType,
         runtime.Translator,
-        `Translator (${pair.sourceLanguage} -> ${pair.targetLanguage})`,
+        'Translator',
         pair,
         options.signal,
         monitor,
@@ -383,10 +487,10 @@ export async function ensureModelReady<T extends ChromeAITaskType>(
 
     const simpleMap = {
       'language-detector': { api: runtime.LanguageDetector, label: 'LanguageDetector' },
-      summarizer: { api: runtime.Summarizer, label: 'Summarizer (Small Expert Model)' },
+      summarizer: { api: runtime.Summarizer, label: 'Summarizer' },
       writer: { api: runtime.Writer, label: 'Writer' },
       rewriter: { api: runtime.Rewriter, label: 'Rewriter' },
-      proofreader: { api: runtime.Proofreader, label: 'Proofreader (Small Expert Model)' }
+      proofreader: { api: runtime.Proofreader, label: 'Proofreader' }
     } as const
 
     type SimpleTaskKey = keyof typeof simpleMap
@@ -401,8 +505,23 @@ export async function ensureModelReady<T extends ChromeAITaskType>(
       onProgress
     )
   } catch (err) {
-    if (isAbortError(err)) throw toChromeAIError(err, 'chrome-ai.aborted')
+    if (isAbortError(err)) throw toChromeAIError(err, CHROME_AI_ERROR_CODES.ABORTED)
     if (err instanceof ChromeAIError) throw err
     throw toChromeAIError(err)
   }
+}
+
+/**
+ * Downloads a single model selectively by `modelId` (e.g. `'summarizer'` or `'translator'`
+ * taking a few seconds for ~30-80MB) without forcing a 4GB `language-model` download.
+ * Must be triggered from a user gesture (click) when running in Chrome.
+ */
+export async function downloadModelById<T extends ChromeAITaskType>(
+  modelId: T,
+  options: Partial<EnsureModelReadyOptionsMap[T]> & EnsureModelExtraOptions = {},
+  onProgress?: EnsureModelProgressCallback
+): Promise<ModelStatusEntry> {
+  await ensureModelReady(modelId, options, onProgress)
+  const report = await getAllModelsStatus({ runtime: options.runtime })
+  return report.byId[modelId]
 }

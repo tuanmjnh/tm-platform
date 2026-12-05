@@ -1,10 +1,10 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }
 
-var _chunkWWV7ZUJOcjs = require('./chunk-WWV7ZUJO.cjs');
+var _chunk6I4NWSVWcjs = require('./chunk-6I4NWSVW.cjs');
 
 
 
-var _chunk4QB3X3AEcjs = require('./chunk-4QB3X3AE.cjs');
+var _chunkARVJQZ7Acjs = require('./chunk-ARVJQZ7A.cjs');
 
 // src/extension.ts
 function detectExtensionSurface(input = {}) {
@@ -47,17 +47,17 @@ function detectExtensionSurface(input = {}) {
 function assertSafeLongRunningSurface(action, options = {}) {
   const surface = _nullishCoalesce(options.surface, () => ( detectExtensionSurface(options.detectionInput)));
   if (surface === "popup" && !options.allowPopup) {
-    const label = action === "download" ? "Kh\xF4ng n\xEAn t\u1EA3i m\xF4 h\xECnh AI (~4GB) trong Popup v\xEC Popup s\u1EBD t\u1EF1 \u0111\xF3ng khi click ra ngo\xE0i v\xE0 ng\u1EAFt k\u1EBFt n\u1ED1i ti\u1EBFn tr\xECnh t\u1EA3i." : "Kh\xF4ng n\xEAn ch\u1EA1y ti\u1EBFn tr\xECnh t\u1EA1o n\u1ED9i dung d\xE0i trong Popup v\xEC Popup s\u1EBD t\u1EF1 \u0111\xF3ng v\xE0 h\u1EE7y session Gemini Nano.";
-    throw new (0, _chunk4QB3X3AEcjs.ChromeAIError)(
+    const label = action === "download" ? "Do not download the ~4GB AI model inside an Extension Popup because clicking outside closes the Popup and disconnects progress monitoring." : "Do not run long AI generation inside an Extension Popup because clicking outside closes the Popup and destroys the active session.";
+    throw new (0, _chunkARVJQZ7Acjs.ChromeAIError)(
       "chrome-ai.extension-popup-blocked",
-      `${label} H\xE3y m\u1EDF Side Panel, trang Options/Settings (tab \u0111\u1EA7y \u0111\u1EE7) ho\u1EB7c Offscreen Document \u0111\u1EC3 th\u1EF1c hi\u1EC7n.`,
+      `${label} Open the Side Panel, Options page, or an Offscreen Document instead.`,
       { fallbackSuggested: false, surface }
     );
   }
   if (surface === "service-worker" && !options.allowServiceWorker) {
-    throw new (0, _chunk4QB3X3AEcjs.ChromeAIError)(
+    throw new (0, _chunkARVJQZ7Acjs.ChromeAIError)(
       "chrome-ai.extension-popup-blocked",
-      "Kh\xF4ng n\xEAn gi\u1EEF session Gemini Nano ho\u1EB7c t\u1EA3i m\xF4 h\xECnh d\xE0i trong MV3 Service Worker (d\u1EC5 b\u1ECB ng\u1EE7 \u0111\xF4ng sau 30 gi\xE2y). H\xE3y chuy\u1EC3n sang Offscreen Document ho\u1EB7c Side Panel.",
+      "Do not hold Gemini Nano sessions or run long downloads inside an MV3 Service Worker (it may suspend after 30s idle). Use an Offscreen Document or Side Panel instead.",
       { fallbackSuggested: false, surface }
     );
   }
@@ -65,7 +65,7 @@ function assertSafeLongRunningSurface(action, options = {}) {
 }
 async function downloadChromeLocalModelsFromExtension(options = {}) {
   assertSafeLongRunningSurface("download", options);
-  return _chunkWWV7ZUJOcjs.downloadChromeLocalModels.call(void 0, options);
+  return _chunk6I4NWSVWcjs.downloadChromeLocalModels.call(void 0, options);
 }
 var DEFAULT_STORAGE_PREFIX = "tm.ai.config.v1";
 function createChromeStorageAIConfigStore(storageArea, ownerId, options = {}) {
@@ -117,7 +117,7 @@ function createChromeStorageAIConfigStore(storageArea, ownerId, options = {}) {
     async upsertConnection(input) {
       const connectionId = String(_nullishCoalesce(input.connectionId, () => ( ""))).trim();
       if (!connectionId) {
-        throw new (0, _chunk4QB3X3AEcjs.ChromeAIError)("chrome-ai.invalid-input", "connectionId is required", {
+        throw new (0, _chunkARVJQZ7Acjs.ChromeAIError)("chrome-ai.invalid-input", "connectionId is required", {
           fallbackSuggested: false
         });
       }
@@ -159,7 +159,7 @@ function createChromeStorageAIConfigStore(storageArea, ownerId, options = {}) {
   };
 }
 function registerExtensionLifecycleCleanup(options = {}) {
-  const pool = _nullishCoalesce(options.pool, () => ( _chunk4QB3X3AEcjs.defaultChromeAISessionPool));
+  const pool = _nullishCoalesce(options.pool, () => ( _chunkARVJQZ7Acjs.defaultChromeAISessionPool));
   const scope = globalThis;
   const target = _nullishCoalesce(options.target, () => ( scope));
   const onSuspend = _nullishCoalesce(options.onSuspendEvent, () => ( _optionalChain([scope, 'access', _8 => _8.chrome, 'optionalAccess', _9 => _9.runtime, 'optionalAccess', _10 => _10.onSuspend])));

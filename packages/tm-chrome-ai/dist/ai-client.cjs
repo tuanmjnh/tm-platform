@@ -2,11 +2,11 @@
 
 
 
-var _chunkA4U775MEcjs = require('./chunk-A4U775ME.cjs');
-require('./chunk-4QB3X3AE.cjs');
+var _chunk2MI2JCNScjs = require('./chunk-2MI2JCNS.cjs');
+require('./chunk-ARVJQZ7A.cjs');
 
 
 
 
-exports.ChromeLocalAIClient = _chunkA4U775MEcjs.ChromeLocalAIClient; exports.createAIClientWithChromeLocalFallback = _chunkA4U775MEcjs.createAIClientWithChromeLocalFallback; exports.createChromeLocalAIClient = _chunkA4U775MEcjs.createChromeLocalAIClient;
+exports.ChromeLocalAIClient = _chunk2MI2JCNScjs.ChromeLocalAIClient; exports.createAIClientWithChromeLocalFallback = _chunk2MI2JCNScjs.createAIClientWithChromeLocalFallback; exports.createChromeLocalAIClient = _chunk2MI2JCNScjs.createChromeLocalAIClient;
 //# sourceMappingURL=ai-client.cjs.map

@@ -96,7 +96,7 @@ async function* iterateStreamChunks(
       while (true) {
         if (signal?.aborted) {
           await reader.cancel().catch(() => {})
-          throw new ChromeAIError('chrome-ai.aborted', 'Đã dừng tạo nội dung.')
+          throw new ChromeAIError('chrome-ai.aborted', 'Text generation was aborted.')
         }
         const { done, value } = await reader.read()
         if (done) break
@@ -112,7 +112,7 @@ async function* iterateStreamChunks(
 
   for await (const chunk of stream as AsyncIterable<string>) {
     if (signal?.aborted) {
-      throw new ChromeAIError('chrome-ai.aborted', 'Đã dừng tạo nội dung.')
+      throw new ChromeAIError('chrome-ai.aborted', 'Text generation was aborted.')
     }
     if (typeof chunk === 'string' && chunk.length > 0) {
       yield chunk
@@ -169,21 +169,21 @@ export class ChromeLocalProvider {
     if (status.overallStatus === 'NEEDS_DOWNLOAD') {
       throw new ChromeAIError(
         'chrome-ai.needs-download',
-        status.reason || 'Mô hình Chrome Built-in AI cần được tải về trước khi sử dụng.',
-        { status, fallbackSuggested: true }
+        status.reason || 'Chrome Built-in AI model must be downloaded before use.',
+        { status, fallbackSuggested: true, messageParams: { apiName: 'LanguageModel' } }
       )
     }
     if (status.overallStatus === 'DOWNLOADING') {
       throw new ChromeAIError(
         'chrome-ai.downloading',
-        status.reason || 'Mô hình Chrome Built-in AI đang tải xuống.',
-        { status, fallbackSuggested: true }
+        status.reason || 'Chrome Built-in AI model is currently downloading.',
+        { status, fallbackSuggested: true, messageParams: { apiName: 'LanguageModel' } }
       )
     }
     throw new ChromeAIError(
       status.browserSupported ? 'chrome-ai.unavailable' : 'chrome-ai.unsupported',
-      status.reason || 'Thiết bị hoặc trình duyệt không hỗ trợ Chrome Built-in AI.',
-      { status, fallbackSuggested: true }
+      status.reason || 'Browser or device does not support Chrome Built-in AI.',
+      { status, fallbackSuggested: true, messageParams: { apiName: 'LanguageModel' } }
     )
   }
 
@@ -197,12 +197,13 @@ export class ChromeLocalProvider {
     sessionConfig: PooledSessionConfig
   }> {
     if (options.signal?.aborted) {
-      throw new ChromeAIError('chrome-ai.aborted', 'Yêu cầu đã bị hủy.')
+      throw new ChromeAIError('chrome-ai.aborted', 'Request was aborted.')
     }
     const cleanPrompt = String(prompt ?? '').trim()
     if (!cleanPrompt) {
-      throw new ChromeAIError('chrome-ai.invalid-input', 'Prompt không được để trống.', {
-        fallbackSuggested: false
+      throw new ChromeAIError('chrome-ai.invalid-input', 'Prompt cannot be empty.', {
+        fallbackSuggested: false,
+        messageParams: { detail: 'Prompt cannot be empty' }
       })
     }
 
@@ -461,7 +462,7 @@ export class ChromeLocalProvider {
 
     if (needsViPipeline) {
       if (options.signal?.aborted) {
-        throw new ChromeAIError('chrome-ai.aborted', 'Đã dừng tạo nội dung.')
+        throw new ChromeAIError('chrome-ai.aborted', 'Text generation was aborted.')
       }
       options.onPhase?.('translating-output')
       const enToVi = await this.pool.acquireTranslator('en', 'vi', {
@@ -504,7 +505,7 @@ export class ChromeLocalProvider {
     const results: ChromeLocalPromptResult[] = []
     for (const item of prompts) {
       if (options.signal?.aborted) {
-        throw new ChromeAIError('chrome-ai.aborted', 'Đã dừng tạo biến thể.')
+        throw new ChromeAIError('chrome-ai.aborted', 'Variant generation was aborted.')
       }
       results.push(await this.prompt(item, options))
     }

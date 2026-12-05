@@ -1,6 +1,6 @@
 {
   "name": "@tuanmjnh/tm-chrome-ai",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Chrome Built-in AI (Gemini Nano + Translator) lifecycle, downloader, session pooling, and multi-provider adapter for TM apps and Chrome Extensions",
   "type": "module",
   "main": "./dist/index.cjs",

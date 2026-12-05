@@ -1,4 +1,4 @@
-import { c as ChromeAIRuntime, L as LanguageModelAvailabilityOptions, q as ChromeAIDownloadProgress, b as ChromeLocalAIStatus } from './sessionPool-DfF3NuCE.js';
+import { c as ChromeAIRuntime, L as LanguageModelAvailabilityOptions, s as ChromeAIDownloadProgress, b as ChromeLocalAIStatus } from './sessionPool-D4BgqxeY.js';
 
 interface DownloadChromeLocalModelsOptions {
     runtime?: ChromeAIRuntime;

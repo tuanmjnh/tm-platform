@@ -107,11 +107,11 @@ export function assertSafeLongRunningSurface(
 
   if (surface === 'popup' && !options.allowPopup) {
     const label = action === 'download'
-      ? 'Không nên tải mô hình AI (~4GB) trong Popup vì Popup sẽ tự đóng khi click ra ngoài và ngắt kết nối tiến trình tải.'
-      : 'Không nên chạy tiến trình tạo nội dung dài trong Popup vì Popup sẽ tự đóng và hủy session Gemini Nano.'
+      ? 'Do not download the ~4GB AI model inside an Extension Popup because clicking outside closes the Popup and disconnects progress monitoring.'
+      : 'Do not run long AI generation inside an Extension Popup because clicking outside closes the Popup and destroys the active session.'
     throw new ChromeAIError(
       'chrome-ai.extension-popup-blocked',
-      `${label} Hãy mở Side Panel, trang Options/Settings (tab đầy đủ) hoặc Offscreen Document để thực hiện.`,
+      `${label} Open the Side Panel, Options page, or an Offscreen Document instead.`,
       { fallbackSuggested: false, surface }
     )
   }
@@ -119,7 +119,7 @@ export function assertSafeLongRunningSurface(
   if (surface === 'service-worker' && !options.allowServiceWorker) {
     throw new ChromeAIError(
       'chrome-ai.extension-popup-blocked',
-      'Không nên giữ session Gemini Nano hoặc tải mô hình dài trong MV3 Service Worker (dễ bị ngủ đông sau 30 giây). Hãy chuyển sang Offscreen Document hoặc Side Panel.',
+      'Do not hold Gemini Nano sessions or run long downloads inside an MV3 Service Worker (it may suspend after 30s idle). Use an Offscreen Document or Side Panel instead.',
       { fallbackSuggested: false, surface }
     )
   }

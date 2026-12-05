@@ -312,7 +312,7 @@ export type ChromeAITaskType =
   | 'rewriter'
   | 'proofreader'
 
-export type ChromeModelCategory = 'foundation' | 'small-expert'
+export type ChromeModelCategory = 'foundation' | 'small-expert' | 'system-reserved'
 
 export interface TaskHealthStatus {
   taskType: ChromeAITaskType
@@ -323,8 +323,52 @@ export interface TaskHealthStatus {
   needsDownload: boolean
   downloading: boolean
   modelCategory: ChromeModelCategory
-  /** Underlying Chrome model family hint (e.g. `nano_v3`, `summarizer_small_expert_model`). */
+  /** Underlying Chrome internal model name (e.g. `nano_v3_cpu_model`, `summarizer_small_expert_model`). */
+  internalModelName: string
+  /** Estimated disk/RAM footprint (e.g. `~4 GB`, `~30-80 MB`). */
+  estimatedSize: string
+  /** Guidance describing what this model is used for. */
+  purpose: string
+  /** Underlying Chrome model family hint. */
   modelHint: string
+}
+
+export interface ModelStatusEntry {
+  id: ChromeAITaskType
+  apiName: string
+  internalModelName: string
+  modelCategory: Exclude<ChromeModelCategory, 'system-reserved'>
+  estimatedSize: string
+  purpose: string
+  supported: boolean
+  status: ChromeAIAvailability
+  ready: boolean
+  needsDownload: boolean
+  downloading: boolean
+  supportedLanguages: readonly string[]
+}
+
+export interface SystemReservedModelInfo {
+  id: 'gemma4_cpu_model'
+  internalModelName: string
+  apiName: string
+  modelCategory: 'system-reserved'
+  estimatedSize: string
+  purpose: string
+  publicApiAvailable: false
+}
+
+export interface AllModelsStatusReport {
+  checkedAt: string
+  overallStatus: ChromeLocalOverallStatus
+  languageModelParams: LanguageModelParams | null
+  translatorPairs: {
+    viToEn: ChromeAIAvailability
+    enToVi: ChromeAIAvailability
+  }
+  models: ModelStatusEntry[]
+  byId: Record<ChromeAITaskType, ModelStatusEntry>
+  systemModels: SystemReservedModelInfo[]
 }
 
 export interface SystemHealthReport {

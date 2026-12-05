@@ -236,7 +236,7 @@ interface ProofreaderAPI {
     create(options?: ProofreaderCreateOptions): Promise<ProofreaderInstance>;
 }
 type ChromeAITaskType = 'language-model' | 'translator' | 'language-detector' | 'summarizer' | 'writer' | 'rewriter' | 'proofreader';
-type ChromeModelCategory = 'foundation' | 'small-expert';
+type ChromeModelCategory = 'foundation' | 'small-expert' | 'system-reserved';
 interface TaskHealthStatus {
     taskType: ChromeAITaskType;
     apiName: string;
@@ -246,8 +246,49 @@ interface TaskHealthStatus {
     needsDownload: boolean;
     downloading: boolean;
     modelCategory: ChromeModelCategory;
-    /** Underlying Chrome model family hint (e.g. `nano_v3`, `summarizer_small_expert_model`). */
+    /** Underlying Chrome internal model name (e.g. `nano_v3_cpu_model`, `summarizer_small_expert_model`). */
+    internalModelName: string;
+    /** Estimated disk/RAM footprint (e.g. `~4 GB`, `~30-80 MB`). */
+    estimatedSize: string;
+    /** Guidance describing what this model is used for. */
+    purpose: string;
+    /** Underlying Chrome model family hint. */
     modelHint: string;
+}
+interface ModelStatusEntry {
+    id: ChromeAITaskType;
+    apiName: string;
+    internalModelName: string;
+    modelCategory: Exclude<ChromeModelCategory, 'system-reserved'>;
+    estimatedSize: string;
+    purpose: string;
+    supported: boolean;
+    status: ChromeAIAvailability;
+    ready: boolean;
+    needsDownload: boolean;
+    downloading: boolean;
+    supportedLanguages: readonly string[];
+}
+interface SystemReservedModelInfo {
+    id: 'gemma4_cpu_model';
+    internalModelName: string;
+    apiName: string;
+    modelCategory: 'system-reserved';
+    estimatedSize: string;
+    purpose: string;
+    publicApiAvailable: false;
+}
+interface AllModelsStatusReport {
+    checkedAt: string;
+    overallStatus: ChromeLocalOverallStatus;
+    languageModelParams: LanguageModelParams | null;
+    translatorPairs: {
+        viToEn: ChromeAIAvailability;
+        enToVi: ChromeAIAvailability;
+    };
+    models: ModelStatusEntry[];
+    byId: Record<ChromeAITaskType, ModelStatusEntry>;
+    systemModels: SystemReservedModelInfo[];
 }
 interface SystemHealthReport {
     checkedAt: string;
@@ -386,4 +427,4 @@ declare const defaultChromeAISessionPool: ChromeAISessionPool;
 /** Convenience alias to destroy all sessions & translators in the default pool. */
 declare function disposeAll(): void;
 
-export { type WriterAPI as $, type AICreateMonitor as A, type LanguageModelSession as B, type ChromeExtensionSurface as C, type DownloadProgressEvent as D, type PooledSessionConfig as E, type ProofreadCorrection as F, type ProofreaderAPI as G, type ProofreaderInstance as H, type RewriterAPI as I, type RewriterFormat as J, type RewriterInstance as K, type LanguageModelAvailabilityOptions as L, type RewriterLength as M, type SessionPoolStats as N, type SummarizerAPI as O, type ProofreaderCreateOptions as P, type SummarizerFormat as Q, type RewriterCreateOptions as R, type SummarizerCreateOptions as S, type TranslatorLanguagePair as T, type SummarizerInstance as U, type SummarizerLength as V, type WriterCreateOptions as W, type SummarizerType as X, type TaskHealthStatus as Y, type TranslatorAPI as Z, type TranslatorInstance as _, ChromeAISessionPool as a, type WriterFormat as a0, type WriterInstance as a1, type WriterLength as a2, type WriterTone as a3, buildCreateOptions as a4, buildSessionPoolKey as a5, defaultChromeAISessionPool as a6, disposeAll as a7, fitPromptToSessionQuota as a8, truncateTextToFitChars as a9, type ChromeLocalAIStatus as b, type ChromeAIRuntime as c, type ChromeAIAvailability as d, type ChromeAITaskType as e, type ChromeModelCategory as f, type LanguageModelCreateOptions as g, type TranslatorCreateOptions as h, type LanguageDetectorCreateOptions as i, type SystemHealthReport as j, type LanguageDetectionResult as k, type ProofreadResult as l, type RewriterTone as m, type ChromeAILanguageCode as n, CHROME_AI_DIRECT_LANGUAGES as o, type ChromeAIDirectLanguage as p, type ChromeAIDownloadProgress as q, type ChromeAIDownloadStage as r, type ChromeLocalOverallStatus as s, type LanguageDetectorAPI as t, type LanguageDetectorInstance as u, type LanguageModelAPI as v, type LanguageModelExpectedIO as w, type LanguageModelMessage as x, type LanguageModelParams as y, type LanguageModelPromptOptions as z };
+export { type TaskHealthStatus as $, type AllModelsStatusReport as A, type LanguageModelParams as B, type ChromeExtensionSurface as C, type DownloadProgressEvent as D, type LanguageModelPromptOptions as E, type LanguageModelSession as F, type PooledSessionConfig as G, type ProofreadCorrection as H, type ProofreaderAPI as I, type ProofreaderInstance as J, type RewriterAPI as K, type LanguageModelAvailabilityOptions as L, type ModelStatusEntry as M, type RewriterFormat as N, type RewriterInstance as O, type ProofreaderCreateOptions as P, type RewriterLength as Q, type RewriterCreateOptions as R, type SystemReservedModelInfo as S, type TranslatorLanguagePair as T, type SessionPoolStats as U, type SummarizerAPI as V, type WriterCreateOptions as W, type SummarizerFormat as X, type SummarizerInstance as Y, type SummarizerLength as Z, type SummarizerType as _, ChromeAISessionPool as a, type TranslatorAPI as a0, type TranslatorInstance as a1, type WriterAPI as a2, type WriterFormat as a3, type WriterInstance as a4, type WriterLength as a5, type WriterTone as a6, buildCreateOptions as a7, buildSessionPoolKey as a8, defaultChromeAISessionPool as a9, disposeAll as aa, fitPromptToSessionQuota as ab, truncateTextToFitChars as ac, type ChromeLocalAIStatus as b, type ChromeAIRuntime as c, type ChromeAIAvailability as d, type ChromeAITaskType as e, type ChromeModelCategory as f, type SummarizerCreateOptions as g, type LanguageModelCreateOptions as h, type TranslatorCreateOptions as i, type LanguageDetectorCreateOptions as j, type SystemHealthReport as k, type LanguageDetectionResult as l, type ProofreadResult as m, type RewriterTone as n, type ChromeAILanguageCode as o, type AICreateMonitor as p, CHROME_AI_DIRECT_LANGUAGES as q, type ChromeAIDirectLanguage as r, type ChromeAIDownloadProgress as s, type ChromeAIDownloadStage as t, type ChromeLocalOverallStatus as u, type LanguageDetectorAPI as v, type LanguageDetectorInstance as w, type LanguageModelAPI as x, type LanguageModelExpectedIO as y, type LanguageModelMessage as z };

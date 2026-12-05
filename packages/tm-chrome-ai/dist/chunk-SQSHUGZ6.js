@@ -5,13 +5,13 @@ import {
   isAbortError,
   resolveChromeAIRuntime,
   toChromeAIError
-} from "./chunk-PO35DZRG.js";
+} from "./chunk-ALQWMRCG.js";
 
 // src/downloader.ts
 var STAGE_LABELS = {
-  "translator-vi-en": "\u0110ang t\u1EA3i g\xF3i d\u1ECBch thu\u1EADt Vi\u1EC7t -> Anh...",
-  "translator-en-vi": "\u0110ang t\u1EA3i g\xF3i d\u1ECBch thu\u1EADt Anh -> Vi\u1EC7t...",
-  "language-model": "\u0110ang t\u1EA3i m\xF4 h\xECnh Gemini Nano (~4GB)..."
+  "translator-vi-en": "Downloading Vietnamese -> English translation pack...",
+  "translator-en-vi": "Downloading English -> Vietnamese translation pack...",
+  "language-model": "Downloading Gemini Nano foundation model (~4GB)..."
 };
 function clamp01(value) {
   if (!Number.isFinite(value)) return 0;
@@ -47,7 +47,7 @@ function emitStageDone(stage, stageIndex, totalStages, onProgress) {
 }
 async function downloadChromeLocalModels(options = {}) {
   if (options.signal?.aborted) {
-    throw new ChromeAIError("chrome-ai.aborted", "Ti\u1EBFn tr\xECnh t\u1EA3i m\xF4 h\xECnh AI \u0111\xE3 b\u1ECB h\u1EE7y.", {
+    throw new ChromeAIError("chrome-ai.aborted", "AI model download was aborted.", {
       fallbackSuggested: false
     });
   }
@@ -63,8 +63,8 @@ async function downloadChromeLocalModels(options = {}) {
   if (initial.overallStatus === "UNSUPPORTED") {
     throw new ChromeAIError(
       initial.browserSupported ? "chrome-ai.unavailable" : "chrome-ai.unsupported",
-      initial.reason || "Thi\u1EBFt b\u1ECB ho\u1EB7c tr\xECnh duy\u1EC7t kh\xF4ng h\u1ED7 tr\u1EE3 Chrome Built-in AI.",
-      { status: initial, fallbackSuggested: true }
+      initial.reason || "Browser or device does not support Chrome Built-in AI.",
+      { status: initial, fallbackSuggested: true, messageParams: { apiName: "LanguageModel" } }
     );
   }
   if (initial.overallStatus === "READY") {
@@ -84,7 +84,7 @@ async function downloadChromeLocalModels(options = {}) {
   try {
     for (let i = 0; i < pendingStages.length; i++) {
       if (options.signal?.aborted) {
-        throw new ChromeAIError("chrome-ai.aborted", "Ti\u1EBFn tr\xECnh t\u1EA3i m\xF4 h\xECnh AI \u0111\xE3 b\u1ECB h\u1EE7y.", {
+        throw new ChromeAIError("chrome-ai.aborted", "AI model download was aborted.", {
           fallbackSuggested: false
         });
       }
@@ -145,4 +145,4 @@ async function downloadChromeLocalModels(options = {}) {
 export {
   downloadChromeLocalModels
 };
-//# sourceMappingURL=chunk-MMBDWFMD.js.map
+//# sourceMappingURL=chunk-SQSHUGZ6.js.map

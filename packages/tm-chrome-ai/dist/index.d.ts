@@ -1,11 +1,11 @@
-import { c as ChromeAIRuntime, L as LanguageModelAvailabilityOptions, b as ChromeLocalAIStatus, d as ChromeAIAvailability, e as ChromeAITaskType, f as ChromeModelCategory, T as TranslatorLanguagePair, S as SummarizerCreateOptions, W as WriterCreateOptions, R as RewriterCreateOptions, D as DownloadProgressEvent, g as LanguageModelCreateOptions, h as TranslatorCreateOptions, i as LanguageDetectorCreateOptions, P as ProofreaderCreateOptions, j as SystemHealthReport, a as ChromeAISessionPool, k as LanguageDetectionResult, l as ProofreadResult, m as RewriterTone, n as ChromeAILanguageCode } from './sessionPool-DfF3NuCE.js';
-export { A as AICreateMonitor, o as CHROME_AI_DIRECT_LANGUAGES, p as ChromeAIDirectLanguage, q as ChromeAIDownloadProgress, r as ChromeAIDownloadStage, C as ChromeExtensionSurface, s as ChromeLocalOverallStatus, t as LanguageDetectorAPI, u as LanguageDetectorInstance, v as LanguageModelAPI, w as LanguageModelExpectedIO, x as LanguageModelMessage, y as LanguageModelParams, z as LanguageModelPromptOptions, B as LanguageModelSession, E as PooledSessionConfig, F as ProofreadCorrection, G as ProofreaderAPI, H as ProofreaderInstance, I as RewriterAPI, J as RewriterFormat, K as RewriterInstance, M as RewriterLength, N as SessionPoolStats, O as SummarizerAPI, Q as SummarizerFormat, U as SummarizerInstance, V as SummarizerLength, X as SummarizerType, Y as TaskHealthStatus, Z as TranslatorAPI, _ as TranslatorInstance, $ as WriterAPI, a0 as WriterFormat, a1 as WriterInstance, a2 as WriterLength, a3 as WriterTone, a4 as buildCreateOptions, a5 as buildSessionPoolKey, a6 as defaultChromeAISessionPool, a7 as disposeAll, a8 as fitPromptToSessionQuota, a9 as truncateTextToFitChars } from './sessionPool-DfF3NuCE.js';
-import { C as ChromeLocalPromptOptions, a as ChromeLocalStreamChunk, b as ChromeLocalPromptResult, c as ChromeLocalAIClientOptions, d as CompatibleAIClientLike, e as ChromeAIError, f as CompatibleAIMessage, g as CompatibleChatResult, h as CompatibleStreamChunk } from './aiClient-jkEB9VW5.js';
-export { i as ChromeAIErrorCode, j as ChromeAIErrorExtra, k as ChromeAIModelNotReadyError, l as ChromeAIUnsupportedError, m as ChromeLocalAIClient, n as ChromeLocalFallbackOptions, o as ChromeLocalPipelinePhase, p as ChromeLocalProvider, q as ChromeLocalProviderOptions, r as CompatibleAIUsage, s as CompatibleChatRequest, t as CompatibleModelListResult, u as createAIClientWithChromeLocalFallback, v as createChromeLocalAIClient, w as createChromeLocalProvider, x as isAbortError, y as isDirectLanguage, z as isQuotaExceededError, A as looksLikeVietnamese, B as toChromeAIError } from './aiClient-jkEB9VW5.js';
-export { D as DownloadChromeLocalModelsOptions, d as downloadChromeLocalModels } from './downloader-BpA5jMiO.js';
+import { c as ChromeAIRuntime, L as LanguageModelAvailabilityOptions, b as ChromeLocalAIStatus, d as ChromeAIAvailability, S as SystemReservedModelInfo, e as ChromeAITaskType, f as ChromeModelCategory, T as TranslatorLanguagePair, g as SummarizerCreateOptions, W as WriterCreateOptions, R as RewriterCreateOptions, D as DownloadProgressEvent, h as LanguageModelCreateOptions, i as TranslatorCreateOptions, j as LanguageDetectorCreateOptions, P as ProofreaderCreateOptions, k as SystemHealthReport, M as ModelStatusEntry, A as AllModelsStatusReport, a as ChromeAISessionPool, l as LanguageDetectionResult, m as ProofreadResult, n as RewriterTone, o as ChromeAILanguageCode } from './sessionPool-D4BgqxeY.js';
+export { p as AICreateMonitor, q as CHROME_AI_DIRECT_LANGUAGES, r as ChromeAIDirectLanguage, s as ChromeAIDownloadProgress, t as ChromeAIDownloadStage, C as ChromeExtensionSurface, u as ChromeLocalOverallStatus, v as LanguageDetectorAPI, w as LanguageDetectorInstance, x as LanguageModelAPI, y as LanguageModelExpectedIO, z as LanguageModelMessage, B as LanguageModelParams, E as LanguageModelPromptOptions, F as LanguageModelSession, G as PooledSessionConfig, H as ProofreadCorrection, I as ProofreaderAPI, J as ProofreaderInstance, K as RewriterAPI, N as RewriterFormat, O as RewriterInstance, Q as RewriterLength, U as SessionPoolStats, V as SummarizerAPI, X as SummarizerFormat, Y as SummarizerInstance, Z as SummarizerLength, _ as SummarizerType, $ as TaskHealthStatus, a0 as TranslatorAPI, a1 as TranslatorInstance, a2 as WriterAPI, a3 as WriterFormat, a4 as WriterInstance, a5 as WriterLength, a6 as WriterTone, a7 as buildCreateOptions, a8 as buildSessionPoolKey, a9 as defaultChromeAISessionPool, aa as disposeAll, ab as fitPromptToSessionQuota, ac as truncateTextToFitChars } from './sessionPool-D4BgqxeY.js';
+import { C as ChromeLocalPromptOptions, a as ChromeLocalStreamChunk, b as ChromeLocalPromptResult, c as ChromeLocalAIClientOptions, d as CompatibleAIClientLike, e as ChromeAIError, f as CompatibleAIMessage, g as CompatibleChatResult, h as CompatibleStreamChunk } from './aiClient-ZNeKxjLI.js';
+export { i as CHROME_AI_ERROR_CODES, j as ChromeAIErrorCode, k as ChromeAIErrorExtra, l as ChromeAIModelNotReadyError, m as ChromeAIUnsupportedError, n as ChromeLocalAIClient, o as ChromeLocalFallbackOptions, p as ChromeLocalPipelinePhase, q as ChromeLocalProvider, r as ChromeLocalProviderOptions, s as CompatibleAIUsage, t as CompatibleChatRequest, u as CompatibleModelListResult, v as createAIClientWithChromeLocalFallback, w as createChromeLocalAIClient, x as createChromeLocalProvider, y as isAbortError, z as isDirectLanguage, A as isQuotaExceededError, B as looksLikeVietnamese, D as toChromeAIError } from './aiClient-ZNeKxjLI.js';
+export { D as DownloadChromeLocalModelsOptions, d as downloadChromeLocalModels } from './downloader-B4z7diXN.js';
 
 declare const DEFAULT_LANGUAGE_MODEL_OPTIONS: LanguageModelAvailabilityOptions;
-declare const DEFAULT_FALLBACK_HINT = "B\u1EA1n c\u00F3 th\u1EC3 chuy\u1EC3n sang provider d\u00F9ng API Key (OpenAI, Gemini Cloud, Anthropic...) ho\u1EB7c Ollama \u0111\u00E3 c\u1EA5u h\u00ECnh.";
+declare const DEFAULT_FALLBACK_HINT = "Switch to a configured API-key provider (OpenAI, Gemini Cloud, Anthropic) or local Ollama.";
 declare function resolveChromeAIRuntime(custom?: ChromeAIRuntime): ChromeAIRuntime;
 declare function normalizeChromeAvailability(value: unknown): ChromeAIAvailability;
 interface CheckChromeLocalAIStatusOptions {
@@ -23,14 +23,23 @@ declare function checkChromeLocalAIStatus(options?: CheckChromeLocalAIStatusOpti
 interface ChromeTaskCatalogEntry {
     taskType: ChromeAITaskType;
     apiName: string;
-    modelCategory: ChromeModelCategory;
+    internalModelName: string;
+    modelCategory: Exclude<ChromeModelCategory, 'system-reserved'>;
+    estimatedSize: string;
+    purpose: string;
     modelHint: string;
+    supportedLanguages: readonly string[];
 }
 /**
- * Catalog mapping each Chrome Built-in AI Web API to its underlying on-device
- * foundation or Small Expert Model in Chrome.
+ * Full inventory mapping each Chrome Built-in AI Web API to its underlying
+ * on-device model (`nano_v3_cpu_model`, `summarizer_small_expert_model`,
+ * `proofreader_small_expert_model`, `laya_en_wint8 / laya_ml_wint8`, `TranslateKit`).
  */
 declare const CHROME_TASK_MODEL_CATALOG: Record<ChromeAITaskType, ChromeTaskCatalogEntry>;
+/**
+ * Chrome internal models reserved for browser features (not exposed as public Web APIs).
+ */
+declare const CHROME_SYSTEM_RESERVED_MODELS: readonly SystemReservedModelInfo[];
 interface CheckSystemHealthOptions {
     runtime?: ChromeAIRuntime;
     languageModelOptions?: LanguageModelAvailabilityOptions;
@@ -46,12 +55,18 @@ interface CheckSystemHealthOptions {
     };
 }
 /**
- * Concurrently inspects all Chrome Built-in AI Web APIs (`LanguageModel`,
+ * Concurrently inspects all 7 Chrome Built-in AI Web APIs (`LanguageModel`,
  * `Translator` for `vi <-> en`, `LanguageDetector`, `Summarizer`, `Writer`,
  * `Rewriter`, and `Proofreader`) and returns a comprehensive health report
- * including foundation vs Small Expert Model status and `LanguageModel.params()`.
+ * including foundation vs Small Expert Model metadata and `LanguageModel.params()`.
  */
 declare function checkSystemHealth(options?: CheckSystemHealthOptions): Promise<SystemHealthReport>;
+/**
+ * Returns structured status entries for all 7 developer-accessible Chrome Built-in AI
+ * models plus system-reserved models (`gemma4_cpu_model`), complete with internal
+ * model names, estimated footprints, and usage guidance.
+ */
+declare function getAllModelsStatus(options?: CheckSystemHealthOptions): Promise<AllModelsStatusReport>;
 interface EnsureModelReadyOptionsMap {
     'language-model': Omit<LanguageModelCreateOptions, 'monitor'>;
     translator: Omit<TranslatorCreateOptions, 'monitor'>;
@@ -66,15 +81,30 @@ interface EnsureModelExtraOptions {
     runtime?: ChromeAIRuntime;
     signal?: AbortSignal;
 }
+/**
+ * Ensures the model for a specific `taskType` (foundation `language-model` ~4GB or
+ * a lightweight Small Expert Model such as `summarizer`, `proofreader`, `translator`,
+ * `writer`, `rewriter`, or `language-detector`) is downloaded and ready.
+ *
+ * Emits `0 -> 100` progress via `onProgress`, and immediately destroys the temporary
+ * creation instance in `finally` to release RAM/VRAM.
+ */
 declare function ensureModelReady<T extends ChromeAITaskType>(taskType: T, options?: Partial<EnsureModelReadyOptionsMap[T]> & EnsureModelExtraOptions, onProgress?: EnsureModelProgressCallback): Promise<'available'>;
+/**
+ * Downloads a single model selectively by `modelId` (e.g. `'summarizer'` or `'translator'`
+ * taking a few seconds for ~30-80MB) without forcing a 4GB `language-model` download.
+ * Must be triggered from a user gesture (click) when running in Chrome.
+ */
+declare function downloadModelById<T extends ChromeAITaskType>(modelId: T, options?: Partial<EnsureModelReadyOptionsMap[T]> & EnsureModelExtraOptions, onProgress?: EnsureModelProgressCallback): Promise<ModelStatusEntry>;
 
+type TaskDownloadProgressHandler = (percent: number, event: DownloadProgressEvent) => void;
 interface HighLevelTaskOptions {
     runtime?: ChromeAIRuntime;
     sessionPool?: ChromeAISessionPool;
     signal?: AbortSignal;
     /** Automatically trigger download when status is `downloadable` (default: false — requires user activation). */
     autoDownload?: boolean;
-    onDownloadProgress?: (percent: number, event: DownloadProgressEvent) => void;
+    onDownloadProgress?: TaskDownloadProgressHandler;
 }
 interface GenerateTextOptions extends ChromeLocalPromptOptions, HighLevelTaskOptions {
 }
@@ -87,16 +117,20 @@ interface StreamTextOptions extends GenerateTextOptions {
     viStreamMode?: 'full' | 'sentence';
 }
 type StreamTextChunkHandler = (delta: string, meta: ChromeLocalStreamChunk) => void;
+type SimpleStreamChunkHandler = (delta: string) => void;
 /**
- * Generates text using Chrome Built-in AI (`LanguageModel`), automatically applying
- * the `vi -> en -> LanguageModel -> en -> vi` pipeline when `outputLanguage === 'vi'`
- * (or Vietnamese is auto-detected) and calling `LanguageModel` directly for `en`, `ja`,
- * `es`, `fr`, and `de`.
+ * Generates free-form text using Gemini Nano (`nano_v3_cpu_model`, ~4 GB).
+ *
+ * - Best languages: `en`, `ja`, `es`, `fr`, `de` (native) and `vi` (automatic 2-API `vi <-> en` pipeline).
+ * - When to use: open-ended chat, ideation, post drafting, reasoning, and classification.
+ *   Prefer `summarizeText` / `proofreadText` / `translateText` for specialized tasks.
  */
 declare function generateText(prompt: string, options?: GenerateTextOptions): Promise<ChromeLocalPromptResult>;
 /**
- * Streams text from Chrome Built-in AI (`LanguageModel`), calling `onChunk` for each
- * emitted delta and returning the full concatenated output string.
+ * Streams text incrementally from Gemini Nano (`nano_v3_cpu_model`, ~4 GB).
+ *
+ * - Best languages: `en`, `ja`, `es`, `fr`, `de` (native chunk streaming) and `vi` (`'full'` or `'sentence'` streaming).
+ * - When to use: live typing UI for open-ended responses.
  */
 declare function streamText(prompt: string, options?: StreamTextOptions, onChunk?: StreamTextChunkHandler): Promise<string>;
 interface ExtractJSONOptions<T = unknown> extends HighLevelTaskOptions {
@@ -108,11 +142,25 @@ interface ExtractJSONOptions<T = unknown> extends HighLevelTaskOptions {
     topK?: number;
 }
 /**
- * Extracts structured JSON of type `T` from unstructured text using Gemini Nano.
- * Uses Chrome's native `responseConstraint` JSON Schema when `options.responseSchema`
- * is provided (falling back automatically if the runtime rejects `responseConstraint`).
+ * Extracts structured JSON of type `T` from unstructured text using Gemini Nano
+ * (`nano_v3_cpu_model`, ~4 GB). Uses native `responseConstraint` JSON Schema when
+ * `options.responseSchema` is provided and falls back cleanly if unsupported.
+ *
+ * - Best languages: `en` (or any input when schema keys are English).
+ * - When to use: parsing contacts, entities, metadata, or structured forms from messy text.
  */
 declare function extractJSON<T = Record<string, unknown>>(text: string, schemaDescription: string, options?: ExtractJSONOptions<T>): Promise<T>;
+interface TranslateTextOptions extends HighLevelTaskOptions {
+    /** Keep Translator instance cached in pool after call (default: false -> destroy immediately). */
+    reuseSession?: boolean;
+}
+/**
+ * Translates plain text directly using Chrome's `Translator` API (`TranslateKit`, ~30-50 MB / pair).
+ *
+ * - Best languages: `vi`, `en`, `ja`, `es`, `fr`, `de`, `ko`, `zh`, etc.
+ * - When to use: direct translation without loading the 4 GB `LanguageModel`.
+ */
+declare function translateText(text: string, sourceLang: string, targetLang: string, onProgressOrOptions?: TaskDownloadProgressHandler | TranslateTextOptions, maybeOptions?: TranslateTextOptions): Promise<string>;
 interface TranslateObjectProgress {
     completed: number;
     total: number;
@@ -124,34 +172,150 @@ interface TranslateObjectOptions extends HighLevelTaskOptions {
     placeholderPatterns?: RegExp[];
 }
 /**
- * Recursively translates all non-empty string values in a JSON/i18n object
- * from `sourceLang` to `targetLang`, preserving placeholders (`{name}`, `{{count}}`,
- * `${val}`, `%s`) and skipping empty strings and non-string primitives.
+ * Recursively translates all non-empty string values in an i18n JSON object
+ * from `sourceLang` to `targetLang` using `Translator` (`TranslateKit`, ~30-50 MB / pair).
+ * Preserves `{var}`, `{{var}}`, `${var}`, and `%s` placeholders and skips empty strings.
+ *
+ * - Best languages: `vi`, `en`, `ja`, `es`, `fr`, `de`, etc.
+ * - When to use: localizing i18n JSON files or nested config dictionaries offline.
  */
-declare function translateObject<T>(jsonObj: T, sourceLang: string, targetLang: string, onProgress?: (progress: TranslateObjectProgress) => void, options?: TranslateObjectOptions): Promise<T>;
+declare function translateJSON<T>(jsonObj: T, sourceLang: string, targetLang: string, onProgress?: (progress: TranslateObjectProgress) => void, options?: TranslateObjectOptions): Promise<T>;
+/** Alias of `translateJSON` for backward compatibility. */
+declare const translateObject: typeof translateJSON;
 interface SummarizeOptions extends Omit<SummarizerCreateOptions, 'signal' | 'monitor'>, HighLevelTaskOptions {
     context?: string;
 }
-/** Summarizes text using Chrome's `Summarizer` API (`summarizer_small_expert_model`). */
-declare function summarize(text: string, options?: SummarizeOptions): Promise<string>;
+/**
+ * Summarizes text using Chrome's `Summarizer` API (`summarizer_small_expert_model`, ~30-80 MB).
+ *
+ * - Best languages: `en`, `ja`, `es`.
+ * - When to use: summarizing articles, web pages, emails, or comments into `key-points`,
+ *   `tldr`, `teaser`, or `headline`. Much lighter and faster than 4 GB `LanguageModel`.
+ */
+declare function summarizeText(text: string, options?: SummarizeOptions, onProgress?: TaskDownloadProgressHandler): Promise<string>;
+/** Alias of `summarizeText` for concise usage. */
+declare const summarize: typeof summarizeText;
+/**
+ * Streams a summary chunk-by-chunk using Chrome's `Summarizer` API (`summarizer_small_expert_model`).
+ * Falls back to yielding the single `summarize()` result if the browser lacks `summarizeStreaming`.
+ */
+declare function summarizeStreaming(text: string, options?: SummarizeOptions, onChunk?: SimpleStreamChunkHandler, onProgress?: TaskDownloadProgressHandler): AsyncGenerator<string>;
 interface WriteOptions extends Omit<WriterCreateOptions, 'signal' | 'monitor'>, HighLevelTaskOptions {
     context?: string;
 }
-/** Drafts text using Chrome's `Writer` API. */
-declare function write(prompt: string, options?: WriteOptions): Promise<string>;
+/**
+ * Drafts new content using Chrome's `Writer` API (`laya_en_wint8` / `laya_ml_wint8` LoRA adapters).
+ *
+ * - Best languages: `en` (`laya_en_wint8`) and `ja` / `es` (`laya_ml_wint8`).
+ * - When to use: fast structured drafting with explicit `tone`, `format`, and `length` controls.
+ */
+declare function writeDraft(prompt: string, options?: WriteOptions, onProgress?: TaskDownloadProgressHandler): Promise<string>;
+/** Alias of `writeDraft`. */
+declare const write: typeof writeDraft;
+/**
+ * Streams drafted text using Chrome's `Writer` API (`laya_en_wint8` / `laya_ml_wint8`).
+ */
+declare function writeStreaming(prompt: string, options?: WriteOptions, onChunk?: SimpleStreamChunkHandler, onProgress?: TaskDownloadProgressHandler): AsyncGenerator<string>;
 interface RewriteOptions extends Omit<RewriterCreateOptions, 'signal' | 'monitor'>, HighLevelTaskOptions {
     context?: string;
 }
-/** Rewrites text with a target tone/format/length using Chrome's `Rewriter` API. */
-declare function rewrite(text: string, toneOrOptions?: RewriterTone | RewriteOptions): Promise<string>;
+/**
+ * Rewrites existing text with a target tone, format, or length using Chrome's `Rewriter` API
+ * (`laya_en_wint8` / `laya_ml_wint8` LoRA adapters).
+ *
+ * - Best languages: `en` (`laya_en_wint8`) and `ja` / `es` (`laya_ml_wint8`).
+ * - When to use: adjusting tone (`more-formal`, `more-casual`), condensing (`shorter`), or expanding (`longer`).
+ */
+declare function rewriteText(text: string, toneOrOptions?: RewriterTone | RewriteOptions, onProgress?: TaskDownloadProgressHandler): Promise<string>;
+/** Alias of `rewriteText`. */
+declare const rewrite: typeof rewriteText;
+/**
+ * Streams rewritten text using Chrome's `Rewriter` API (`laya_en_wint8` / `laya_ml_wint8`).
+ */
+declare function rewriteStreaming(text: string, toneOrOptions?: RewriterTone | RewriteOptions, onChunk?: SimpleStreamChunkHandler, onProgress?: TaskDownloadProgressHandler): AsyncGenerator<string>;
 interface ProofreadOptions extends Omit<ProofreaderCreateOptions, 'signal' | 'monitor'>, HighLevelTaskOptions {
 }
-/** Proofreads text for grammar/spelling using Chrome's `Proofreader` API (`proofreader_small_expert_model`). */
-declare function proofread(text: string, options?: ProofreadOptions): Promise<ProofreadResult>;
+/**
+ * Checks spelling, grammar, and punctuation while preserving the author's original voice
+ * using Chrome's `Proofreader` API (`proofreader_small_expert_model`, ~30-80 MB).
+ *
+ * - Best languages: `en`.
+ * - When to use: inline proofreading inside text inputs/editors, returning both `correctedInput` and `corrections`.
+ */
+declare function proofreadText(text: string, options?: ProofreadOptions, onProgress?: TaskDownloadProgressHandler): Promise<ProofreadResult>;
+/** Alias of `proofreadText`. */
+declare const proofread: typeof proofreadText;
 interface DetectLanguageOptions extends Omit<LanguageDetectorCreateOptions, 'signal' | 'monitor'>, HighLevelTaskOptions {
 }
-/** Detects the language(s) of input text using Chrome's `LanguageDetector` API. */
-declare function detectLanguage(text: string, options?: DetectLanguageOptions): Promise<LanguageDetectionResult[]>;
+/**
+ * Identifies the language(s) of input text using Chrome's `LanguageDetector` API
+ * (`TranslateKit`, ~20-40 MB), returning ranked `{ detectedLanguage, confidence }` entries.
+ *
+ * - Best languages: all major languages including `vi`, `en`, `ja`, `es`, `fr`, `de`.
+ * - When to use: auto-detecting user input language before routing to `Translator` or `LanguageModel`.
+ */
+declare function detectLanguage(text: string, options?: DetectLanguageOptions, onProgress?: TaskDownloadProgressHandler): Promise<LanguageDetectionResult[]>;
+
+type SmartTaskKind = 'translate' | 'detect-language' | 'summarize' | 'write' | 'rewrite' | 'proofread' | 'generate' | 'extract-json';
+interface SmartDispatchResult<T> {
+    result: T;
+    apiUsed: 'Translator' | 'LanguageDetector' | 'Summarizer' | 'Writer' | 'Rewriter' | 'Proofreader' | 'LanguageModel';
+    modelUsed: string;
+    fallbackUsed: boolean;
+    latencyMs: number;
+}
+interface TaskDispatcherOptions {
+    runtime?: ChromeAIRuntime;
+    sessionPool?: ChromeAISessionPool;
+    /** Allow falling back to 4GB `LanguageModel` when a Small Expert Model is unavailable (default: true). */
+    allowLanguageModelFallback?: boolean;
+    defaultOutputLanguage?: ChromeAILanguageCode;
+}
+/**
+ * Smart task dispatcher (`smartRouter`) that automatically selects the lightest
+ * optimal Chrome Built-in AI model for each task (`Translator`, `Summarizer`,
+ * `Writer`, `Rewriter`, `Proofreader`, `LanguageDetector`) and falls back to
+ * `LanguageModel` (Gemini Nano) when an expert model is unavailable.
+ */
+declare class TaskDispatcher {
+    private readonly runtime?;
+    private readonly sessionPool?;
+    private readonly allowFallback;
+    private readonly defaultOutputLanguage;
+    constructor(options?: TaskDispatcherOptions);
+    private baseOpts;
+    /** Routes translation strictly to `Translator` (`TranslateKit`). */
+    translate(text: string, sourceLang: string, targetLang: string, options?: TranslateTextOptions): Promise<SmartDispatchResult<string>>;
+    /** Routes language detection to `LanguageDetector` (`TranslateKit`). */
+    detectLanguage(text: string, options?: DetectLanguageOptions): Promise<SmartDispatchResult<LanguageDetectionResult[]>>;
+    /**
+     * Prefers `Summarizer` (`summarizer_small_expert_model`); automatically falls back
+     * to `LanguageModel` (`nano_v3_cpu_model`) if unavailable.
+     */
+    summarize(text: string, options?: SummarizeOptions): Promise<SmartDispatchResult<string>>;
+    /**
+     * Prefers `Writer` (`laya_en_wint8 / laya_ml_wint8`); falls back to `LanguageModel`
+     * if unavailable.
+     */
+    write(prompt: string, options?: WriteOptions): Promise<SmartDispatchResult<string>>;
+    /**
+     * Prefers `Rewriter` (`laya_en_wint8 / laya_ml_wint8`); falls back to `LanguageModel`
+     * if unavailable.
+     */
+    rewrite(text: string, toneOrOptions?: RewriterTone | RewriteOptions): Promise<SmartDispatchResult<string>>;
+    /**
+     * Prefers `Proofreader` (`proofreader_small_expert_model`); falls back to
+     * `LanguageModel` returning `{ correctedInput, corrections: [] }` if unavailable.
+     */
+    proofread(text: string, options?: ProofreadOptions): Promise<SmartDispatchResult<ProofreadResult>>;
+    /** Routes free-form generation to `LanguageModel` (`nano_v3_cpu_model` + `vi <-> en` pipeline). */
+    generate(prompt: string, options?: GenerateTextOptions): Promise<SmartDispatchResult<string>>;
+    /** Routes structured JSON extraction to `LanguageModel` (`nano_v3_cpu_model`). */
+    extractJSON<T = Record<string, unknown>>(text: string, schemaDescription: string, options?: ExtractJSONOptions<T>): Promise<SmartDispatchResult<T>>;
+}
+declare function createTaskDispatcher(options?: TaskDispatcherOptions): TaskDispatcher;
+/** Default singleton smart router ready for 1-line task dispatch. */
+declare const smartRouter: TaskDispatcher;
 
 interface MultiProviderChatOptions {
     model?: string;
@@ -191,4 +355,4 @@ declare class ChromeLocalAIAdapter {
 }
 declare function createChromeLocalAIAdapter(options?: ChromeLocalAIAdapterOptions): ChromeLocalAIAdapter;
 
-export { CHROME_TASK_MODEL_CATALOG, type CheckChromeLocalAIStatusOptions, type CheckSystemHealthOptions, ChromeAIAvailability, ChromeAIError, ChromeAILanguageCode, ChromeAIRuntime, ChromeAISessionPool, ChromeAITaskType, ChromeLocalAIAdapter, type ChromeLocalAIAdapterOptions, ChromeLocalAIClientOptions, ChromeLocalAIStatus, ChromeLocalPromptOptions, ChromeLocalPromptResult, ChromeLocalStreamChunk, ChromeModelCategory, type ChromeTaskCatalogEntry, CompatibleAIClientLike, CompatibleAIMessage, CompatibleChatResult, CompatibleStreamChunk, DEFAULT_FALLBACK_HINT, DEFAULT_LANGUAGE_MODEL_OPTIONS, type DetectLanguageOptions, DownloadProgressEvent, type EnsureModelExtraOptions, type EnsureModelProgressCallback, type EnsureModelReadyOptionsMap, type ExtractJSONOptions, type GenerateTextOptions, type HighLevelTaskOptions, LanguageDetectionResult, LanguageDetectorCreateOptions, LanguageModelAvailabilityOptions, LanguageModelCreateOptions, type MultiProviderChatOptions, type ProofreadOptions, ProofreadResult, ProofreaderCreateOptions, type RewriteOptions, RewriterCreateOptions, RewriterTone, type StreamTextChunkHandler, type StreamTextOptions, type SummarizeOptions, SummarizerCreateOptions, SystemHealthReport, type TranslateObjectOptions, type TranslateObjectProgress, TranslatorCreateOptions, TranslatorLanguagePair, type WriteOptions, WriterCreateOptions, checkChromeLocalAIStatus, checkSystemHealth, createChromeLocalAIAdapter, detectLanguage, ensureModelReady, extractJSON, generateText, normalizeChromeAvailability, proofread, resolveChromeAIRuntime, rewrite, streamText, summarize, translateObject, write };
+export { AllModelsStatusReport, CHROME_SYSTEM_RESERVED_MODELS, CHROME_TASK_MODEL_CATALOG, type CheckChromeLocalAIStatusOptions, type CheckSystemHealthOptions, ChromeAIAvailability, ChromeAIError, ChromeAILanguageCode, ChromeAIRuntime, ChromeAISessionPool, ChromeAITaskType, ChromeLocalAIAdapter, type ChromeLocalAIAdapterOptions, ChromeLocalAIClientOptions, ChromeLocalAIStatus, ChromeLocalPromptOptions, ChromeLocalPromptResult, ChromeLocalStreamChunk, ChromeModelCategory, type ChromeTaskCatalogEntry, CompatibleAIClientLike, CompatibleAIMessage, CompatibleChatResult, CompatibleStreamChunk, DEFAULT_FALLBACK_HINT, DEFAULT_LANGUAGE_MODEL_OPTIONS, type DetectLanguageOptions, DownloadProgressEvent, type EnsureModelExtraOptions, type EnsureModelProgressCallback, type EnsureModelReadyOptionsMap, type ExtractJSONOptions, type GenerateTextOptions, type HighLevelTaskOptions, LanguageDetectionResult, LanguageDetectorCreateOptions, LanguageModelAvailabilityOptions, LanguageModelCreateOptions, ModelStatusEntry, type MultiProviderChatOptions, type ProofreadOptions, ProofreadResult, ProofreaderCreateOptions, type RewriteOptions, RewriterCreateOptions, RewriterTone, type SimpleStreamChunkHandler, type SmartDispatchResult, type SmartTaskKind, type StreamTextChunkHandler, type StreamTextOptions, type SummarizeOptions, SummarizerCreateOptions, SystemHealthReport, SystemReservedModelInfo, TaskDispatcher, type TaskDispatcherOptions, type TaskDownloadProgressHandler, type TranslateObjectOptions, type TranslateObjectProgress, type TranslateTextOptions, TranslatorCreateOptions, TranslatorLanguagePair, type WriteOptions, WriterCreateOptions, checkChromeLocalAIStatus, checkSystemHealth, createChromeLocalAIAdapter, createTaskDispatcher, detectLanguage, downloadModelById, ensureModelReady, extractJSON, generateText, getAllModelsStatus, normalizeChromeAvailability, proofread, proofreadText, resolveChromeAIRuntime, rewrite, rewriteStreaming, rewriteText, smartRouter, streamText, summarize, summarizeStreaming, summarizeText, translateJSON, translateObject, translateText, write, writeDraft, writeStreaming };

@@ -24,9 +24,9 @@ export interface DownloadChromeLocalModelsOptions {
 }
 
 const STAGE_LABELS: Record<ChromeAIDownloadStage, string> = {
-  'translator-vi-en': 'Đang tải gói dịch thuật Việt -> Anh...',
-  'translator-en-vi': 'Đang tải gói dịch thuật Anh -> Việt...',
-  'language-model': 'Đang tải mô hình Gemini Nano (~4GB)...'
+  'translator-vi-en': 'Downloading Vietnamese -> English translation pack...',
+  'translator-en-vi': 'Downloading English -> Vietnamese translation pack...',
+  'language-model': 'Downloading Gemini Nano foundation model (~4GB)...'
 }
 
 function clamp01(value: number): number {
@@ -86,7 +86,7 @@ export async function downloadChromeLocalModels(
   options: DownloadChromeLocalModelsOptions = {}
 ): Promise<ChromeLocalAIStatus> {
   if (options.signal?.aborted) {
-    throw new ChromeAIError('chrome-ai.aborted', 'Tiến trình tải mô hình AI đã bị hủy.', {
+    throw new ChromeAIError('chrome-ai.aborted', 'AI model download was aborted.', {
       fallbackSuggested: false
     })
   }
@@ -105,8 +105,8 @@ export async function downloadChromeLocalModels(
   if (initial.overallStatus === 'UNSUPPORTED') {
     throw new ChromeAIError(
       initial.browserSupported ? 'chrome-ai.unavailable' : 'chrome-ai.unsupported',
-      initial.reason || 'Thiết bị hoặc trình duyệt không hỗ trợ Chrome Built-in AI.',
-      { status: initial, fallbackSuggested: true }
+      initial.reason || 'Browser or device does not support Chrome Built-in AI.',
+      { status: initial, fallbackSuggested: true, messageParams: { apiName: 'LanguageModel' } }
     )
   }
 
@@ -129,7 +129,7 @@ export async function downloadChromeLocalModels(
   try {
     for (let i = 0; i < pendingStages.length; i++) {
       if (options.signal?.aborted) {
-        throw new ChromeAIError('chrome-ai.aborted', 'Tiến trình tải mô hình AI đã bị hủy.', {
+        throw new ChromeAIError('chrome-ai.aborted', 'AI model download was aborted.', {
           fallbackSuggested: false
         })
       }

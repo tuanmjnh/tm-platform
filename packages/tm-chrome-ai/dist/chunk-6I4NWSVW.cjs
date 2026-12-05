@@ -5,13 +5,13 @@
 
 
 
-var _chunk4QB3X3AEcjs = require('./chunk-4QB3X3AE.cjs');
+var _chunkARVJQZ7Acjs = require('./chunk-ARVJQZ7A.cjs');
 
 // src/downloader.ts
 var STAGE_LABELS = {
-  "translator-vi-en": "\u0110ang t\u1EA3i g\xF3i d\u1ECBch thu\u1EADt Vi\u1EC7t -> Anh...",
-  "translator-en-vi": "\u0110ang t\u1EA3i g\xF3i d\u1ECBch thu\u1EADt Anh -> Vi\u1EC7t...",
-  "language-model": "\u0110ang t\u1EA3i m\xF4 h\xECnh Gemini Nano (~4GB)..."
+  "translator-vi-en": "Downloading Vietnamese -> English translation pack...",
+  "translator-en-vi": "Downloading English -> Vietnamese translation pack...",
+  "language-model": "Downloading Gemini Nano foundation model (~4GB)..."
 };
 function clamp01(value) {
   if (!Number.isFinite(value)) return 0;
@@ -47,24 +47,24 @@ function emitStageDone(stage, stageIndex, totalStages, onProgress) {
 }
 async function downloadChromeLocalModels(options = {}) {
   if (_optionalChain([options, 'access', _4 => _4.signal, 'optionalAccess', _5 => _5.aborted])) {
-    throw new (0, _chunk4QB3X3AEcjs.ChromeAIError)("chrome-ai.aborted", "Ti\u1EBFn tr\xECnh t\u1EA3i m\xF4 h\xECnh AI \u0111\xE3 b\u1ECB h\u1EE7y.", {
+    throw new (0, _chunkARVJQZ7Acjs.ChromeAIError)("chrome-ai.aborted", "AI model download was aborted.", {
       fallbackSuggested: false
     });
   }
-  const runtime = _chunk4QB3X3AEcjs.resolveChromeAIRuntime.call(void 0, options.runtime);
+  const runtime = _chunkARVJQZ7Acjs.resolveChromeAIRuntime.call(void 0, options.runtime);
   const includeVi = options.includeVietnameseTranslators !== false;
-  const lmOptions = _nullishCoalesce(options.languageModelOptions, () => ( _chunk4QB3X3AEcjs.DEFAULT_LANGUAGE_MODEL_OPTIONS));
-  const initial = await _chunk4QB3X3AEcjs.checkChromeLocalAIStatus.call(void 0, {
+  const lmOptions = _nullishCoalesce(options.languageModelOptions, () => ( _chunkARVJQZ7Acjs.DEFAULT_LANGUAGE_MODEL_OPTIONS));
+  const initial = await _chunkARVJQZ7Acjs.checkChromeLocalAIStatus.call(void 0, {
     runtime,
     languageModelOptions: lmOptions,
     requireVietnameseTranslators: includeVi
   });
   _optionalChain([options, 'access', _6 => _6.onStatusChange, 'optionalCall', _7 => _7(initial)]);
   if (initial.overallStatus === "UNSUPPORTED") {
-    throw new (0, _chunk4QB3X3AEcjs.ChromeAIError)(
+    throw new (0, _chunkARVJQZ7Acjs.ChromeAIError)(
       initial.browserSupported ? "chrome-ai.unavailable" : "chrome-ai.unsupported",
-      initial.reason || "Thi\u1EBFt b\u1ECB ho\u1EB7c tr\xECnh duy\u1EC7t kh\xF4ng h\u1ED7 tr\u1EE3 Chrome Built-in AI.",
-      { status: initial, fallbackSuggested: true }
+      initial.reason || "Browser or device does not support Chrome Built-in AI.",
+      { status: initial, fallbackSuggested: true, messageParams: { apiName: "LanguageModel" } }
     );
   }
   if (initial.overallStatus === "READY") {
@@ -84,7 +84,7 @@ async function downloadChromeLocalModels(options = {}) {
   try {
     for (let i = 0; i < pendingStages.length; i++) {
       if (_optionalChain([options, 'access', _8 => _8.signal, 'optionalAccess', _9 => _9.aborted])) {
-        throw new (0, _chunk4QB3X3AEcjs.ChromeAIError)("chrome-ai.aborted", "Ti\u1EBFn tr\xECnh t\u1EA3i m\xF4 h\xECnh AI \u0111\xE3 b\u1ECB h\u1EE7y.", {
+        throw new (0, _chunkARVJQZ7Acjs.ChromeAIError)("chrome-ai.aborted", "AI model download was aborted.", {
           fallbackSuggested: false
         });
       }
@@ -128,12 +128,12 @@ async function downloadChromeLocalModels(options = {}) {
       }
     }
   } catch (err) {
-    if (_chunk4QB3X3AEcjs.isAbortError.call(void 0, err)) {
-      throw _chunk4QB3X3AEcjs.toChromeAIError.call(void 0, err, "chrome-ai.aborted");
+    if (_chunkARVJQZ7Acjs.isAbortError.call(void 0, err)) {
+      throw _chunkARVJQZ7Acjs.toChromeAIError.call(void 0, err, "chrome-ai.aborted");
     }
-    throw _chunk4QB3X3AEcjs.toChromeAIError.call(void 0, err, "chrome-ai.unknown");
+    throw _chunkARVJQZ7Acjs.toChromeAIError.call(void 0, err, "chrome-ai.unknown");
   }
-  const finalStatus = await _chunk4QB3X3AEcjs.checkChromeLocalAIStatus.call(void 0, {
+  const finalStatus = await _chunkARVJQZ7Acjs.checkChromeLocalAIStatus.call(void 0, {
     runtime,
     languageModelOptions: lmOptions,
     requireVietnameseTranslators: includeVi
@@ -145,4 +145,4 @@ async function downloadChromeLocalModels(options = {}) {
 
 
 exports.downloadChromeLocalModels = downloadChromeLocalModels;
-//# sourceMappingURL=chunk-WWV7ZUJO.cjs.map
+//# sourceMappingURL=chunk-6I4NWSVW.cjs.map

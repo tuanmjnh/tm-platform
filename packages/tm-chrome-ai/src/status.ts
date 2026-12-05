@@ -12,7 +12,7 @@ export const DEFAULT_LANGUAGE_MODEL_OPTIONS: LanguageModelAvailabilityOptions = 
 }
 
 export const DEFAULT_FALLBACK_HINT =
-  'Bạn có thể chuyển sang provider dùng API Key (OpenAI, Gemini Cloud, Anthropic...) hoặc Ollama đã cấu hình.'
+  'Switch to a configured API-key provider (OpenAI, Gemini Cloud, Anthropic) or local Ollama.'
 
 export function resolveChromeAIRuntime(custom?: ChromeAIRuntime): ChromeAIRuntime {
   if (custom) return custom
@@ -57,25 +57,25 @@ function resolveOverallStatus(
   if (!browserSupported) {
     return {
       overallStatus: 'UNSUPPORTED',
-      reason: 'Trình duyệt hiện tại không hỗ trợ Chrome Built-in AI (thiếu LanguageModel hoặc Translator API).'
+      reason: 'Browser does not support Chrome Built-in AI (missing LanguageModel or Translator API).'
     }
   }
   if (parts.some(p => p === 'unavailable')) {
     return {
       overallStatus: 'UNSUPPORTED',
-      reason: 'Thiết bị hoặc trình duyệt chưa đáp ứng yêu cầu phần cứng/lưu trữ cho Gemini Nano (cần GPU/RAM phù hợp và khoảng 22GB dung lượng trống).'
+      reason: 'Device or browser does not meet hardware/storage requirements for Gemini Nano (requires compatible GPU/RAM and ~22GB free disk space).'
     }
   }
   if (parts.some(p => p === 'downloading')) {
     return {
       overallStatus: 'DOWNLOADING',
-      reason: 'Mô hình AI hoặc gói ngôn ngữ đang được tải xuống ngầm.'
+      reason: 'AI model or translation pack is currently downloading in the background.'
     }
   }
   if (parts.some(p => p === 'downloadable')) {
     return {
       overallStatus: 'NEEDS_DOWNLOAD',
-      reason: 'Mô hình Gemini Nano (~4GB) hoặc gói dịch Việt-Anh cần được tải về máy trước khi sử dụng.'
+      reason: 'Gemini Nano (~4GB) or Vietnamese-English translation packs must be downloaded before use.'
     }
   }
   return { overallStatus: 'READY' }
@@ -117,7 +117,7 @@ export async function checkChromeLocalAIStatus(
         translatorEnToVi: 'unavailable'
       },
       params: null,
-      reason: 'Trình duyệt không hỗ trợ LanguageModel API (Chrome Built-in AI).',
+      reason: 'Browser does not support LanguageModel API (Chrome Built-in AI).',
       fallbackHint: DEFAULT_FALLBACK_HINT,
       checkedAt
     }

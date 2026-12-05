@@ -33,13 +33,18 @@ import type {
   WriterCreateOptions
 } from './types'
 
+export type TaskDownloadProgressHandler = (
+  percent: number,
+  event: DownloadProgressEvent
+) => void
+
 export interface HighLevelTaskOptions {
   runtime?: ChromeAIRuntime
   sessionPool?: ChromeAISessionPool
   signal?: AbortSignal
   /** Automatically trigger download when status is `downloadable` (default: false — requires user activation). */
   autoDownload?: boolean
-  onDownloadProgress?: (percent: number, event: DownloadProgressEvent) => void
+  onDownloadProgress?: TaskDownloadProgressHandler
 }
 
 export interface GenerateTextOptions extends ChromeLocalPromptOptions, HighLevelTaskOptions {}
@@ -54,12 +59,59 @@ export interface StreamTextOptions extends GenerateTextOptions {
 }
 
 export type StreamTextChunkHandler = (delta: string, meta: ChromeLocalStreamChunk) => void
+export type SimpleStreamChunkHandler = (delta: string) => void
+
+function makeProgressMonitor(onProgress?: TaskDownloadProgressHandler): (m: AICreateMonitor) => void {
+  return (m: AICreateMonitor) => {
+    m?.addEventListener?.('downloadprogress', (event) => {
+      const raw = typeof event?.loaded === 'number' && Number.isFinite(event.loaded) ? event.loaded : 0
+      const loaded = Math.max(0, Math.min(1, raw))
+      onProgress?.(Math.round(loaded * 100), { loaded, total: event?.total })
+    })
+  }
+}
+
+async function* iterateTextStream(
+  stream: ReadableStream<string> | AsyncIterable<string>,
+  signal?: AbortSignal
+): AsyncGenerator<string> {
+  const maybeReadable = stream as ReadableStream<string>
+  if (typeof maybeReadable.getReader === 'function') {
+    const reader = maybeReadable.getReader()
+    try {
+      while (true) {
+        if (signal?.aborted) {
+          await reader.cancel().catch(() => {})
+          throw new ChromeAIError('chrome-ai.aborted', 'Streaming generation was aborted.')
+        }
+        const { done, value } = await reader.read()
+        if (done) break
+        if (typeof value === 'string' && value.length > 0) {
+          yield value
+        }
+      }
+    } finally {
+      reader.releaseLock()
+    }
+    return
+  }
+
+  for await (const chunk of stream as AsyncIterable<string>) {
+    if (signal?.aborted) {
+      throw new ChromeAIError('chrome-ai.aborted', 'Streaming generation was aborted.')
+    }
+    if (typeof chunk === 'string' && chunk.length > 0) {
+      yield chunk
+    }
+  }
+}
 
 /**
- * Generates text using Chrome Built-in AI (`LanguageModel`), automatically applying
- * the `vi -> en -> LanguageModel -> en -> vi` pipeline when `outputLanguage === 'vi'`
- * (or Vietnamese is auto-detected) and calling `LanguageModel` directly for `en`, `ja`,
- * `es`, `fr`, and `de`.
+ * Generates free-form text using Gemini Nano (`nano_v3_cpu_model`, ~4 GB).
+ *
+ * - Best languages: `en`, `ja`, `es`, `fr`, `de` (native) and `vi` (automatic 2-API `vi <-> en` pipeline).
+ * - When to use: open-ended chat, ideation, post drafting, reasoning, and classification.
+ *   Prefer `summarizeText` / `proofreadText` / `translateText` for specialized tasks.
  */
 export async function generateText(
   prompt: string,
@@ -87,8 +139,10 @@ function splitCompleteSentences(buffer: string): { ready: string[]; rest: string
 }
 
 /**
- * Streams text from Chrome Built-in AI (`LanguageModel`), calling `onChunk` for each
- * emitted delta and returning the full concatenated output string.
+ * Streams text incrementally from Gemini Nano (`nano_v3_cpu_model`, ~4 GB).
+ *
+ * - Best languages: `en`, `ja`, `es`, `fr`, `de` (native chunk streaming) and `vi` (`'full'` or `'sentence'` streaming).
+ * - When to use: live typing UI for open-ended responses.
  */
 export async function streamText(
   prompt: string,
@@ -108,15 +162,12 @@ export async function streamText(
   if (!isSentenceViMode) {
     let full = ''
     for await (const chunk of provider.promptStreaming(prompt, options)) {
-      if (chunk.delta) {
-        full += chunk.delta
-      }
+      if (chunk.delta) full += chunk.delta
       onChunk?.(chunk.delta, chunk)
     }
     return full
   }
 
-  // Incremental sentence-by-sentence translation streaming for Vietnamese
   let englishBuffer = ''
   let translatedFull = ''
   const pendingEnglish: string[] = []
@@ -180,7 +231,7 @@ export async function streamText(
 }
 
 // ---------------------------------------------------------------------------
-// extractJSON
+// extractJSON (LanguageModel / nano_v3_cpu_model)
 // ---------------------------------------------------------------------------
 
 export interface ExtractJSONOptions<T = unknown> extends HighLevelTaskOptions {
@@ -203,7 +254,6 @@ function parseJsonSafe(raw: string): unknown {
   try {
     return JSON.parse(cleaned)
   } catch {
-    // Try extracting first balanced JSON object or array
     const objStart = cleaned.indexOf('{')
     const arrStart = cleaned.indexOf('[')
     let start = -1
@@ -224,16 +274,19 @@ function parseJsonSafe(raw: string): unknown {
     }
     throw new ChromeAIError(
       'chrome-ai.json-parse-failed',
-      `Không thể parse JSON hợp lệ từ phản hồi của Gemini Nano: ${cleaned.slice(0, 160)}`,
+      `Failed to parse valid JSON from model output: ${cleaned.slice(0, 160)}`,
       { fallbackSuggested: false }
     )
   }
 }
 
 /**
- * Extracts structured JSON of type `T` from unstructured text using Gemini Nano.
- * Uses Chrome's native `responseConstraint` JSON Schema when `options.responseSchema`
- * is provided (falling back automatically if the runtime rejects `responseConstraint`).
+ * Extracts structured JSON of type `T` from unstructured text using Gemini Nano
+ * (`nano_v3_cpu_model`, ~4 GB). Uses native `responseConstraint` JSON Schema when
+ * `options.responseSchema` is provided and falls back cleanly if unsupported.
+ *
+ * - Best languages: `en` (or any input when schema keys are English).
+ * - When to use: parsing contacts, entities, metadata, or structured forms from messy text.
  */
 export async function extractJSON<T = Record<string, unknown>>(
   text: string,
@@ -242,7 +295,8 @@ export async function extractJSON<T = Record<string, unknown>>(
 ): Promise<T> {
   if (!String(text ?? '').trim()) {
     throw new ChromeAIError('chrome-ai.invalid-input', 'Input text for extractJSON cannot be empty.', {
-      fallbackSuggested: false
+      fallbackSuggested: false,
+      messageParams: { detail: 'Input text cannot be empty' }
     })
   }
 
@@ -271,8 +325,12 @@ export async function extractJSON<T = Record<string, unknown>>(
     })
     rawOutput = res.content
   } catch (err) {
-    if (options.responseSchema && !isAbortError(err) && !(err instanceof ChromeAIUnsupportedError) && !(err instanceof ChromeAIModelNotReadyError)) {
-      // Retry once without responseConstraint in case runtime rejects schema features
+    if (
+      options.responseSchema
+      && !isAbortError(err)
+      && !(err instanceof ChromeAIUnsupportedError)
+      && !(err instanceof ChromeAIModelNotReadyError)
+    ) {
       const res = await provider.prompt(userPrompt, {
         systemPrompt,
         outputLanguage: 'en',
@@ -287,15 +345,113 @@ export async function extractJSON<T = Record<string, unknown>>(
   }
 
   const parsed = parseJsonSafe(rawOutput)
-  if (options.validate) {
-    return options.validate(parsed)
-  }
-  return parsed as T
+  return options.validate ? options.validate(parsed) : (parsed as T)
 }
 
 // ---------------------------------------------------------------------------
-// translateObject (recursive i18n JSON translator with placeholder preservation)
+// Group 1: Translator & LanguageDetector (TranslateKit, ~30-50 MB / pair)
 // ---------------------------------------------------------------------------
+
+export interface TranslateTextOptions extends HighLevelTaskOptions {
+  /** Keep Translator instance cached in pool after call (default: false -> destroy immediately). */
+  reuseSession?: boolean
+}
+
+/**
+ * Translates plain text directly using Chrome's `Translator` API (`TranslateKit`, ~30-50 MB / pair).
+ *
+ * - Best languages: `vi`, `en`, `ja`, `es`, `fr`, `de`, `ko`, `zh`, etc.
+ * - When to use: direct translation without loading the 4 GB `LanguageModel`.
+ */
+export async function translateText(
+  text: string,
+  sourceLang: string,
+  targetLang: string,
+  onProgressOrOptions?: TaskDownloadProgressHandler | TranslateTextOptions,
+  maybeOptions: TranslateTextOptions = {}
+): Promise<string> {
+  const onProgress = typeof onProgressOrOptions === 'function'
+    ? onProgressOrOptions
+    : onProgressOrOptions?.onDownloadProgress
+  const options: TranslateTextOptions = typeof onProgressOrOptions === 'function'
+    ? maybeOptions
+    : (onProgressOrOptions ?? maybeOptions)
+
+  if (options.signal?.aborted) {
+    throw new ChromeAIError('chrome-ai.aborted', 'Translation request was aborted.', {
+      fallbackSuggested: false
+    })
+  }
+  if (!sourceLang?.trim() || !targetLang?.trim()) {
+    throw new ChromeAIError('chrome-ai.invalid-input', 'sourceLang and targetLang are required.', {
+      fallbackSuggested: false,
+      messageParams: { detail: 'sourceLang and targetLang are required' }
+    })
+  }
+  if (!String(text ?? '').trim()) return text
+  if (sourceLang.toLowerCase() === targetLang.toLowerCase()) return text
+
+  const runtime = resolveChromeAIRuntime(options.runtime)
+  if (!runtime.Translator?.availability || !runtime.Translator?.create) {
+    throw new ChromeAIUnsupportedError('Browser does not support the Translator API.', {
+      taskType: 'translator',
+      messageParams: { apiName: 'Translator' }
+    })
+  }
+
+  const avail = normalizeChromeAvailability(
+    await runtime.Translator.availability({ sourceLanguage: sourceLang, targetLanguage: targetLang })
+  )
+  if (avail === 'unavailable') {
+    throw new ChromeAIUnsupportedError(
+      `Translation pack ${sourceLang} -> ${targetLang} is unavailable on this device.`,
+      {
+        code: 'chrome-ai.unavailable',
+        taskType: 'translator',
+        messageParams: { apiName: `Translator (${sourceLang} -> ${targetLang})` }
+      }
+    )
+  }
+  if ((avail === 'downloadable' || avail === 'downloading') && !options.autoDownload && !onProgress) {
+    throw new ChromeAIModelNotReadyError(
+      `Translation pack ${sourceLang} -> ${targetLang} must be downloaded (${avail}).`,
+      {
+        taskType: 'translator',
+        availability: avail,
+        messageParams: { apiName: `Translator (${sourceLang} -> ${targetLang})` }
+      }
+    )
+  }
+
+  if (options.reuseSession && !onProgress) {
+    const pool = options.sessionPool ?? defaultChromeAISessionPool
+    const translator = await pool.acquireTranslator(sourceLang, targetLang, {
+      signal: options.signal,
+      runtime
+    })
+    try {
+      return await translator.translate(text, { signal: options.signal })
+    } catch (err) {
+      if (isAbortError(err)) throw toChromeAIError(err, 'chrome-ai.aborted')
+      throw toChromeAIError(err, 'chrome-ai.translation-failed')
+    }
+  }
+
+  const instance = await runtime.Translator.create({
+    sourceLanguage: sourceLang,
+    targetLanguage: targetLang,
+    signal: options.signal,
+    monitor: makeProgressMonitor(onProgress)
+  })
+  try {
+    return await instance.translate(text, { signal: options.signal })
+  } catch (err) {
+    if (isAbortError(err)) throw toChromeAIError(err, 'chrome-ai.aborted')
+    throw toChromeAIError(err, 'chrome-ai.translation-failed')
+  } finally {
+    try { instance.destroy?.() } catch {}
+  }
+}
 
 export interface TranslateObjectProgress {
   completed: number
@@ -349,12 +505,20 @@ function countTranslatableStrings(value: unknown): number {
   return 0
 }
 
+function structuredCloneSafe<T>(value: T): T {
+  if (typeof structuredClone === 'function') return structuredClone(value)
+  return JSON.parse(JSON.stringify(value)) as T
+}
+
 /**
- * Recursively translates all non-empty string values in a JSON/i18n object
- * from `sourceLang` to `targetLang`, preserving placeholders (`{name}`, `{{count}}`,
- * `${val}`, `%s`) and skipping empty strings and non-string primitives.
+ * Recursively translates all non-empty string values in an i18n JSON object
+ * from `sourceLang` to `targetLang` using `Translator` (`TranslateKit`, ~30-50 MB / pair).
+ * Preserves `{var}`, `{{var}}`, `${var}`, and `%s` placeholders and skips empty strings.
+ *
+ * - Best languages: `vi`, `en`, `ja`, `es`, `fr`, `de`, etc.
+ * - When to use: localizing i18n JSON files or nested config dictionaries offline.
  */
-export async function translateObject<T>(
+export async function translateJSON<T>(
   jsonObj: T,
   sourceLang: string,
   targetLang: string,
@@ -362,13 +526,14 @@ export async function translateObject<T>(
   options: TranslateObjectOptions = {}
 ): Promise<T> {
   if (options.signal?.aborted) {
-    throw new ChromeAIError('chrome-ai.aborted', 'Quá trình dịch object đã bị hủy.', {
+    throw new ChromeAIError('chrome-ai.aborted', 'Object translation was aborted.', {
       fallbackSuggested: false
     })
   }
   if (!sourceLang?.trim() || !targetLang?.trim()) {
-    throw new ChromeAIError('chrome-ai.invalid-input', 'sourceLang và targetLang là bắt buộc.', {
-      fallbackSuggested: false
+    throw new ChromeAIError('chrome-ai.invalid-input', 'sourceLang and targetLang are required.', {
+      fallbackSuggested: false,
+      messageParams: { detail: 'sourceLang and targetLang are required' }
     })
   }
 
@@ -380,8 +545,9 @@ export async function translateObject<T>(
 
   const runtime = resolveChromeAIRuntime(options.runtime)
   if (!runtime.Translator?.availability || !runtime.Translator?.create) {
-    throw new ChromeAIUnsupportedError('Trình duyệt không hỗ trợ Translator API.', {
-      taskType: 'translator'
+    throw new ChromeAIUnsupportedError('Browser does not support the Translator API.', {
+      taskType: 'translator',
+      messageParams: { apiName: 'Translator' }
     })
   }
 
@@ -390,14 +556,22 @@ export async function translateObject<T>(
   )
   if (avail === 'unavailable') {
     throw new ChromeAIUnsupportedError(
-      `Gói dịch ${sourceLang} -> ${targetLang} không khả dụng trên thiết bị này.`,
-      { code: 'chrome-ai.unavailable', taskType: 'translator' }
+      `Translation pack ${sourceLang} -> ${targetLang} is unavailable on this device.`,
+      {
+        code: 'chrome-ai.unavailable',
+        taskType: 'translator',
+        messageParams: { apiName: `Translator (${sourceLang} -> ${targetLang})` }
+      }
     )
   }
   if ((avail === 'downloadable' || avail === 'downloading') && !options.autoDownload) {
     throw new ChromeAIModelNotReadyError(
-      `Gói dịch ${sourceLang} -> ${targetLang} cần được tải về (${avail}).`,
-      { taskType: 'translator', availability: avail }
+      `Translation pack ${sourceLang} -> ${targetLang} must be downloaded (${avail}).`,
+      {
+        taskType: 'translator',
+        availability: avail,
+        messageParams: { apiName: `Translator (${sourceLang} -> ${targetLang})` }
+      }
     )
   }
 
@@ -411,7 +585,7 @@ export async function translateObject<T>(
 
   async function walk(node: unknown, path: string): Promise<unknown> {
     if (options.signal?.aborted) {
-      throw new ChromeAIError('chrome-ai.aborted', 'Quá trình dịch object đã bị hủy.', {
+      throw new ChromeAIError('chrome-ai.aborted', 'Object translation was aborted.', {
         fallbackSuggested: false
       })
     }
@@ -455,19 +629,15 @@ export async function translateObject<T>(
   return (await walk(jsonObj, '')) as T
 }
 
-function structuredCloneSafe<T>(value: T): T {
-  if (typeof structuredClone === 'function') {
-    return structuredClone(value)
-  }
-  return JSON.parse(JSON.stringify(value)) as T
-}
+/** Alias of `translateJSON` for backward compatibility. */
+export const translateObject = translateJSON
 
 // ---------------------------------------------------------------------------
-// Small Expert Model Wrappers: Summarizer, Writer, Rewriter, Proofreader, LanguageDetector
+// Shared Small Expert Model runners (single-shot + streaming)
 // ---------------------------------------------------------------------------
 
 async function runSmallExpertTask<
-  TOpts extends Record<string, unknown>,
+  TOpts extends object,
   TInst extends { destroy?(): void },
   TResult
 >(
@@ -482,33 +652,30 @@ async function runSmallExpertTask<
   execute: (instance: TInst) => Promise<TResult>
 ): Promise<TResult> {
   if (taskOptions.signal?.aborted) {
-    throw new ChromeAIError('chrome-ai.aborted', `Tác vụ ${apiLabel} đã bị hủy.`, {
+    throw new ChromeAIError('chrome-ai.aborted', `${apiLabel} request was aborted.`, {
       fallbackSuggested: false
     })
   }
   if (!api?.availability || !api?.create) {
-    throw new ChromeAIUnsupportedError(`Trình duyệt không hỗ trợ ${apiLabel} API.`, { taskType })
+    throw new ChromeAIUnsupportedError(`Browser does not support the ${apiLabel} API.`, {
+      taskType,
+      messageParams: { apiName: apiLabel }
+    })
   }
 
   const avail = normalizeChromeAvailability(await api.availability(createOptions))
   if (avail === 'unavailable') {
-    throw new ChromeAIUnsupportedError(`${apiLabel} không khả dụng trên thiết bị này.`, {
+    throw new ChromeAIUnsupportedError(`${apiLabel} is unavailable on this device.`, {
       code: 'chrome-ai.unavailable',
-      taskType
+      taskType,
+      messageParams: { apiName: apiLabel }
     })
   }
-  if ((avail === 'downloadable' || avail === 'downloading') && !taskOptions.autoDownload) {
+  if ((avail === 'downloadable' || avail === 'downloading') && !taskOptions.autoDownload && !taskOptions.onDownloadProgress) {
     throw new ChromeAIModelNotReadyError(
-      `${apiLabel} cần được tải về trước khi sử dụng (${avail}).`,
-      { taskType, availability: avail }
+      `${apiLabel} model must be downloaded before use (${avail}).`,
+      { taskType, availability: avail, messageParams: { apiName: apiLabel } }
     )
-  }
-
-  const monitor = (m: AICreateMonitor) => {
-    m?.addEventListener?.('downloadprogress', (event) => {
-      const loaded = typeof event?.loaded === 'number' ? Math.max(0, Math.min(1, event.loaded)) : 0
-      taskOptions.onDownloadProgress?.(Math.round(loaded * 100), { loaded, total: event?.total })
-    })
   }
 
   let instance: TInst | null = null
@@ -516,7 +683,7 @@ async function runSmallExpertTask<
     instance = await api.create({
       ...createOptions,
       signal: taskOptions.signal,
-      monitor
+      monitor: makeProgressMonitor(taskOptions.onDownloadProgress)
     })
     return await execute(instance)
   } catch (err) {
@@ -524,13 +691,91 @@ async function runSmallExpertTask<
     if (err instanceof ChromeAIError) throw err
     throw toChromeAIError(err)
   } finally {
-    try {
-      instance?.destroy?.()
-    } catch {
-      // Ignore cleanup errors
-    }
+    try { instance?.destroy?.() } catch {}
   }
 }
+
+async function* streamSmallExpertTask<
+  TOpts extends object,
+  TInst extends { destroy?(): void }
+>(
+  taskType: ChromeAITaskType,
+  api: {
+    availability(opts?: any): Promise<ChromeAIAvailability>
+    create(opts?: any): Promise<TInst>
+  } | undefined,
+  apiLabel: string,
+  createOptions: TOpts,
+  taskOptions: HighLevelTaskOptions,
+  getStream: (instance: TInst) => ReadableStream<string> | AsyncIterable<string> | Promise<string>,
+  onChunk?: SimpleStreamChunkHandler
+): AsyncGenerator<string> {
+  if (taskOptions.signal?.aborted) {
+    throw new ChromeAIError('chrome-ai.aborted', `${apiLabel} streaming request was aborted.`, {
+      fallbackSuggested: false
+    })
+  }
+  if (!api?.availability || !api?.create) {
+    throw new ChromeAIUnsupportedError(`Browser does not support the ${apiLabel} API.`, {
+      taskType,
+      messageParams: { apiName: apiLabel }
+    })
+  }
+
+  const avail = normalizeChromeAvailability(await api.availability(createOptions))
+  if (avail === 'unavailable') {
+    throw new ChromeAIUnsupportedError(`${apiLabel} is unavailable on this device.`, {
+      code: 'chrome-ai.unavailable',
+      taskType,
+      messageParams: { apiName: apiLabel }
+    })
+  }
+  if ((avail === 'downloadable' || avail === 'downloading') && !taskOptions.autoDownload && !taskOptions.onDownloadProgress) {
+    throw new ChromeAIModelNotReadyError(
+      `${apiLabel} model must be downloaded before use (${avail}).`,
+      { taskType, availability: avail, messageParams: { apiName: apiLabel } }
+    )
+  }
+
+  let instance: TInst | null = null
+  try {
+    instance = await api.create({
+      ...createOptions,
+      signal: taskOptions.signal,
+      monitor: makeProgressMonitor(taskOptions.onDownloadProgress)
+    })
+    const streamOrPromise = getStream(instance)
+    if (
+      streamOrPromise
+      && (typeof (streamOrPromise as ReadableStream<string>).getReader === 'function'
+        || typeof (streamOrPromise as AsyncIterable<string>)[Symbol.asyncIterator] === 'function')
+    ) {
+      for await (const delta of iterateTextStream(
+        streamOrPromise as ReadableStream<string> | AsyncIterable<string>,
+        taskOptions.signal
+      )) {
+        onChunk?.(delta)
+        yield delta
+      }
+    } else {
+      const full = await (streamOrPromise as Promise<string>)
+      if (full) {
+        onChunk?.(full)
+        yield full
+      }
+    }
+  } catch (err) {
+    if (isAbortError(err)) throw toChromeAIError(err, 'chrome-ai.aborted')
+    if (err instanceof ChromeAIError) throw err
+    throw toChromeAIError(err)
+  } finally {
+    try { instance?.destroy?.() } catch {}
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Group 2: Summarizer (summarizer_small_expert_model, tens of MB)
+// ---------------------------------------------------------------------------
 
 export interface SummarizeOptions
   extends Omit<SummarizerCreateOptions, 'signal' | 'monitor'>,
@@ -538,14 +783,22 @@ export interface SummarizeOptions
   context?: string
 }
 
-/** Summarizes text using Chrome's `Summarizer` API (`summarizer_small_expert_model`). */
-export async function summarize(
+/**
+ * Summarizes text using Chrome's `Summarizer` API (`summarizer_small_expert_model`, ~30-80 MB).
+ *
+ * - Best languages: `en`, `ja`, `es`.
+ * - When to use: summarizing articles, web pages, emails, or comments into `key-points`,
+ *   `tldr`, `teaser`, or `headline`. Much lighter and faster than 4 GB `LanguageModel`.
+ */
+export async function summarizeText(
   text: string,
-  options: SummarizeOptions = {}
+  options: SummarizeOptions = {},
+  onProgress?: TaskDownloadProgressHandler
 ): Promise<string> {
   if (!String(text ?? '').trim()) {
-    throw new ChromeAIError('chrome-ai.invalid-input', 'Văn bản cần tóm tắt không được để trống.', {
-      fallbackSuggested: false
+    throw new ChromeAIError('chrome-ai.invalid-input', 'Text to summarize cannot be empty.', {
+      fallbackSuggested: false,
+      messageParams: { detail: 'Text to summarize cannot be empty' }
     })
   }
   const runtime = resolveChromeAIRuntime(options.runtime)
@@ -553,12 +806,50 @@ export async function summarize(
   return runSmallExpertTask(
     'summarizer',
     runtime.Summarizer,
-    'Summarizer (summarizer_small_expert_model)',
+    'Summarizer',
     createOpts,
-    { runtime, signal, autoDownload, onDownloadProgress },
+    { runtime, signal, autoDownload, onDownloadProgress: onProgress ?? onDownloadProgress },
     instance => instance.summarize(text, { context, signal })
   )
 }
+
+/** Alias of `summarizeText` for concise usage. */
+export const summarize = summarizeText
+
+/**
+ * Streams a summary chunk-by-chunk using Chrome's `Summarizer` API (`summarizer_small_expert_model`).
+ * Falls back to yielding the single `summarize()` result if the browser lacks `summarizeStreaming`.
+ */
+export async function* summarizeStreaming(
+  text: string,
+  options: SummarizeOptions = {},
+  onChunk?: SimpleStreamChunkHandler,
+  onProgress?: TaskDownloadProgressHandler
+): AsyncGenerator<string> {
+  if (!String(text ?? '').trim()) {
+    throw new ChromeAIError('chrome-ai.invalid-input', 'Text to summarize cannot be empty.', {
+      fallbackSuggested: false,
+      messageParams: { detail: 'Text to summarize cannot be empty' }
+    })
+  }
+  const runtime = resolveChromeAIRuntime(options.runtime)
+  const { runtime: _r, sessionPool: _p, signal, autoDownload, onDownloadProgress, context, ...createOpts } = options
+  yield* streamSmallExpertTask(
+    'summarizer',
+    runtime.Summarizer,
+    'Summarizer',
+    createOpts,
+    { runtime, signal, autoDownload, onDownloadProgress: onProgress ?? onDownloadProgress },
+    instance => typeof instance.summarizeStreaming === 'function'
+      ? instance.summarizeStreaming(text, { context, signal })
+      : instance.summarize(text, { context, signal }),
+    onChunk
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Group 3: Writer (laya_en_wint8 / laya_ml_wint8)
+// ---------------------------------------------------------------------------
 
 export interface WriteOptions
   extends Omit<WriterCreateOptions, 'signal' | 'monitor'>,
@@ -566,14 +857,21 @@ export interface WriteOptions
   context?: string
 }
 
-/** Drafts text using Chrome's `Writer` API. */
-export async function write(
+/**
+ * Drafts new content using Chrome's `Writer` API (`laya_en_wint8` / `laya_ml_wint8` LoRA adapters).
+ *
+ * - Best languages: `en` (`laya_en_wint8`) and `ja` / `es` (`laya_ml_wint8`).
+ * - When to use: fast structured drafting with explicit `tone`, `format`, and `length` controls.
+ */
+export async function writeDraft(
   prompt: string,
-  options: WriteOptions = {}
+  options: WriteOptions = {},
+  onProgress?: TaskDownloadProgressHandler
 ): Promise<string> {
   if (!String(prompt ?? '').trim()) {
-    throw new ChromeAIError('chrome-ai.invalid-input', 'Prompt cho Writer không được để trống.', {
-      fallbackSuggested: false
+    throw new ChromeAIError('chrome-ai.invalid-input', 'Writer prompt cannot be empty.', {
+      fallbackSuggested: false,
+      messageParams: { detail: 'Writer prompt cannot be empty' }
     })
   }
   const runtime = resolveChromeAIRuntime(options.runtime)
@@ -583,10 +881,47 @@ export async function write(
     runtime.Writer,
     'Writer',
     createOpts,
-    { runtime, signal, autoDownload, onDownloadProgress },
+    { runtime, signal, autoDownload, onDownloadProgress: onProgress ?? onDownloadProgress },
     instance => instance.write(prompt, { context, signal })
   )
 }
+
+/** Alias of `writeDraft`. */
+export const write = writeDraft
+
+/**
+ * Streams drafted text using Chrome's `Writer` API (`laya_en_wint8` / `laya_ml_wint8`).
+ */
+export async function* writeStreaming(
+  prompt: string,
+  options: WriteOptions = {},
+  onChunk?: SimpleStreamChunkHandler,
+  onProgress?: TaskDownloadProgressHandler
+): AsyncGenerator<string> {
+  if (!String(prompt ?? '').trim()) {
+    throw new ChromeAIError('chrome-ai.invalid-input', 'Writer prompt cannot be empty.', {
+      fallbackSuggested: false,
+      messageParams: { detail: 'Writer prompt cannot be empty' }
+    })
+  }
+  const runtime = resolveChromeAIRuntime(options.runtime)
+  const { runtime: _r, sessionPool: _p, signal, autoDownload, onDownloadProgress, context, ...createOpts } = options
+  yield* streamSmallExpertTask(
+    'writer',
+    runtime.Writer,
+    'Writer',
+    createOpts,
+    { runtime, signal, autoDownload, onDownloadProgress: onProgress ?? onDownloadProgress },
+    instance => typeof instance.writeStreaming === 'function'
+      ? instance.writeStreaming(prompt, { context, signal })
+      : instance.write(prompt, { context, signal }),
+    onChunk
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Group 4: Rewriter (laya_en_wint8 / laya_ml_wint8)
+// ---------------------------------------------------------------------------
 
 export interface RewriteOptions
   extends Omit<RewriterCreateOptions, 'signal' | 'monitor'>,
@@ -594,14 +929,22 @@ export interface RewriteOptions
   context?: string
 }
 
-/** Rewrites text with a target tone/format/length using Chrome's `Rewriter` API. */
-export async function rewrite(
+/**
+ * Rewrites existing text with a target tone, format, or length using Chrome's `Rewriter` API
+ * (`laya_en_wint8` / `laya_ml_wint8` LoRA adapters).
+ *
+ * - Best languages: `en` (`laya_en_wint8`) and `ja` / `es` (`laya_ml_wint8`).
+ * - When to use: adjusting tone (`more-formal`, `more-casual`), condensing (`shorter`), or expanding (`longer`).
+ */
+export async function rewriteText(
   text: string,
-  toneOrOptions: RewriterTone | RewriteOptions = {}
+  toneOrOptions: RewriterTone | RewriteOptions = {},
+  onProgress?: TaskDownloadProgressHandler
 ): Promise<string> {
   if (!String(text ?? '').trim()) {
-    throw new ChromeAIError('chrome-ai.invalid-input', 'Văn bản cần viết lại không được để trống.', {
-      fallbackSuggested: false
+    throw new ChromeAIError('chrome-ai.invalid-input', 'Text to rewrite cannot be empty.', {
+      fallbackSuggested: false,
+      messageParams: { detail: 'Text to rewrite cannot be empty' }
     })
   }
   const options: RewriteOptions =
@@ -613,23 +956,70 @@ export async function rewrite(
     runtime.Rewriter,
     'Rewriter',
     createOpts,
-    { runtime, signal, autoDownload, onDownloadProgress },
+    { runtime, signal, autoDownload, onDownloadProgress: onProgress ?? onDownloadProgress },
     instance => instance.rewrite(text, { context, signal })
   )
 }
+
+/** Alias of `rewriteText`. */
+export const rewrite = rewriteText
+
+/**
+ * Streams rewritten text using Chrome's `Rewriter` API (`laya_en_wint8` / `laya_ml_wint8`).
+ */
+export async function* rewriteStreaming(
+  text: string,
+  toneOrOptions: RewriterTone | RewriteOptions = {},
+  onChunk?: SimpleStreamChunkHandler,
+  onProgress?: TaskDownloadProgressHandler
+): AsyncGenerator<string> {
+  if (!String(text ?? '').trim()) {
+    throw new ChromeAIError('chrome-ai.invalid-input', 'Text to rewrite cannot be empty.', {
+      fallbackSuggested: false,
+      messageParams: { detail: 'Text to rewrite cannot be empty' }
+    })
+  }
+  const options: RewriteOptions =
+    typeof toneOrOptions === 'string' ? { tone: toneOrOptions } : toneOrOptions
+  const runtime = resolveChromeAIRuntime(options.runtime)
+  const { runtime: _r, sessionPool: _p, signal, autoDownload, onDownloadProgress, context, ...createOpts } = options
+  yield* streamSmallExpertTask(
+    'rewriter',
+    runtime.Rewriter,
+    'Rewriter',
+    createOpts,
+    { runtime, signal, autoDownload, onDownloadProgress: onProgress ?? onDownloadProgress },
+    instance => typeof instance.rewriteStreaming === 'function'
+      ? instance.rewriteStreaming(text, { context, signal })
+      : instance.rewrite(text, { context, signal }),
+    onChunk
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Group 5: Proofreader (proofreader_small_expert_model, tens of MB)
+// ---------------------------------------------------------------------------
 
 export interface ProofreadOptions
   extends Omit<ProofreaderCreateOptions, 'signal' | 'monitor'>,
     HighLevelTaskOptions {}
 
-/** Proofreads text for grammar/spelling using Chrome's `Proofreader` API (`proofreader_small_expert_model`). */
-export async function proofread(
+/**
+ * Checks spelling, grammar, and punctuation while preserving the author's original voice
+ * using Chrome's `Proofreader` API (`proofreader_small_expert_model`, ~30-80 MB).
+ *
+ * - Best languages: `en`.
+ * - When to use: inline proofreading inside text inputs/editors, returning both `correctedInput` and `corrections`.
+ */
+export async function proofreadText(
   text: string,
-  options: ProofreadOptions = {}
+  options: ProofreadOptions = {},
+  onProgress?: TaskDownloadProgressHandler
 ): Promise<ProofreadResult> {
   if (!String(text ?? '').trim()) {
-    throw new ChromeAIError('chrome-ai.invalid-input', 'Văn bản cần soát lỗi không được để trống.', {
-      fallbackSuggested: false
+    throw new ChromeAIError('chrome-ai.invalid-input', 'Text to proofread cannot be empty.', {
+      fallbackSuggested: false,
+      messageParams: { detail: 'Text to proofread cannot be empty' }
     })
   }
   const runtime = resolveChromeAIRuntime(options.runtime)
@@ -637,25 +1027,40 @@ export async function proofread(
   return runSmallExpertTask(
     'proofreader',
     runtime.Proofreader,
-    'Proofreader (proofreader_small_expert_model)',
+    'Proofreader',
     createOpts,
-    { runtime, signal, autoDownload, onDownloadProgress },
+    { runtime, signal, autoDownload, onDownloadProgress: onProgress ?? onDownloadProgress },
     instance => instance.proofread(text, { signal })
   )
 }
+
+/** Alias of `proofreadText`. */
+export const proofread = proofreadText
+
+// ---------------------------------------------------------------------------
+// Group 1b: LanguageDetector (TranslateKit, ~20-40 MB)
+// ---------------------------------------------------------------------------
 
 export interface DetectLanguageOptions
   extends Omit<LanguageDetectorCreateOptions, 'signal' | 'monitor'>,
     HighLevelTaskOptions {}
 
-/** Detects the language(s) of input text using Chrome's `LanguageDetector` API. */
+/**
+ * Identifies the language(s) of input text using Chrome's `LanguageDetector` API
+ * (`TranslateKit`, ~20-40 MB), returning ranked `{ detectedLanguage, confidence }` entries.
+ *
+ * - Best languages: all major languages including `vi`, `en`, `ja`, `es`, `fr`, `de`.
+ * - When to use: auto-detecting user input language before routing to `Translator` or `LanguageModel`.
+ */
 export async function detectLanguage(
   text: string,
-  options: DetectLanguageOptions = {}
+  options: DetectLanguageOptions = {},
+  onProgress?: TaskDownloadProgressHandler
 ): Promise<LanguageDetectionResult[]> {
   if (!String(text ?? '').trim()) {
-    throw new ChromeAIError('chrome-ai.invalid-input', 'Văn bản cần nhận diện ngôn ngữ không được để trống.', {
-      fallbackSuggested: false
+    throw new ChromeAIError('chrome-ai.invalid-input', 'Text for language detection cannot be empty.', {
+      fallbackSuggested: false,
+      messageParams: { detail: 'Text for language detection cannot be empty' }
     })
   }
   const runtime = resolveChromeAIRuntime(options.runtime)
@@ -665,7 +1070,7 @@ export async function detectLanguage(
     runtime.LanguageDetector,
     'LanguageDetector',
     createOpts,
-    { runtime, signal, autoDownload, onDownloadProgress },
+    { runtime, signal, autoDownload, onDownloadProgress: onProgress ?? onDownloadProgress },
     instance => instance.detect(text, { signal })
   )
 }

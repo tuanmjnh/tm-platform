@@ -74,7 +74,7 @@ const CHARS_PER_TOKEN_ESTIMATE = 3.5
 export function truncateTextToFitChars(text: string, maxChars: number): string {
   if (maxChars <= 0) return ''
   if (text.length <= maxChars) return text
-  const marker = '\n...[nội dung đã được rút gọn để vừa Context Window]...\n'
+  const marker = '\n...[truncated to fit context window]...\n'
   if (maxChars <= marker.length + 32) {
     return text.slice(0, Math.max(1, maxChars))
   }
@@ -159,14 +159,15 @@ export class ChromeAISessionPool {
     options: { signal?: AbortSignal; runtime?: ChromeAIRuntime; forceRecreate?: boolean } = {}
   ): Promise<LanguageModelSession> {
     if (options.signal?.aborted) {
-      throw new ChromeAIError('chrome-ai.aborted', 'Yêu cầu tạo session đã bị hủy.')
+      throw new ChromeAIError('chrome-ai.aborted', 'Session creation was aborted.')
     }
 
     const runtime = this.getRuntime(options.runtime)
     if (!runtime.LanguageModel || typeof runtime.LanguageModel.create !== 'function') {
       throw new ChromeAIError(
         'chrome-ai.unsupported',
-        'Trình duyệt không hỗ trợ LanguageModel API.'
+        'Browser does not support the LanguageModel API.',
+        { messageParams: { apiName: 'LanguageModel' } }
       )
     }
 
@@ -238,14 +239,15 @@ export class ChromeAISessionPool {
     options: { signal?: AbortSignal; runtime?: ChromeAIRuntime } = {}
   ): Promise<TranslatorInstance> {
     if (options.signal?.aborted) {
-      throw new ChromeAIError('chrome-ai.aborted', 'Yêu cầu Translator đã bị hủy.')
+      throw new ChromeAIError('chrome-ai.aborted', 'Translator request was aborted.')
     }
 
     const runtime = this.getRuntime(options.runtime)
     if (!runtime.Translator || typeof runtime.Translator.create !== 'function') {
       throw new ChromeAIError(
         'chrome-ai.unsupported',
-        'Trình duyệt không hỗ trợ Translator API.'
+        'Browser does not support the Translator API.',
+        { messageParams: { apiName: 'Translator' } }
       )
     }
 

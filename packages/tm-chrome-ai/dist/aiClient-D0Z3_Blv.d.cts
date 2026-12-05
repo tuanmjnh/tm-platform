@@ -1,24 +1,40 @@
-import { b as ChromeLocalAIStatus, c as ChromeAIRuntime, a as ChromeAISessionPool, n as ChromeAILanguageCode, x as LanguageModelMessage, p as ChromeAIDirectLanguage } from './sessionPool-DfF3NuCE.cjs';
+import { b as ChromeLocalAIStatus, c as ChromeAIRuntime, a as ChromeAISessionPool, o as ChromeAILanguageCode, z as LanguageModelMessage, r as ChromeAIDirectLanguage } from './sessionPool-D4BgqxeY.cjs';
 
-type ChromeAIErrorCode = 'chrome-ai.unsupported' | 'chrome-ai.unavailable' | 'chrome-ai.needs-download' | 'chrome-ai.downloading' | 'chrome-ai.aborted' | 'chrome-ai.quota-exceeded' | 'chrome-ai.translation-failed' | 'chrome-ai.json-parse-failed' | 'chrome-ai.extension-popup-blocked' | 'chrome-ai.invalid-input' | 'chrome-ai.unknown';
+declare const CHROME_AI_ERROR_CODES: {
+    readonly UNSUPPORTED: "chrome-ai.unsupported";
+    readonly UNAVAILABLE: "chrome-ai.unavailable";
+    readonly NEEDS_DOWNLOAD: "chrome-ai.needs-download";
+    readonly DOWNLOADING: "chrome-ai.downloading";
+    readonly ABORTED: "chrome-ai.aborted";
+    readonly QUOTA_EXCEEDED: "chrome-ai.quota-exceeded";
+    readonly TRANSLATION_FAILED: "chrome-ai.translation-failed";
+    readonly JSON_PARSE_FAILED: "chrome-ai.json-parse-failed";
+    readonly EXTENSION_POPUP_BLOCKED: "chrome-ai.extension-popup-blocked";
+    readonly INVALID_INPUT: "chrome-ai.invalid-input";
+    readonly UNKNOWN: "chrome-ai.unknown";
+};
+type ChromeAIErrorCode = (typeof CHROME_AI_ERROR_CODES)[keyof typeof CHROME_AI_ERROR_CODES];
 interface ChromeAIErrorExtra {
     cause?: unknown;
     status?: ChromeLocalAIStatus;
     fallbackSuggested?: boolean;
     surface?: string;
+    messageParams?: Record<string, string | number>;
 }
 declare class ChromeAIError extends Error {
     readonly code: ChromeAIErrorCode;
+    readonly messageParams?: Record<string, string | number>;
     readonly fallbackSuggested: boolean;
     readonly status?: ChromeLocalAIStatus;
     readonly surface?: string;
     constructor(code: ChromeAIErrorCode, message: string, extra?: ChromeAIErrorExtra);
+    toJSON(): Record<string, unknown>;
 }
 declare class ChromeAIUnsupportedError extends ChromeAIError {
     readonly taskType?: string;
     constructor(message: string, extra?: ChromeAIErrorExtra & {
         taskType?: string;
-        code?: 'chrome-ai.unsupported' | 'chrome-ai.unavailable';
+        code?: typeof CHROME_AI_ERROR_CODES.UNSUPPORTED | typeof CHROME_AI_ERROR_CODES.UNAVAILABLE;
     });
 }
 declare class ChromeAIModelNotReadyError extends ChromeAIError {
@@ -27,7 +43,7 @@ declare class ChromeAIModelNotReadyError extends ChromeAIError {
     constructor(message: string, extra?: ChromeAIErrorExtra & {
         taskType?: string;
         availability?: 'downloadable' | 'downloading';
-        code?: 'chrome-ai.needs-download' | 'chrome-ai.downloading';
+        code?: typeof CHROME_AI_ERROR_CODES.NEEDS_DOWNLOAD | typeof CHROME_AI_ERROR_CODES.DOWNLOADING;
     });
 }
 declare function isAbortError(err: unknown): boolean;
@@ -185,4 +201,4 @@ interface ChromeLocalFallbackOptions {
  */
 declare function createAIClientWithChromeLocalFallback(options: ChromeLocalFallbackOptions): CompatibleAIClientLike;
 
-export { looksLikeVietnamese as A, toChromeAIError as B, type ChromeLocalPromptOptions as C, type ChromeLocalStreamChunk as a, type ChromeLocalPromptResult as b, type ChromeLocalAIClientOptions as c, type CompatibleAIClientLike as d, ChromeAIError as e, type CompatibleAIMessage as f, type CompatibleChatResult as g, type CompatibleStreamChunk as h, type ChromeAIErrorCode as i, type ChromeAIErrorExtra as j, ChromeAIModelNotReadyError as k, ChromeAIUnsupportedError as l, ChromeLocalAIClient as m, type ChromeLocalFallbackOptions as n, type ChromeLocalPipelinePhase as o, ChromeLocalProvider as p, type ChromeLocalProviderOptions as q, type CompatibleAIUsage as r, type CompatibleChatRequest as s, type CompatibleModelListResult as t, createAIClientWithChromeLocalFallback as u, createChromeLocalAIClient as v, createChromeLocalProvider as w, isAbortError as x, isDirectLanguage as y, isQuotaExceededError as z };
+export { isQuotaExceededError as A, looksLikeVietnamese as B, type ChromeLocalPromptOptions as C, toChromeAIError as D, type ChromeLocalStreamChunk as a, type ChromeLocalPromptResult as b, type ChromeLocalAIClientOptions as c, type CompatibleAIClientLike as d, ChromeAIError as e, type CompatibleAIMessage as f, type CompatibleChatResult as g, type CompatibleStreamChunk as h, CHROME_AI_ERROR_CODES as i, type ChromeAIErrorCode as j, type ChromeAIErrorExtra as k, ChromeAIModelNotReadyError as l, ChromeAIUnsupportedError as m, ChromeLocalAIClient as n, type ChromeLocalFallbackOptions as o, type ChromeLocalPipelinePhase as p, ChromeLocalProvider as q, type ChromeLocalProviderOptions as r, type CompatibleAIUsage as s, type CompatibleChatRequest as t, type CompatibleModelListResult as u, createAIClientWithChromeLocalFallback as v, createChromeLocalAIClient as w, createChromeLocalProvider as x, isAbortError as y, isDirectLanguage as z };

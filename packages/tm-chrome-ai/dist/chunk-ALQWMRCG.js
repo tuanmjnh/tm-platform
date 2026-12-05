@@ -1,6 +1,20 @@
 // src/errors.ts
+var CHROME_AI_ERROR_CODES = {
+  UNSUPPORTED: "chrome-ai.unsupported",
+  UNAVAILABLE: "chrome-ai.unavailable",
+  NEEDS_DOWNLOAD: "chrome-ai.needs-download",
+  DOWNLOADING: "chrome-ai.downloading",
+  ABORTED: "chrome-ai.aborted",
+  QUOTA_EXCEEDED: "chrome-ai.quota-exceeded",
+  TRANSLATION_FAILED: "chrome-ai.translation-failed",
+  JSON_PARSE_FAILED: "chrome-ai.json-parse-failed",
+  EXTENSION_POPUP_BLOCKED: "chrome-ai.extension-popup-blocked",
+  INVALID_INPUT: "chrome-ai.invalid-input",
+  UNKNOWN: "chrome-ai.unknown"
+};
 var ChromeAIError = class extends Error {
   code;
+  messageParams;
   fallbackSuggested;
   status;
   surface;
@@ -8,15 +22,29 @@ var ChromeAIError = class extends Error {
     super(message, extra.cause !== void 0 ? { cause: extra.cause } : void 0);
     this.name = "ChromeAIError";
     this.code = code;
-    this.fallbackSuggested = extra.fallbackSuggested ?? (code === "chrome-ai.unsupported" || code === "chrome-ai.unavailable" || code === "chrome-ai.needs-download" || code === "chrome-ai.downloading");
+    this.messageParams = extra.messageParams;
+    this.fallbackSuggested = extra.fallbackSuggested ?? (code === CHROME_AI_ERROR_CODES.UNSUPPORTED || code === CHROME_AI_ERROR_CODES.UNAVAILABLE || code === CHROME_AI_ERROR_CODES.NEEDS_DOWNLOAD || code === CHROME_AI_ERROR_CODES.DOWNLOADING);
     this.status = extra.status;
     this.surface = extra.surface;
+  }
+  toJSON() {
+    return {
+      name: this.name,
+      code: this.code,
+      message: this.message,
+      ...this.messageParams ? { messageParams: this.messageParams } : {},
+      fallbackSuggested: this.fallbackSuggested,
+      ...this.surface ? { surface: this.surface } : {}
+    };
   }
 };
 var ChromeAIUnsupportedError = class extends ChromeAIError {
   taskType;
   constructor(message, extra = {}) {
-    super(extra.code ?? "chrome-ai.unsupported", message, { ...extra, fallbackSuggested: extra.fallbackSuggested ?? true });
+    super(extra.code ?? CHROME_AI_ERROR_CODES.UNSUPPORTED, message, {
+      ...extra,
+      fallbackSuggested: extra.fallbackSuggested ?? true
+    });
     this.name = "ChromeAIUnsupportedError";
     this.taskType = extra.taskType;
   }
@@ -25,8 +53,11 @@ var ChromeAIModelNotReadyError = class extends ChromeAIError {
   taskType;
   availability;
   constructor(message, extra = {}) {
-    const code = extra.code ?? (extra.availability === "downloading" ? "chrome-ai.downloading" : "chrome-ai.needs-download");
-    super(code, message, { ...extra, fallbackSuggested: extra.fallbackSuggested ?? true });
+    const code = extra.code ?? (extra.availability === "downloading" ? CHROME_AI_ERROR_CODES.DOWNLOADING : CHROME_AI_ERROR_CODES.NEEDS_DOWNLOAD);
+    super(code, message, {
+      ...extra,
+      fallbackSuggested: extra.fallbackSuggested ?? true
+    });
     this.name = "ChromeAIModelNotReadyError";
     this.taskType = extra.taskType;
     this.availability = extra.availability;
@@ -35,25 +66,25 @@ var ChromeAIModelNotReadyError = class extends ChromeAIError {
 function isAbortError(err) {
   if (!err || typeof err !== "object") return false;
   const candidate = err;
-  return candidate.name === "AbortError" || candidate.code === "chrome-ai.aborted";
+  return candidate.name === "AbortError" || candidate.code === CHROME_AI_ERROR_CODES.ABORTED;
 }
 function isQuotaExceededError(err) {
   if (!err || typeof err !== "object") return false;
   const candidate = err;
-  return candidate.name === "QuotaExceededError" || candidate.code === "chrome-ai.quota-exceeded" || typeof candidate.message === "string" && /quotaexceeded/i.test(candidate.message);
+  return candidate.name === "QuotaExceededError" || candidate.code === CHROME_AI_ERROR_CODES.QUOTA_EXCEEDED || typeof candidate.message === "string" && /quotaexceeded/i.test(candidate.message);
 }
-function toChromeAIError(err, fallbackCode = "chrome-ai.unknown") {
+function toChromeAIError(err, fallbackCode = CHROME_AI_ERROR_CODES.UNKNOWN) {
   if (err instanceof ChromeAIError) return err;
   if (isAbortError(err)) {
-    return new ChromeAIError("chrome-ai.aborted", "Y\xEAu c\u1EA7u Chrome Built-in AI \u0111\xE3 b\u1ECB h\u1EE7y.", {
+    return new ChromeAIError(CHROME_AI_ERROR_CODES.ABORTED, "Chrome Built-in AI request was aborted.", {
       cause: err,
       fallbackSuggested: false
     });
   }
   if (isQuotaExceededError(err)) {
     return new ChromeAIError(
-      "chrome-ai.quota-exceeded",
-      "N\u1ED9i dung v\u01B0\u1EE3t qu\xE1 c\u1EEDa s\u1ED5 ng\u1EEF c\u1EA3nh (Context Window) c\u1EE7a Gemini Nano.",
+      CHROME_AI_ERROR_CODES.QUOTA_EXCEEDED,
+      "Input exceeds Gemini Nano context window quota.",
       { cause: err, fallbackSuggested: true }
     );
   }
@@ -65,7 +96,7 @@ function toChromeAIError(err, fallbackCode = "chrome-ai.unknown") {
 var DEFAULT_LANGUAGE_MODEL_OPTIONS = {
   expectedOutputs: [{ type: "text", languages: ["en"] }]
 };
-var DEFAULT_FALLBACK_HINT = "B\u1EA1n c\xF3 th\u1EC3 chuy\u1EC3n sang provider d\xF9ng API Key (OpenAI, Gemini Cloud, Anthropic...) ho\u1EB7c Ollama \u0111\xE3 c\u1EA5u h\xECnh.";
+var DEFAULT_FALLBACK_HINT = "Switch to a configured API-key provider (OpenAI, Gemini Cloud, Anthropic) or local Ollama.";
 function resolveChromeAIRuntime(custom) {
   if (custom) return custom;
   const scope = globalThis;
@@ -91,25 +122,25 @@ function resolveOverallStatus(browserSupported, parts) {
   if (!browserSupported) {
     return {
       overallStatus: "UNSUPPORTED",
-      reason: "Tr\xECnh duy\u1EC7t hi\u1EC7n t\u1EA1i kh\xF4ng h\u1ED7 tr\u1EE3 Chrome Built-in AI (thi\u1EBFu LanguageModel ho\u1EB7c Translator API)."
+      reason: "Browser does not support Chrome Built-in AI (missing LanguageModel or Translator API)."
     };
   }
   if (parts.some((p) => p === "unavailable")) {
     return {
       overallStatus: "UNSUPPORTED",
-      reason: "Thi\u1EBFt b\u1ECB ho\u1EB7c tr\xECnh duy\u1EC7t ch\u01B0a \u0111\xE1p \u1EE9ng y\xEAu c\u1EA7u ph\u1EA7n c\u1EE9ng/l\u01B0u tr\u1EEF cho Gemini Nano (c\u1EA7n GPU/RAM ph\xF9 h\u1EE3p v\xE0 kho\u1EA3ng 22GB dung l\u01B0\u1EE3ng tr\u1ED1ng)."
+      reason: "Device or browser does not meet hardware/storage requirements for Gemini Nano (requires compatible GPU/RAM and ~22GB free disk space)."
     };
   }
   if (parts.some((p) => p === "downloading")) {
     return {
       overallStatus: "DOWNLOADING",
-      reason: "M\xF4 h\xECnh AI ho\u1EB7c g\xF3i ng\xF4n ng\u1EEF \u0111ang \u0111\u01B0\u1EE3c t\u1EA3i xu\u1ED1ng ng\u1EA7m."
+      reason: "AI model or translation pack is currently downloading in the background."
     };
   }
   if (parts.some((p) => p === "downloadable")) {
     return {
       overallStatus: "NEEDS_DOWNLOAD",
-      reason: "M\xF4 h\xECnh Gemini Nano (~4GB) ho\u1EB7c g\xF3i d\u1ECBch Vi\u1EC7t-Anh c\u1EA7n \u0111\u01B0\u1EE3c t\u1EA3i v\u1EC1 m\xE1y tr\u01B0\u1EDBc khi s\u1EED d\u1EE5ng."
+      reason: "Gemini Nano (~4GB) or Vietnamese-English translation packs must be downloaded before use."
     };
   }
   return { overallStatus: "READY" };
@@ -139,7 +170,7 @@ async function checkChromeLocalAIStatus(options = {}) {
         translatorEnToVi: "unavailable"
       },
       params: null,
-      reason: "Tr\xECnh duy\u1EC7t kh\xF4ng h\u1ED7 tr\u1EE3 LanguageModel API (Chrome Built-in AI).",
+      reason: "Browser does not support LanguageModel API (Chrome Built-in AI).",
       fallbackHint: DEFAULT_FALLBACK_HINT,
       checkedAt
     };
@@ -212,7 +243,7 @@ var CHARS_PER_TOKEN_ESTIMATE = 3.5;
 function truncateTextToFitChars(text, maxChars) {
   if (maxChars <= 0) return "";
   if (text.length <= maxChars) return text;
-  const marker = "\n...[n\u1ED9i dung \u0111\xE3 \u0111\u01B0\u1EE3c r\xFAt g\u1ECDn \u0111\u1EC3 v\u1EEBa Context Window]...\n";
+  const marker = "\n...[truncated to fit context window]...\n";
   if (maxChars <= marker.length + 32) {
     return text.slice(0, Math.max(1, maxChars));
   }
@@ -269,13 +300,14 @@ var ChromeAISessionPool = class {
   }
   async acquireBaseSession(config = {}, options = {}) {
     if (options.signal?.aborted) {
-      throw new ChromeAIError("chrome-ai.aborted", "Y\xEAu c\u1EA7u t\u1EA1o session \u0111\xE3 b\u1ECB h\u1EE7y.");
+      throw new ChromeAIError("chrome-ai.aborted", "Session creation was aborted.");
     }
     const runtime = this.getRuntime(options.runtime);
     if (!runtime.LanguageModel || typeof runtime.LanguageModel.create !== "function") {
       throw new ChromeAIError(
         "chrome-ai.unsupported",
-        "Tr\xECnh duy\u1EC7t kh\xF4ng h\u1ED7 tr\u1EE3 LanguageModel API."
+        "Browser does not support the LanguageModel API.",
+        { messageParams: { apiName: "LanguageModel" } }
       );
     }
     const key = buildSessionPoolKey(config);
@@ -328,13 +360,14 @@ var ChromeAISessionPool = class {
   }
   async acquireTranslator(sourceLanguage, targetLanguage, options = {}) {
     if (options.signal?.aborted) {
-      throw new ChromeAIError("chrome-ai.aborted", "Y\xEAu c\u1EA7u Translator \u0111\xE3 b\u1ECB h\u1EE7y.");
+      throw new ChromeAIError("chrome-ai.aborted", "Translator request was aborted.");
     }
     const runtime = this.getRuntime(options.runtime);
     if (!runtime.Translator || typeof runtime.Translator.create !== "function") {
       throw new ChromeAIError(
         "chrome-ai.unsupported",
-        "Tr\xECnh duy\u1EC7t kh\xF4ng h\u1ED7 tr\u1EE3 Translator API."
+        "Browser does not support the Translator API.",
+        { messageParams: { apiName: "Translator" } }
       );
     }
     const key = `${sourceLanguage}->${targetLanguage}`;
@@ -402,6 +435,7 @@ function disposeAll() {
 }
 
 export {
+  CHROME_AI_ERROR_CODES,
   ChromeAIError,
   ChromeAIUnsupportedError,
   ChromeAIModelNotReadyError,
@@ -421,4 +455,4 @@ export {
   defaultChromeAISessionPool,
   disposeAll
 };
-//# sourceMappingURL=chunk-PO35DZRG.js.map
+//# sourceMappingURL=chunk-ALQWMRCG.js.map
