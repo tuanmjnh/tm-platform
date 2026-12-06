@@ -136,7 +136,10 @@ for (const pkg of packages) {
 
 // Packages are consumed by pinned commit, so a published interface is a
 // contract: the set of export subpaths may only grow.
-const expectedSubpaths = { 'tm-cut-core': ['./generationAdapter', './providerAdapter'] }
+const expectedSubpaths = {
+  'tm-admin-contracts': ['./public', './public/v1', './service/v1', './common', './types'],
+  'tm-cut-core': ['./generationAdapter', './providerAdapter']
+}
 for (const { pkg } of graph) {
   const published = JSON.parse(fs.readFileSync(path.join(packagesDir, pkg, 'dist', 'package.json'), 'utf8'))
   for (const sub of expectedSubpaths[pkg] || []) {

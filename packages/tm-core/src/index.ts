@@ -1,4 +1,7 @@
 export * from './format/date.js'
+export * from './format/currency.js'
+export * from './localization/index.js'
+export * from './web/index.js'
 export * from './slug/index.js'
 export * from './text/index.js'
 // Explicit: the text barrel already exports a different toSlug.

@@ -1,7 +1,7 @@
 # Platform package boundaries
 
 What each `@tuanmjnh` package owns, what it may import, and where the boundary is
-enforced. Measured against the tree at `tm-core@0.4.0`, not against the plan.
+enforced. (Originally audited at `tm-core@0.4.0`; reconciled `2026-12-06` to include `tm-auth`, `tm-storage`, `tm-nuxt`, `tm-admin-contracts@0.1.0`, and `tm-ui@0.4.0`.)
 
 ## Dependency graph
 
@@ -9,17 +9,21 @@ Edges are real imports, read from each package's `src/`. A package with no
 outgoing edge has none (`—`), which is what makes it safe to load anywhere.
 
 ```
-tm-types        —                     (contracts only)
-tm-utils        —                     (pure functions)
-tm-validators   zod                   (validation only)
-tm-core         —                     (zero runtime dependency)
-tm-mongo        —                     (mongoose injected by the app)
-tm-cut-core     —                     (zero runtime dependency)
-tm-ai-client    —                     (fetch only)
-tm-chrome-ai    —                     (Chrome Built-in AI globals only; SSR-safe)
-tm-hub-client   —                     (fetch only)
-tm-ui           tm-core, vue, @nuxt/ui, @vueuse/core,
-                @he-tree/vue, sortablejs
+tm-types            —                     (contracts only)
+tm-utils            —                     (pure functions)
+tm-validators       zod                   (validation only)
+tm-admin-contracts  zod                   (TM-Admin <-> TM-Site public v1 wire DTOs; 0 mongoose)
+tm-core             —                     (zero runtime dependency)
+tm-mongo            —                     (mongoose injected by the app)
+tm-cut-core         —                     (zero runtime dependency)
+tm-auth             —                     (standalone JWT/Supabase auth; optional ./hub)
+tm-storage          —                     (memory/S3/local/Supabase/UploadThing; optional ./hub)
+tm-ai-client        —                     (fetch only; optional ./hub)
+tm-chrome-ai        —                     (Chrome Built-in AI globals only; SSR-safe)
+tm-nuxt             tm-auth, tm-core      (optional Nuxt 4 guards)
+tm-hub-client       —                     (fetch only)
+tm-ui               tm-core, vue, @nuxt/ui, @vueuse/core,
+                    @he-tree/vue, sortablejs
 ```
 
 Nothing imports `tm-ui` except an app. `tm-core` is the only package `tm-ui`
@@ -33,6 +37,7 @@ and cannot form a cycle.
 | `tm-types` | Shared TypeScript contracts and DTO shapes | Validation, runtime code |
 | `tm-utils` | Pure helpers with no browser, Node or Electron import | Anything that needs a platform API |
 | `tm-validators` | Zod schemas, parsing, inferred types | Domain rules that need a database |
+| `tm-admin-contracts` | TM-Admin ↔ TM-Site versioned v1 Zod contracts, inferred DTOs, privacy checks, typed public client | Mongoose models, DB connections, app UI |
 | `tm-core` | Format/slug/text/IO/codec/image/random helpers, route-tree and menu-tree builders, the RBAC **evaluator** | Capability catalogs (app data), a DB layer, Nuxt or Vue |
 | `tm-ai-client` | Chat, streaming, OpenAI-compatible and Anthropic adapters, `chrome_local` runner hook, error normalization, model discovery, app-local AI config drivers | Provider credentials, a relay server, hub policy |
 | `tm-chrome-ai` | Chrome Built-in AI (`LanguageModel` + `Translator`) status check, model downloader, `vi <-> en` translation pipeline, session pooling, MV3 Extension helpers | UI components, server secrets, HTTP API calls |
@@ -94,11 +99,6 @@ also fails on a package whose `src/` names an app alias.
 
 ## Known gaps
 
-- `tm-ui` declares `@tuanmjnh/tm-core` as a peer at `^0.2.0` while `tm-core` is
-  `0.4.0`. The caret range does not include `0.4.x`. It works today because apps
-  install both by pinned commit and pnpm does not hard-fail on a peer range; a
-  registry install would warn. Fixing it is a `tm-ui` release, tracked in the
-  release checklist, not a behaviour change.
-- `@tuanmjnh/tm-hub-client@1.2.3`'s published README still describes the
-  app-owned menu with the alias wording reversed. Correcting it needs a
-  republish.
+- `@tuanmjnh/tm-ui@0.4.0` peer dependency on `@tuanmjnh/tm-core` now spans `^0.2.0 || ^0.3.0 || ^0.4.0 || ^0.5.0` (resolving the earlier `^0.2.0` drift).
+- `@tuanmjnh/tm-admin-contracts@0.1.0` is workspace & GitHub-pinned ready, not yet published to npm; `orders/lookup`, `supplier/orders`, `D3` customer auth, `D4` module tenancy, and `D5` checkout remain deferred/blocked until owner sign-off.
+- `@tuanmjnh/tm-hub-client@1.2.3`'s published README still describes the app-owned menu with the alias wording reversed. Correcting it needs a republish.

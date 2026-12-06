@@ -5,6 +5,7 @@ Recommended reading order for developers and AI coding agents:
 1. **Architecture & Decisions**:
    - [Architecture Overview](./architecture.md)
    - [Package Catalog](./package-catalog.md)
+   - [TM-Admin Public API v1 Contract](./contracts/tm-admin-public-api-v1.md)
    - [Package Boundary Map](./audits/package-boundary-map.md)
    - [Architecture Decision Records (ADRs)](./decisions/README.md)
 2. **Core Capabilities**:

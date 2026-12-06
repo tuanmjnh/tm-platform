@@ -23,6 +23,7 @@
     "release:publish:types": "node scripts/release.mjs publish tm-types",
     "release:publish:utils": "node scripts/release.mjs publish tm-utils",
     "release:publish:validators": "node scripts/release.mjs publish tm-validators",
+    "release:publish:admin-contracts": "node scripts/release.mjs publish tm-admin-contracts",
     "release:publish:cut-core": "node scripts/release.mjs publish @tuanmjnh/tm-cut-core",
     "release:publish:hub-client": "node scripts/release.mjs publish @tuanmjnh/tm-hub-client",
     "release:publish:mongo": "node scripts/release.mjs publish tm-mongo",

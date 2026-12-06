@@ -11,8 +11,18 @@ import {
   createMapSecretResolver,
   createPlatform,
   filterMenuTree,
-  grantsCapability
+  formatCurrencyAmount,
+  formatSeoTitle,
+  grantsCapability,
+  resolveLocalized,
+  sanitizePublicHref
 } from '@tuanmjnh/tm-core'
+import {
+  PublicProductSchema,
+  assertNoPrivatePublicFields,
+  createPublicAdminClient,
+  parsePublicContract
+} from '@tuanmjnh/tm-admin-contracts/public/v1'
 import { createServerAuthGuard } from '@tuanmjnh/tm-nuxt/server'
 import { createMemoryStorageAdapter } from '@tuanmjnh/tm-storage'
 
@@ -102,5 +112,53 @@ await assert.rejects(
 const mgmt = createInMemoryAIManagementService()
 const conn = await mgmt.createConnection({ providerId: 'openai', name: 'Main', apiKey: 'sk-test' })
 assert.equal((await mgmt.getUsage(conn.id)).status, 'unsupported')
+
+// 5. Single-source-of-truth contract round-trip: TM-Admin producer -> TM-Site consumer
+const localizedTitle = resolveLocalized({ vi: 'Trà Sen', en: 'Lotus Tea' }, 'en', 'vi')
+assert.equal(formatSeoTitle(localizedTitle, '%s | Sen Tuấn'), 'Lotus Tea | Sen Tuấn')
+assert.equal(sanitizePublicHref('javascript:alert(1)'), '/')
+assert.equal(
+  formatCurrencyAmount(250000, { symbol: '₫', decimalPlaces: 0, position: 'suffix', space: true, numberFormat: 'vi-VN' }),
+  '250.000 ₫'
+)
+
+const adminSerializedProduct = parsePublicContract(PublicProductSchema, {
+  id: 'prod-1',
+  sku: 'SEN-01',
+  barcode: '',
+  uom: 'box',
+  productType: 'simple',
+  name: localizedTitle,
+  slug: 'lotus-tea',
+  description: '<p>Tea</p>',
+  categoryId: 'cat-1',
+  categoryName: 'Tea',
+  price: 250000,
+  compareAtPrice: 300000,
+  inStock: true,
+  stock: 10,
+  status: 'active',
+  thumbnail: '/tea.jpg',
+  gallery: ['/tea.jpg'],
+  tags: ['tea'],
+  attributes: [],
+  options: [],
+  variants: [],
+  seo: { metaTitle: 'Lotus Tea', metaDescription: 'Desc', keywords: ['tea'] },
+  costPrice: 100000 // Must be stripped before public emission
+})
+assertNoPrivatePublicFields(adminSerializedProduct)
+
+const siteClient = createPublicAdminClient({
+  baseUrl: 'https://admin.example.local',
+  fetch: async () =>
+    new Response(
+      JSON.stringify({ locale: 'en', page: 1, limit: 20, total: 1, items: [adminSerializedProduct] }),
+      { status: 200 }
+    )
+})
+const siteCatalog = await siteClient.getProducts({ locale: 'en', page: 1, limit: 20 })
+assert.equal(siteCatalog.items[0].name, 'Lotus Tea')
+assert.equal('costPrice' in siteCatalog.items[0], false)
 
 console.log('standalone-node e2e: all assertions passed')

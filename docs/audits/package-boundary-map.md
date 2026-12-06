@@ -1,25 +1,30 @@
-# Package Boundary Map & Security/Runtime Audit (Phase 0)
+# Package Boundary Map & Security/Runtime Audit
 
-- **Audit date**: 2026-12-01
-- **Commit**: `main` @ `d32c83b`
+- **Historical baseline audit date**: 2026-12-01 (`main` @ `d32c83b`)
+- **Reconciled**: 2026-12-06 (added `@tuanmjnh/tm-admin-contracts@0.1.0`, verified `tm-ui@0.4.0` peer fix, `check-boundaries.mjs` + `pack-verify.mjs` CI gates)
 
 ---
 
 ## 1. Current Dependency Graph
 
 ```text
-tm-types        ──▶ (zero runtime deps)
-tm-utils        ──▶ (zero runtime deps)
-tm-validators   ──▶ zod (^4.6.7)
-tm-core         ──▶ (zero runtime deps)
-tm-mongo        ──▶ (zero runtime deps; mongoose injected)
-tm-cut-core     ──▶ (zero runtime deps)
-tm-ai-client    ──▶ (zero runtime deps; fetch + WebCrypto)
-tm-hub-client   ──▶ (zero runtime deps; fetch)
-tm-ui           ──▶ @tuanmjnh/tm-core (peer ^0.2.0), vue, @nuxt/ui, @vueuse/core, @he-tree/vue, sortablejs
+tm-types            ──▶ (zero runtime deps)
+tm-utils            ──▶ (zero runtime deps)
+tm-validators       ──▶ zod (^4.6.7)
+tm-admin-contracts  ──▶ zod (^4.6.7; zero mongoose/mongodb; ./types has 0 runtime JS)
+tm-core             ──▶ (zero runtime deps)
+tm-mongo            ──▶ (zero runtime deps; mongoose injected)
+tm-cut-core         ──▶ (zero runtime deps)
+tm-ai-client        ──▶ (zero runtime deps; fetch + WebCrypto)
+tm-chrome-ai        ──▶ (Chrome Built-in AI globals; SSR-safe)
+tm-auth             ──▶ (zero runtime deps; optional ./hub at runtime)
+tm-storage          ──▶ (zero runtime deps; optional ./hub at runtime)
+tm-nuxt             ──▶ @tuanmjnh/tm-auth, @tuanmjnh/tm-core (peers)
+tm-hub-client       ──▶ (zero runtime deps; fetch)
+tm-ui               ──▶ @tuanmjnh/tm-core (peer ^0.2.0 || ^0.3.0 || ^0.4.0 || ^0.5.0), vue, @nuxt/ui, @vueuse/core, @he-tree/vue, sortablejs
 ```
 
-No circular dependencies exist today. `tm-hub-client` is not imported by any other package.
+No circular dependencies exist today. `tm-hub-client` is not imported by any of the 12 standalone packages checked by `scripts/check-boundaries.mjs`.
 
 ---
 

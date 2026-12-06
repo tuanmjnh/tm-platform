@@ -16,7 +16,9 @@ pnpm add @tuanmjnh/tm-core
 
 | Area | Examples |
 |---|---|
-| Format | `formatDate`, `formatNumber`, `formatTimeAgo` |
+| Format | `formatDate`, `formatNumber`, `formatTimeAgo`, `formatCurrencyAmount` |
+| Localization | `resolveLocalized`, `normalizeLocalizedRecord`, `isSafeLocaleKey` |
+| Web / SEO / Pagination | `sanitizePublicHref`, `normalizeRedirectFromPath`, `normalizeRedirectToPath`, `formatSeoTitle`, `clampPagination` |
 | Slug / text | `slugify`, `toSlug`, `toCamelCase`, `toSnakeCase`, `removeVietnameseAccents`, `countStats`, `sortLinesAsc`, `removeDuplicateLines` |
 | Encoding | `encodeBase64`, `decodeBase64Safe`, `encodeHex`, `encodeJwt`, `decodeJwt`, `b64urlToBuf`, `bufToB64url` |
 | Hashing | `md5`, `sha256`, `runHash` |

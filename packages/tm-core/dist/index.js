@@ -34,6 +34,157 @@ var formatNumber = (value, intlOptions, locale) => {
   return new Intl.NumberFormat(locale || "vi-VN", intlOptions).format(num);
 };
 
+// src/format/currency.ts
+function formatCurrencyAmount(amount, options = {}) {
+  const {
+    symbol,
+    currencyCode = "VND",
+    decimalPlaces = 0,
+    position = "suffix",
+    space = true,
+    numberFormat = "vi-VN",
+    fallback = "0"
+  } = options;
+  if (amount === void 0 || amount === null || amount === "") {
+    return fallback;
+  }
+  const num = typeof amount === "number" ? amount : Number(amount);
+  if (!Number.isFinite(num)) {
+    return fallback;
+  }
+  const formatted = new Intl.NumberFormat(numberFormat || "vi-VN", {
+    minimumFractionDigits: decimalPlaces,
+    maximumFractionDigits: decimalPlaces
+  }).format(num);
+  const unit = (symbol ?? currencyCode ?? "").trim();
+  if (!unit) return formatted;
+  const sep = space ? " " : "";
+  return position === "prefix" ? `${unit}${sep}${formatted}` : `${formatted}${sep}${unit}`;
+}
+
+// src/localization/index.ts
+var RESERVED_KEYS = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
+var LOCALE_KEY_RE = /^[a-z]{2,8}(?:-[a-z0-9]{2,8})?$/i;
+function isSafeLocaleKey(key) {
+  if (typeof key !== "string") return false;
+  const trimmed = key.trim();
+  if (!trimmed || RESERVED_KEYS.has(trimmed)) return false;
+  return LOCALE_KEY_RE.test(trimmed);
+}
+function normalizeLocalizedRecord(input) {
+  const out = {};
+  if (!input || typeof input !== "object") return out;
+  const entries = input instanceof Map ? input.entries() : Object.entries(input);
+  for (const [rawKey, rawVal] of entries) {
+    if (typeof rawKey !== "string") continue;
+    const key = rawKey.trim().toLowerCase();
+    if (!isSafeLocaleKey(key)) continue;
+    if (typeof rawVal === "string") {
+      out[key] = rawVal;
+    } else if (rawVal !== null && rawVal !== void 0 && (typeof rawVal === "number" || typeof rawVal === "boolean")) {
+      out[key] = String(rawVal);
+    }
+  }
+  return out;
+}
+function resolveLocalized(map, locale, defaultLocale = "vi", fallback = "") {
+  if (typeof map === "string") return map.trim() || fallback;
+  if (!map) return fallback;
+  const record = map instanceof Map ? normalizeLocalizedRecord(map) : map;
+  const normalizedLocale = locale.trim().toLowerCase();
+  const normalizedDefault = defaultLocale.trim().toLowerCase();
+  const direct = normalizedLocale ? record[normalizedLocale]?.trim() : "";
+  if (direct) return direct;
+  const def = normalizedDefault ? record[normalizedDefault]?.trim() : "";
+  if (def) return def;
+  for (const [key, val] of Object.entries(record)) {
+    if (RESERVED_KEYS.has(key)) continue;
+    if (typeof val === "string" && val.trim().length > 0) {
+      return val.trim();
+    }
+  }
+  return fallback;
+}
+
+// src/web/index.ts
+function sanitizePublicHref(raw) {
+  if (typeof raw !== "string") return "/";
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.startsWith("//")) return "/";
+  if (/^(javascript|data|vbscript):/i.test(trimmed)) return "/";
+  if (trimmed.startsWith("/") || trimmed.startsWith("#") || /^https?:\/\//i.test(trimmed) || /^mailto:/i.test(trimmed) || /^tel:/i.test(trimmed)) {
+    return trimmed;
+  }
+  if (/^[a-zA-Z0-9][a-zA-Z0-9/_\-.?=&%#]*$/.test(trimmed) && !trimmed.includes(":")) {
+    return `/${trimmed}`;
+  }
+  return "/";
+}
+function normalizeRedirectFromPath(raw) {
+  if (typeof raw !== "string") return "";
+  const trimmed = raw.trim();
+  if (!trimmed || /[\u0000-\u001f\u007f]/.test(trimmed)) return "";
+  let path = trimmed;
+  if (/^https?:\/\//i.test(path)) {
+    try {
+      const parsed = new URL(path);
+      path = `${parsed.pathname}${parsed.search}`;
+    } catch {
+      return "";
+    }
+  }
+  if (path.startsWith("//")) return "";
+  path = path.replace(/^\/+/, "/");
+  if (!path.startsWith("/")) {
+    path = `/${path}`;
+  }
+  if (path.length > 1 && path.endsWith("/")) {
+    path = path.replace(/\/+$/, "");
+  }
+  return path;
+}
+function normalizeRedirectToPath(raw) {
+  if (typeof raw !== "string") return "";
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.startsWith("//") || /[\u0000-\u001f\u007f]/.test(trimmed)) return "";
+  if (/^(javascript|data|vbscript):/i.test(trimmed)) return "";
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  let path = trimmed.replace(/^\/+/, "/");
+  if (!path.startsWith("/")) {
+    path = `/${path}`;
+  }
+  if (path.length > 1 && path.endsWith("/")) {
+    path = path.replace(/\/+$/, "");
+  }
+  return path;
+}
+function formatSeoTitle(title, titleTemplate = "%s", siteShortName = "") {
+  const cleanTitle = typeof title === "string" ? title.trim() : "";
+  const cleanTemplate = typeof titleTemplate === "string" && titleTemplate.trim() ? titleTemplate.trim() : "%s";
+  const cleanSite = typeof siteShortName === "string" ? siteShortName.trim() : "";
+  if (!cleanTitle) return cleanSite;
+  if (cleanTemplate.includes("%s")) {
+    return cleanTemplate.replace(/%s/g, cleanTitle);
+  }
+  return `${cleanTitle} | ${cleanTemplate}`;
+}
+function clampPagination(input = {}) {
+  const defaultLimit = typeof input.defaultLimit === "number" && input.defaultLimit >= 1 ? Math.floor(input.defaultLimit) : 20;
+  const maxLimit = typeof input.maxLimit === "number" && input.maxLimit >= 1 ? Math.floor(input.maxLimit) : 50;
+  const parsedPage = Number.parseInt(String(input.page ?? "1"), 10);
+  const page = Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
+  const parsedLimit = Number.parseInt(String(input.limit ?? defaultLimit), 10);
+  const rawLimit = Number.isFinite(parsedLimit) && parsedLimit >= 1 ? parsedLimit : defaultLimit;
+  const limit = Math.min(maxLimit, Math.max(1, rawLimit));
+  return {
+    page,
+    limit,
+    skip: (page - 1) * limit
+  };
+}
+
 // src/slug/index.ts
 var toSlug = (str) => {
   return str.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").replace(/([^0-9a-z-\s])/g, "").replace(/(\s+)/g, "-").replace(/-+/g, "-").replace(/^-+|-+$/g, "");
@@ -2257,6 +2408,7 @@ export {
   buildRouteTree,
   can,
   canAccessApp,
+  clampPagination,
   cleanImageUrl,
   cleanSpaces,
   cleanTransferValue,
@@ -2290,8 +2442,10 @@ export {
   escapeRegExp,
   filterMenuTree,
   flattenPermissions,
+  formatCurrencyAmount,
   formatDate,
   formatNumber,
+  formatSeoTitle,
   formatTimeAgo,
   generateApiKey,
   generateEan13,
@@ -2327,10 +2481,14 @@ export {
   isImage,
   isRawSvg,
   isRootClaims,
+  isSafeLocaleKey,
   isSafeMenuUrl,
   isSpecialImage,
   md5,
   minifySvg,
+  normalizeLocalizedRecord,
+  normalizeRedirectFromPath,
+  normalizeRedirectToPath,
   numberLines,
   parseAiTransfer,
   readCsv,
@@ -2343,12 +2501,14 @@ export {
   requirePermission,
   resolveAccessContext,
   resolveConfigLayers,
+  resolveLocalized,
   reverseCharacters,
   reverseLines,
   reverseText,
   rot13,
   runBatchPool,
   runHash,
+  sanitizePublicHref,
   sanitizeSvg,
   serializeAiTransfer,
   sha1,

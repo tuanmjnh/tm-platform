@@ -2,6 +2,82 @@ declare const formatDate: (dateString?: string | number | Date | null, locale?: 
 declare const formatTimeAgo: (date: string | Date | number | undefined | null, locale?: string | null) => string;
 declare const formatNumber: (value: number | string | undefined | null, intlOptions?: Intl.NumberFormatOptions, locale?: string | null) => string;
 
+interface CurrencyDisplayOptions {
+    /** Currency symbol (e.g. '₫', '$', '€'). Falls back to currencyCode if omitted. */
+    symbol?: string;
+    /** ISO currency code used when `symbol` is empty or omitted. */
+    currencyCode?: string;
+    /** Number of decimal places to format (`0` or `2`). Defaults to `0`. */
+    decimalPlaces?: 0 | 2;
+    /** Placement relative to formatted digits. Defaults to `'suffix'`. */
+    position?: 'suffix' | 'prefix';
+    /** Whether to insert a space between the number and symbol. Defaults to `true`. */
+    space?: boolean;
+    /** BCP 47 locale passed to `Intl.NumberFormat`. Defaults to `'vi-VN'`. */
+    numberFormat?: string;
+    /** Returned when `amount` is null/undefined/NaN. Defaults to `'0'`. */
+    fallback?: string;
+}
+/**
+ * Formats a public numeric amount according to explicit display settings.
+ *
+ * Respects `R-06`: never performs implicit minor-unit scaling or FX conversion.
+ * Callers must pass the exact numeric value and matching `decimalPlaces` / `symbol`.
+ */
+declare function formatCurrencyAmount(amount: number | string | null | undefined, options?: CurrencyDisplayOptions): string;
+
+type LocalizedTextMap = Record<string, string>;
+/**
+ * Checks whether a key is a syntactically valid locale code and not a prototype-pollution key.
+ */
+declare function isSafeLocaleKey(key: string): boolean;
+/**
+ * Normalizes a localized map (`Map<string, unknown>` or plain record) into a plain safe
+ * `Record<string, string>` while stripping prototype-pollution keys and trimming keys.
+ */
+declare function normalizeLocalizedRecord(input: unknown): LocalizedTextMap;
+/**
+ * Deterministic localized text lookup matching TM-Admin fallback chain:
+ * requested `locale` -> `defaultLocale` -> first non-empty entry -> `fallback`.
+ */
+declare function resolveLocalized(map: LocalizedTextMap | Map<string, string> | string | undefined | null, locale: string, defaultLocale?: string, fallback?: string): string;
+
+interface PaginationClampInput {
+    page?: unknown;
+    limit?: unknown;
+    defaultLimit?: number;
+    maxLimit?: number;
+}
+interface ClampedPagination {
+    page: number;
+    limit: number;
+    skip: number;
+}
+/**
+ * Sanitizes public navigation/CTA URLs for shared TM-Admin / TM-Site consumption.
+ * Blocks `javascript:`, `data:`, `vbscript:` protocols and protocol-relative `//` URLs.
+ */
+declare function sanitizePublicHref(raw: string): string;
+/**
+ * Normalizes a relative source redirect path to start with a single `/` and have no
+ * trailing slash (except root `/`). Rejects empty, unparseable, or control-char inputs.
+ */
+declare function normalizeRedirectFromPath(raw: string): string;
+/**
+ * Normalizes a redirect destination path or safe `http(s):` URL.
+ * Rejects dangerous protocols and protocol-relative `//`.
+ */
+declare function normalizeRedirectToPath(raw: string): string;
+/**
+ * Formats an SEO title using TM-Admin's `%s` template convention (e.g. `'%s | Brand'`).
+ */
+declare function formatSeoTitle(title: string, titleTemplate?: string, siteShortName?: string): string;
+/**
+ * Clamps page/limit query parameters safely (`page >= 1`, `1 <= limit <= maxLimit`)
+ * and computes zero-based `skip`.
+ */
+declare function clampPagination(input?: PaginationClampInput): ClampedPagination;
+
 declare const toSlug: (str: string) => string;
 declare const toCode: (str: string) => string;
 declare const toNormalize: (string: string) => string;
@@ -743,4 +819,4 @@ interface PlatformInstance {
 }
 declare function createPlatform(options?: ProviderRegistryOptions): PlatformInstance;
 
-export { AI_TRANSFER_FORMATS, ALL_XFADE_TRANSITIONS, type AccessContext, type AiTransferFormat, type AiTransferIssue, type AiTransferMeta, type AiTransferParseOptions, type AiTransferParseResult, type AiTransferRow, type ApiErrorPayload, type AuditDecision, AuthorizationError, type AuthorizationOptions, type BatchPoolOptions, type BatchPoolResult, CONFIG_LAYER_ORDER, type CategoryProviderNamespace, type ConfigTrustLayer, DEFAULT_PASSWORD_OPTIONS, type DisplayType, type GrantClaims, type HashAlgorithm, type JwtDecoded, type JwtEncodeOptions, LEGACY_PERMISSION_ALIASES, type MenuNode, type ModulePermission, type PasswordOptions, type PlatformInstance, type PoolItem, type PoolItemStatus, type PrincipalInput, type ProviderAdapterFactory, type ProviderCapabilities, type ProviderCapabilityValue, type ProviderCategory, type ProviderConfigFieldOption, type ProviderConfigFieldSchema, type ProviderConfigFieldType, type ProviderContext, type ProviderDescriptor, type ProviderDiagnostics, ProviderError, type ProviderErrorCode, type ProviderErrorOptions, type ProviderHealthStatus, type ProviderInstance, type ProviderListFilter, type ProviderLogger, type ProviderMaturity, type ProviderRegistrationOptions, ProviderRegistry, type ProviderRegistryOptions, type RealisticFingerprint, type ResolveConfigLayersOptions, type ResolveConfigLayersResult, type ResourceScope, type RouteAccessEntry, type SecretResolver, type SecretResolverContext, type SystemRoute, type TextStats, type Translate, UnsupportedCapabilityError, type UsernameOptions, type XfadeTransitionItem, assertNoSecretsInPublicConfig, b64urlToBuf, bufToB64url, buildRouteTree, can, canAccessApp, cleanImageUrl, cleanSpaces, cleanTransferValue, computeAccessibleRouteIds, countStats, createEnvSecretResolver, createInflight, createMapSecretResolver, createPlatform, decodeAiTransfer, decodeBase64, decodeBase64Safe, decodeBinary, decodeHex, decodeJwt, decodeUrl, decodeUrlSafe, detectAiTransferFormat, detectDisplayType, downloadFile, encodeBase64, encodeBase64Safe, encodeBinary, encodeHex, encodeJwt, encodeUrl, encodeUrlSafe, ensureForwardSlash, escapeHtml, escapeHtmlSafe, escapeRegExp, filterMenuTree, flattenPermissions, formatDate, formatNumber, formatTimeAgo, generateApiKey, generateEan13, generateEmail, generateHexKey, generateName, generatePassword, generatePasswordBatch, generatePin, generateRandomKey, generateRandomKeyBatch, generateRealisticFingerprint, generateToken, generateUsername, generateUsernameBatch, generateUuid, getApiErrorStatus, getErrorKey, getErrorMessage, getImage, getPresetErrorMessage, grantsCapability, groupFlatPermissions, hasAll, hasAllCapabilities, hasAllRoutes, hasAny, hasAnyCapability, hasCapability, isFullAccessRole, isHubConnectionError, isIconify, isImage, isRawSvg, isRootClaims, isSafeMenuUrl, isSpecialImage, md5, minifySvg, numberLines, parseAiTransfer, readCsv, readJson, redactHeaders, redactSecrets, removeDuplicateLines, removeEmptyLines, removeVietnameseAccents, requirePermission, resolveAccessContext, resolveConfigLayers, reverseCharacters, reverseLines, reverseText, rot13, runBatchPool, runHash, sanitizeSvg, serializeAiTransfer, sha1, sha256, sha384, sha512, slugify, sortLinesAsc, sortLinesDesc, toAlternatingCase, toCamelCase, toCapitalize, toCode, toConstantCase, toInverseCase, toKebabCase, toLowerCase, toNormalize, toPascalCase, toSentenceCase, toSlug, toSnakeCase, toUpperCase, unescapeHtml, unescapeHtmlSafe, validateProviderConfig };
+export { AI_TRANSFER_FORMATS, ALL_XFADE_TRANSITIONS, type AccessContext, type AiTransferFormat, type AiTransferIssue, type AiTransferMeta, type AiTransferParseOptions, type AiTransferParseResult, type AiTransferRow, type ApiErrorPayload, type AuditDecision, AuthorizationError, type AuthorizationOptions, type BatchPoolOptions, type BatchPoolResult, CONFIG_LAYER_ORDER, type CategoryProviderNamespace, type ClampedPagination, type ConfigTrustLayer, type CurrencyDisplayOptions, DEFAULT_PASSWORD_OPTIONS, type DisplayType, type GrantClaims, type HashAlgorithm, type JwtDecoded, type JwtEncodeOptions, LEGACY_PERMISSION_ALIASES, type LocalizedTextMap, type MenuNode, type ModulePermission, type PaginationClampInput, type PasswordOptions, type PlatformInstance, type PoolItem, type PoolItemStatus, type PrincipalInput, type ProviderAdapterFactory, type ProviderCapabilities, type ProviderCapabilityValue, type ProviderCategory, type ProviderConfigFieldOption, type ProviderConfigFieldSchema, type ProviderConfigFieldType, type ProviderContext, type ProviderDescriptor, type ProviderDiagnostics, ProviderError, type ProviderErrorCode, type ProviderErrorOptions, type ProviderHealthStatus, type ProviderInstance, type ProviderListFilter, type ProviderLogger, type ProviderMaturity, type ProviderRegistrationOptions, ProviderRegistry, type ProviderRegistryOptions, type RealisticFingerprint, type ResolveConfigLayersOptions, type ResolveConfigLayersResult, type ResourceScope, type RouteAccessEntry, type SecretResolver, type SecretResolverContext, type SystemRoute, type TextStats, type Translate, UnsupportedCapabilityError, type UsernameOptions, type XfadeTransitionItem, assertNoSecretsInPublicConfig, b64urlToBuf, bufToB64url, buildRouteTree, can, canAccessApp, clampPagination, cleanImageUrl, cleanSpaces, cleanTransferValue, computeAccessibleRouteIds, countStats, createEnvSecretResolver, createInflight, createMapSecretResolver, createPlatform, decodeAiTransfer, decodeBase64, decodeBase64Safe, decodeBinary, decodeHex, decodeJwt, decodeUrl, decodeUrlSafe, detectAiTransferFormat, detectDisplayType, downloadFile, encodeBase64, encodeBase64Safe, encodeBinary, encodeHex, encodeJwt, encodeUrl, encodeUrlSafe, ensureForwardSlash, escapeHtml, escapeHtmlSafe, escapeRegExp, filterMenuTree, flattenPermissions, formatCurrencyAmount, formatDate, formatNumber, formatSeoTitle, formatTimeAgo, generateApiKey, generateEan13, generateEmail, generateHexKey, generateName, generatePassword, generatePasswordBatch, generatePin, generateRandomKey, generateRandomKeyBatch, generateRealisticFingerprint, generateToken, generateUsername, generateUsernameBatch, generateUuid, getApiErrorStatus, getErrorKey, getErrorMessage, getImage, getPresetErrorMessage, grantsCapability, groupFlatPermissions, hasAll, hasAllCapabilities, hasAllRoutes, hasAny, hasAnyCapability, hasCapability, isFullAccessRole, isHubConnectionError, isIconify, isImage, isRawSvg, isRootClaims, isSafeLocaleKey, isSafeMenuUrl, isSpecialImage, md5, minifySvg, normalizeLocalizedRecord, normalizeRedirectFromPath, normalizeRedirectToPath, numberLines, parseAiTransfer, readCsv, readJson, redactHeaders, redactSecrets, removeDuplicateLines, removeEmptyLines, removeVietnameseAccents, requirePermission, resolveAccessContext, resolveConfigLayers, resolveLocalized, reverseCharacters, reverseLines, reverseText, rot13, runBatchPool, runHash, sanitizePublicHref, sanitizeSvg, serializeAiTransfer, sha1, sha256, sha384, sha512, slugify, sortLinesAsc, sortLinesDesc, toAlternatingCase, toCamelCase, toCapitalize, toCode, toConstantCase, toInverseCase, toKebabCase, toLowerCase, toNormalize, toPascalCase, toSentenceCase, toSlug, toSnakeCase, toUpperCase, unescapeHtml, unescapeHtmlSafe, validateProviderConfig };

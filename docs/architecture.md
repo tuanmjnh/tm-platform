@@ -53,16 +53,20 @@ The full table of who owns what, and which of these rules CI enforces, is in
 
 ## Runtime boundaries
 
-| Package | Browser | Node / Nitro | Electron renderer | Electron main |
+| Package | Browser | Node / Next SSR / Nitro | Electron renderer | Electron main |
 |---|---|---|---|---|
 | `tm-types`, `tm-utils`, `tm-validators` | yes | yes | yes | yes |
+| `tm-admin-contracts` | yes (`./types` has 0 runtime JS) | yes | yes | yes |
 | `tm-core` | yes | yes | yes | yes |
+| `tm-auth` | yes | yes (SSR session manager isolated per request) | yes | yes |
+| `tm-storage` | memory / S3 / `./hub` | yes (`./local` Node-only) | yes | yes |
 | `tm-ai-client` | yes (fetch) | yes (fetch) | yes | yes |
 | `tm-chrome-ai` | yes (Chrome Built-in AI) | SSR-safe import (`UNSUPPORTED` outside Chrome) | yes (Chromium renderer) | no |
 | `tm-hub-client` | yes (fetch) | yes (fetch) | yes | yes |
 | `tm-mongo` | no — Node only | yes | no | yes |
+| `tm-nuxt` | yes (Nuxt 4) | Nuxt / Nitro only | yes | no |
 | `tm-cut-core` | yes (pure) | yes | yes | yes |
-| `tm-ui` | yes — Nuxt UI 4 and Vue 3 required | SSR only via Nuxt | yes | no |
+| `tm-ui` | yes — Nuxt UI 4 and Vue 3 required | SSR only via Nuxt (**never React/Next**) | yes | no |
 
 `tm-core`'s `downloadFile` is the one browser-only export; everything else in
 the package is safe to call on either side.
@@ -90,20 +94,15 @@ instead of resolving grants itself.
 
 ## Compatibility and gaps
 
-Implemented:
+Implemented (reconciled `2026-12-06` against `packages/*/package.json` — see [`docs/package-catalog.md`](./package-catalog.md)):
 
-- the packages above, at the versions in [`../README.md`](../README.md)
-- the RBAC evaluator and the route/menu tree builders in `tm-core`
-- `tm-ui`'s menu composable and component set
+- All 14 packages in `packages/*`: `tm-types` (`0.2.0`), `tm-validators` (`0.3.0`), `tm-admin-contracts` (`0.1.0`), `tm-utils` (`0.1.1`), `tm-core` (`0.5.0`), `tm-auth` (`0.1.0`), `tm-storage` (`0.2.0`), `tm-ai-client` (`0.7.0`), `tm-chrome-ai` (`0.3.0`), `tm-mongo` (`0.1.1`), `tm-nuxt` (`0.1.0`), `tm-ui` (`0.4.0`), `tm-hub-client` (`1.2.3`), `tm-cut-core` (`0.1.3`)
 
-**Planned, not implemented** — do not treat these as available:
+**Planned or intentionally out of scope** — do not treat these as available:
 
-- `tm-nuxt` — a Nuxt module (auto-imports, plugins, middleware). Today each app
-  wires the packages by hand; see [`nuxt-integration.md`](./nuxt-integration.md).
-- `tm-auth` — an authentication provider adapter with more than one backend.
-- `tm-db-*` — database adapters. `tm-mongo` is a connection pool, not an
-  adapter; there is no Supabase package.
-- a shared admin UI. Each app owns its pages.
+- `tm-db-*` — unified database adapters (`tm-mongo` stays an injected-driver connection pool, owning no app schemas or Mongoose models).
+- A shared React UI or design-token library (`tm-admin` and `tm-site` own their React/Tailwind/shadcn UI independently; `tm-ui` remains Vue 3 / Nuxt UI 4 only).
+- Customer auth (`D3`) and checkout/order mutation contracts (`D5`) remain blocked in `tm-admin-contracts` pending owner approval.
 
 Historical plans live in `docs/plans/`, `docs/superpowers/` and
 `docs/phase-0-audit.md`. Where a plan disagrees with this page, this page is
