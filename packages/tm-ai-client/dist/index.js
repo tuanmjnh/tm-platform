@@ -1,39 +1,27 @@
 import {
   AI_PROVIDERS,
+  ALL_AI_PROVIDERS,
   catalogProviderKey,
   createUnsupportedUsageProvider,
+  filterAIProviders,
+  isLocalAIProvider,
   mapUsageHttpError,
   providerDisplayName,
   providerIconFor,
   providerInfo,
   resolveProviderKey
-} from "./chunk-GMB47HQM.js";
-
-// src/errors.ts
-var AIClientError = class extends Error {
-  code;
-  status;
-  retryAfterMs;
-  constructor(code, message, extra) {
-    super(message);
-    this.name = "AIClientError";
-    this.code = code;
-    this.status = extra?.status;
-    this.retryAfterMs = extra?.retryAfterMs;
-  }
-};
-function isLocalEndpoint(baseUrl) {
-  if (!baseUrl) return false;
-  const value = String(baseUrl).trim();
-  if (!value) return false;
-  try {
-    const raw = value.includes("://") ? value : `http://${value}`;
-    const host = new URL(raw).hostname.toLowerCase();
-    return host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "0.0.0.0" || host.endsWith(".local") || /^(10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|192\.168\.)/.test(host);
-  } catch {
-    return /localhost|127\.0\.0\.1|::1|0\.0\.0\.0|\.local/i.test(value);
-  }
-}
+} from "./chunk-TGQEC4WH.js";
+import {
+  AIClientError,
+  isLocalEndpoint
+} from "./chunk-LTQX6J4T.js";
+import {
+  TTS_PROVIDERS,
+  filterTTSProviders,
+  findTTSProvider,
+  probeTTSServer,
+  renderTTSSetupGuideMarkdown
+} from "./chunk-4GPOMWI3.js";
 
 // src/adapters/openai.ts
 function trimBase(baseUrl) {
@@ -1191,7 +1179,16 @@ function toDefinitionView(info, supportsUsage) {
     docsUrl: info.docsUrl,
     supportsUsage,
     supportsDiscovery: true,
-    isCustom: info.key === "custom"
+    isCustom: info.key === "custom" || info.key === "custom_openai",
+    category: info.category,
+    vendor: info.vendor,
+    aliases: info.aliases,
+    envHint: info.envHint,
+    capabilities: info.capabilities,
+    description: info.description,
+    maturity: info.maturity,
+    featured: info.featured,
+    isLocal: info.isLocal
   };
 }
 function toPublicConnection(conn) {
@@ -1237,7 +1234,7 @@ function createInMemoryAIManagementService(options = {}) {
       const q = String(query || "").trim().toLowerCase();
       return Array.from(definitions.values()).filter((def) => {
         if (!q) return true;
-        return def.name.toLowerCase().includes(q) || def.id.toLowerCase().includes(q);
+        return def.name.toLowerCase().includes(q) || def.id.toLowerCase().includes(q) || (def.vendor ?? "").toLowerCase().includes(q) || (def.category ?? "").toLowerCase().includes(q) || (def.description ?? "").toLowerCase().includes(q) || (def.aliases ?? []).some((a) => a.toLowerCase().includes(q)) || (def.capabilities ?? []).some((c) => c.toLowerCase().includes(q));
       });
     },
     async createConnection(input) {
@@ -1559,8 +1556,10 @@ export {
   AIClient,
   AIClientError,
   AI_PROVIDERS,
+  ALL_AI_PROVIDERS,
   APP_ID_PREFIX,
   SUPABASE_AI_CONNECTIONS_SQL,
+  TTS_PROVIDERS,
   anthropicAdapter,
   appCatalogId,
   assertSafeRemoteAiEndpoint,
@@ -1575,9 +1574,13 @@ export {
   decodeMasterKey,
   discoverAllModels,
   endpointHost,
+  filterAIProviders,
+  filterTTSProviders,
   findAppConnection,
+  findTTSProvider,
   fromBase64,
   generateMasterKey,
+  isLocalAIProvider,
   isLocalEndpoint,
   mapUsageHttpError,
   mergeCatalog,
@@ -1586,9 +1589,11 @@ export {
   openAICompatibleAdapter,
   openSecret,
   parseAppConnections,
+  probeTTSServer,
   providerDisplayName,
   providerIconFor,
   providerInfo,
+  renderTTSSetupGuideMarkdown,
   resolveProviderKey,
   sealSecret,
   selectableModels,

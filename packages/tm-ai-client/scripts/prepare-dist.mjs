@@ -27,6 +27,11 @@ const distPkg = {
       import: './hub.js',
       require: './hub.cjs'
     },
+    './engines': {
+      types: './engines.d.ts',
+      import: './engines.js',
+      require: './engines.cjs'
+    },
     './package.json': './package.json'
   },
   files: ['*'],

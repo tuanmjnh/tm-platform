@@ -7,33 +7,21 @@
 
 
 
-var _chunkYO5SQSN6cjs = require('./chunk-YO5SQSN6.cjs');
 
-// src/errors.ts
-var AIClientError = class extends Error {
-  
-  
-  
-  constructor(code, message, extra) {
-    super(message);
-    this.name = "AIClientError";
-    this.code = code;
-    this.status = _optionalChain([extra, 'optionalAccess', _ => _.status]);
-    this.retryAfterMs = _optionalChain([extra, 'optionalAccess', _2 => _2.retryAfterMs]);
-  }
-};
-function isLocalEndpoint(baseUrl) {
-  if (!baseUrl) return false;
-  const value = String(baseUrl).trim();
-  if (!value) return false;
-  try {
-    const raw = value.includes("://") ? value : `http://${value}`;
-    const host = new URL(raw).hostname.toLowerCase();
-    return host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "0.0.0.0" || host.endsWith(".local") || /^(10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|192\.168\.)/.test(host);
-  } catch (e) {
-    return /localhost|127\.0\.0\.1|::1|0\.0\.0\.0|\.local/i.test(value);
-  }
-}
+
+
+var _chunkTKO5D7V3cjs = require('./chunk-TKO5D7V3.cjs');
+
+
+
+var _chunkQ3YHYSSQcjs = require('./chunk-Q3YHYSSQ.cjs');
+
+
+
+
+
+
+var _chunkQWOIQDK3cjs = require('./chunk-QWOIQDK3.cjs');
 
 // src/adapters/openai.ts
 function trimBase(baseUrl) {
@@ -59,7 +47,7 @@ var openAICompatibleAdapter = {
   },
   parseChatResponse(json) {
     const payload = json;
-    const content = _optionalChain([payload, 'optionalAccess', _3 => _3.choices, 'optionalAccess', _4 => _4[0], 'optionalAccess', _5 => _5.message, 'optionalAccess', _6 => _6.content]);
+    const content = _optionalChain([payload, 'optionalAccess', _ => _.choices, 'optionalAccess', _2 => _2[0], 'optionalAccess', _3 => _3.message, 'optionalAccess', _4 => _4.content]);
     if (typeof content !== "string" || !content) {
       throw new Error("Chat response has no message content");
     }
@@ -78,14 +66,14 @@ var openAICompatibleAdapter = {
     if (data === "[DONE]") return { delta: "", done: true };
     try {
       const json = JSON.parse(data);
-      const delta = _optionalChain([json, 'optionalAccess', _7 => _7.choices, 'optionalAccess', _8 => _8[0], 'optionalAccess', _9 => _9.delta, 'optionalAccess', _10 => _10.content]) || "";
+      const delta = _optionalChain([json, 'optionalAccess', _5 => _5.choices, 'optionalAccess', _6 => _6[0], 'optionalAccess', _7 => _7.delta, 'optionalAccess', _8 => _8.content]) || "";
       const usage = json.usage ? {
         inputTokens: json.usage.prompt_tokens,
         outputTokens: json.usage.completion_tokens,
         totalTokens: json.usage.total_tokens
       } : null;
       return { delta, done: false, usage };
-    } catch (e2) {
+    } catch (e) {
       return null;
     }
   },
@@ -96,13 +84,13 @@ var openAICompatibleAdapter = {
   },
   parseModelsResponse(json) {
     const payload = json;
-    const rows = Array.isArray(json) ? json : Array.isArray(_optionalChain([payload, 'optionalAccess', _11 => _11.data])) ? payload.data : Array.isArray(_optionalChain([payload, 'optionalAccess', _12 => _12.models])) ? payload.models : [];
+    const rows = Array.isArray(json) ? json : Array.isArray(_optionalChain([payload, 'optionalAccess', _9 => _9.data])) ? payload.data : Array.isArray(_optionalChain([payload, 'optionalAccess', _10 => _10.models])) ? payload.models : [];
     const seen = /* @__PURE__ */ new Map();
     for (const row of rows) {
-      const value = typeof row === "string" ? row : _optionalChain([row, 'optionalAccess', _13 => _13.id]) || _optionalChain([row, 'optionalAccess', _14 => _14.name]) || _optionalChain([row, 'optionalAccess', _15 => _15.model]);
+      const value = typeof row === "string" ? row : _optionalChain([row, 'optionalAccess', _11 => _11.id]) || _optionalChain([row, 'optionalAccess', _12 => _12.name]) || _optionalChain([row, 'optionalAccess', _13 => _13.model]);
       const id = String(value || "").trim();
       if (!id || seen.has(id)) continue;
-      const label = _optionalChain([row, 'optionalAccess', _16 => _16.name]) || id;
+      const label = _optionalChain([row, 'optionalAccess', _14 => _14.name]) || id;
       seen.set(id, { id, label });
     }
     return [...seen.values()].sort((a, b) => a.id.localeCompare(b.id));
@@ -172,7 +160,7 @@ var anthropicAdapter = {
   },
   parseChatResponse(json) {
     const payload = json;
-    const content = Array.isArray(_optionalChain([payload, 'optionalAccess', _17 => _17.content])) ? payload.content.filter((block) => _optionalChain([block, 'optionalAccess', _18 => _18.type]) === "text").map((block) => block.text || "").join("") : "";
+    const content = Array.isArray(_optionalChain([payload, 'optionalAccess', _15 => _15.content])) ? payload.content.filter((block) => _optionalChain([block, 'optionalAccess', _16 => _16.type]) === "text").map((block) => block.text || "").join("") : "";
     if (!content) throw new Error("Anthropic response has no text content");
     return { content, usage: mapUsage(payload.usage) };
   },
@@ -185,13 +173,13 @@ var anthropicAdapter = {
       const json = JSON.parse(data);
       if (json.type === "message_stop") return { delta: "", done: true };
       if (json.type === "content_block_delta") {
-        return { delta: _optionalChain([json, 'access', _19 => _19.delta, 'optionalAccess', _20 => _20.text]) || "", done: false };
+        return { delta: _optionalChain([json, 'access', _17 => _17.delta, 'optionalAccess', _18 => _18.text]) || "", done: false };
       }
       if (json.type === "message_delta" || json.type === "message_start") {
         return { delta: "", done: false, usage: mapUsage(json.usage) };
       }
       return null;
-    } catch (e3) {
+    } catch (e2) {
       return null;
     }
   },
@@ -203,12 +191,12 @@ var anthropicAdapter = {
   },
   parseModelsResponse(json) {
     const payload = json;
-    const rows = Array.isArray(_optionalChain([payload, 'optionalAccess', _21 => _21.data])) ? payload.data : [];
+    const rows = Array.isArray(_optionalChain([payload, 'optionalAccess', _19 => _19.data])) ? payload.data : [];
     const seen = /* @__PURE__ */ new Map();
     for (const row of rows) {
-      const id = String(_optionalChain([row, 'optionalAccess', _22 => _22.id]) || "").trim();
+      const id = String(_optionalChain([row, 'optionalAccess', _20 => _20.id]) || "").trim();
       if (!id || seen.has(id)) continue;
-      seen.set(id, { id, label: String(_optionalChain([row, 'optionalAccess', _23 => _23.display_name]) || id) });
+      seen.set(id, { id, label: String(_optionalChain([row, 'optionalAccess', _21 => _21.display_name]) || id) });
     }
     return [...seen.values()].sort((a, b) => a.id.localeCompare(b.id));
   }
@@ -217,8 +205,8 @@ var anthropicAdapter = {
 // src/client.ts
 var DEFAULT_TIMEOUT_MS = 6e4;
 function isChromeLocal(endpoint) {
-  const key = _chunkYO5SQSN6cjs.resolveProviderKey.call(void 0, endpoint.provider);
-  return key === "chrome_local" || _optionalChain([_chunkYO5SQSN6cjs.providerInfo.call(void 0, endpoint.provider), 'optionalAccess', _24 => _24.family]) === "chrome-local";
+  const key = _chunkTKO5D7V3cjs.resolveProviderKey.call(void 0, endpoint.provider);
+  return key === "chrome_local" || _optionalChain([_chunkTKO5D7V3cjs.providerInfo.call(void 0, endpoint.provider), 'optionalAccess', _22 => _22.family]) === "chrome-local";
 }
 function adapterFor(endpoint) {
   const family = String(endpoint.provider || "").trim().toLowerCase();
@@ -226,26 +214,26 @@ function adapterFor(endpoint) {
 }
 function assertEndpoint(endpoint, options) {
   if (isChromeLocal(endpoint)) {
-    _optionalChain([options, 'access', _25 => _25.assertModeAllowed, 'optionalCall', _26 => _26("local")]);
+    _optionalChain([options, 'access', _23 => _23.assertModeAllowed, 'optionalCall', _24 => _24("local")]);
     return;
   }
   if (!String(endpoint.baseUrl || "").trim()) {
-    throw new AIClientError("ai.no-base-url", `Provider "${endpoint.provider}" has no base URL`);
+    throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.no-base-url", `Provider "${endpoint.provider}" has no base URL`);
   }
-  if (endpoint.mode === "local") _optionalChain([options, 'access', _27 => _27.assertModeAllowed, 'optionalCall', _28 => _28("local")]);
+  if (endpoint.mode === "local") _optionalChain([options, 'access', _25 => _25.assertModeAllowed, 'optionalCall', _26 => _26("local")]);
 }
 function assertCredentials(endpoint, allowKeyless) {
   if (endpoint.apiKey) return;
   if (isChromeLocal(endpoint)) return;
-  if (isLocalEndpoint(endpoint.baseUrl)) return;
+  if (_chunkQ3YHYSSQcjs.isLocalEndpoint.call(void 0, endpoint.baseUrl)) return;
   if (allowKeyless) return;
-  throw new AIClientError("ai.no-key", `Missing API key for provider "${endpoint.provider}"`);
+  throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.no-key", `Missing API key for provider "${endpoint.provider}"`);
 }
 function parseChatOrThrow(adapter, json) {
   try {
     return adapter.parseChatResponse(json);
   } catch (err) {
-    throw new AIClientError("ai.bad-shape", String(_optionalChain([err, 'optionalAccess', _29 => _29.message]) || "Malformed chat response"));
+    throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", String(_optionalChain([err, 'optionalAccess', _27 => _27.message]) || "Malformed chat response"));
   }
 }
 var AIClient = class {
@@ -265,7 +253,7 @@ var AIClient = class {
   }
   resolveChromeLocalRunner() {
     if (!this.localRunner) {
-      throw new AIClientError(
+      throw new (0, _chunkQ3YHYSSQcjs.AIClientError)(
         "ai.local-mode-blocked",
         'Provider "chrome_local" runs in Chrome browser via @tuanmjnh/tm-chrome-ai (pass localRunner in AIClientOptions)'
       );
@@ -280,10 +268,10 @@ var AIClient = class {
     }
     const adapter = adapterFor(this.endpoint);
     if (!request.messages || request.messages.length === 0) {
-      throw new AIClientError("ai.bad-shape", "messages must be a non-empty array");
+      throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", "messages must be a non-empty array");
     }
     if (!request.model) {
-      throw new AIClientError("ai.no-model", `No model configured for provider "${this.endpoint.provider}"`);
+      throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.no-model", `No model configured for provider "${this.endpoint.provider}"`);
     }
     const timeoutMs = _nullishCoalesce(request.timeoutMs, () => ( this.timeoutMs));
     const controller = new AbortController();
@@ -299,15 +287,15 @@ var AIClient = class {
         signal
       });
       const text = await res.text();
-      if (res.status === 429) throw new AIClientError("ai.rate-limited", "Provider rate limit (429)");
+      if (res.status === 429) throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.rate-limited", "Provider rate limit (429)");
       if (res.status < 200 || res.status >= 300) {
-        throw new AIClientError("ai.http-error", extractMessage(text) || `HTTP ${res.status}`, { status: res.status });
+        throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.http-error", extractMessage(text) || `HTTP ${res.status}`, { status: res.status });
       }
       let json = null;
       try {
         json = text ? JSON.parse(text) : null;
-      } catch (e4) {
-        throw new AIClientError("ai.bad-shape", "Response is not valid JSON");
+      } catch (e3) {
+        throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", "Response is not valid JSON");
       }
       const parsed = parseChatOrThrow(adapter, json);
       return {
@@ -318,11 +306,11 @@ var AIClient = class {
         latencyMs: Date.now() - startedAt
       };
     } catch (err) {
-      if (err instanceof AIClientError) throw err;
+      if (err instanceof _chunkQ3YHYSSQcjs.AIClientError) throw err;
       if (err && err.name === "AbortError") {
-        throw new AIClientError("ai.timeout", `Request timed out after ${timeoutMs}ms`);
+        throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.timeout", `Request timed out after ${timeoutMs}ms`);
       }
-      throw new AIClientError("ai.network", String(_optionalChain([err, 'optionalAccess', _30 => _30.message]) || err));
+      throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.network", String(_optionalChain([err, 'optionalAccess', _28 => _28.message]) || err));
     } finally {
       clearTimeout(timer);
     }
@@ -336,10 +324,10 @@ var AIClient = class {
     }
     const adapter = adapterFor(this.endpoint);
     if (!request.messages || request.messages.length === 0) {
-      throw new AIClientError("ai.bad-shape", "messages must be a non-empty array");
+      throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", "messages must be a non-empty array");
     }
     if (!request.model) {
-      throw new AIClientError("ai.no-model", `No model configured for provider "${this.endpoint.provider}"`);
+      throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.no-model", `No model configured for provider "${this.endpoint.provider}"`);
     }
     const timeoutMs = _nullishCoalesce(request.timeoutMs, () => ( this.timeoutMs));
     const controller = new AbortController();
@@ -358,12 +346,12 @@ var AIClient = class {
         body: JSON.stringify(body),
         signal
       });
-      if (res.status === 429) throw new AIClientError("ai.rate-limited", "Provider rate limit (429)");
+      if (res.status === 429) throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.rate-limited", "Provider rate limit (429)");
       if (res.status < 200 || res.status >= 300) {
         const text = await res.text();
-        throw new AIClientError("ai.http-error", extractMessage(text) || `HTTP ${res.status}`, { status: res.status });
+        throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.http-error", extractMessage(text) || `HTTP ${res.status}`, { status: res.status });
       }
-      if (!res.body) throw new AIClientError("ai.bad-shape", "Streaming response has no body");
+      if (!res.body) throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", "Streaming response has no body");
       const decoder = new TextDecoder();
       let buffer = "";
       for await (const chunk of res.body) {
@@ -380,11 +368,11 @@ var AIClient = class {
         if (parsed) yield parsed;
       }
     } catch (err) {
-      if (err instanceof AIClientError) throw err;
+      if (err instanceof _chunkQ3YHYSSQcjs.AIClientError) throw err;
       if (err && err.name === "AbortError") {
-        throw new AIClientError("ai.timeout", `Request timed out after ${timeoutMs}ms`);
+        throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.timeout", `Request timed out after ${timeoutMs}ms`);
       }
-      throw new AIClientError("ai.network", String(_optionalChain([err, 'optionalAccess', _31 => _31.message]) || err));
+      throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.network", String(_optionalChain([err, 'optionalAccess', _29 => _29.message]) || err));
     } finally {
       clearTimeout(timer);
     }
@@ -409,18 +397,18 @@ var AIClient = class {
     try {
       const res = await this.fetchImpl(built.url, { method: "GET", headers: built.headers, signal: controller.signal });
       const text = await res.text();
-      if (res.status === 429) throw new AIClientError("ai.rate-limited", "Provider rate limit (429)");
+      if (res.status === 429) throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.rate-limited", "Provider rate limit (429)");
       if (res.status < 200 || res.status >= 300) {
-        throw new AIClientError("ai.http-error", extractMessage(text) || `HTTP ${res.status}`, { status: res.status });
+        throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.http-error", extractMessage(text) || `HTTP ${res.status}`, { status: res.status });
       }
       let json = null;
       try {
         json = text ? JSON.parse(text) : null;
-      } catch (e5) {
-        throw new AIClientError("ai.bad-shape", "Model list response is not valid JSON");
+      } catch (e4) {
+        throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", "Model list response is not valid JSON");
       }
       const models = adapter.parseModelsResponse(json);
-      if (models.length === 0) throw new AIClientError("ai.bad-shape", "Model list response has no model ids");
+      if (models.length === 0) throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", "Model list response has no model ids");
       return {
         models,
         provider: this.endpoint.provider,
@@ -428,11 +416,11 @@ var AIClient = class {
         count: models.length
       };
     } catch (err) {
-      if (err instanceof AIClientError) throw err;
+      if (err instanceof _chunkQ3YHYSSQcjs.AIClientError) throw err;
       if (err && err.name === "AbortError") {
-        throw new AIClientError("ai.timeout", `Model list timed out after ${this.timeoutMs}ms`);
+        throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.timeout", `Model list timed out after ${this.timeoutMs}ms`);
       }
-      throw new AIClientError("ai.network", String(_optionalChain([err, 'optionalAccess', _32 => _32.message]) || err));
+      throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.network", String(_optionalChain([err, 'optionalAccess', _30 => _30.message]) || err));
     } finally {
       clearTimeout(timer);
     }
@@ -441,8 +429,8 @@ var AIClient = class {
 function extractMessage(text) {
   try {
     const json = JSON.parse(text);
-    return String(_optionalChain([json, 'optionalAccess', _33 => _33.error, 'optionalAccess', _34 => _34.message]) || _optionalChain([json, 'optionalAccess', _35 => _35.message]) || "");
-  } catch (e6) {
+    return String(_optionalChain([json, 'optionalAccess', _31 => _31.error, 'optionalAccess', _32 => _32.message]) || _optionalChain([json, 'optionalAccess', _33 => _33.message]) || "");
+  } catch (e5) {
     return String(text || "").slice(0, 500);
   }
 }
@@ -461,28 +449,28 @@ function isHttpUrl(value) {
   try {
     const url = new URL(value);
     return url.protocol === "http:" || url.protocol === "https:";
-  } catch (e7) {
+  } catch (e6) {
     return false;
   }
 }
 function endpointHost(baseUrl) {
   try {
     return new URL(baseUrl).host;
-  } catch (e8) {
+  } catch (e7) {
     return "";
   }
 }
 function entryProviderKey(record, index, errors) {
   const explicitKey = asString(record.providerKey);
   if (explicitKey) {
-    if (!_chunkYO5SQSN6cjs.providerInfo.call(void 0, explicitKey)) {
+    if (!_chunkTKO5D7V3cjs.providerInfo.call(void 0, explicitKey)) {
       errors.push(`entry ${index}: unknown providerKey "${explicitKey}"`);
       return null;
     }
-    return _chunkYO5SQSN6cjs.resolveProviderKey.call(void 0, explicitKey);
+    return _chunkTKO5D7V3cjs.resolveProviderKey.call(void 0, explicitKey);
   }
   const legacy = asString(record.provider) || "openai-compatible";
-  const resolved = _chunkYO5SQSN6cjs.resolveProviderKey.call(void 0, legacy);
+  const resolved = _chunkTKO5D7V3cjs.resolveProviderKey.call(void 0, legacy);
   if (!resolved) {
     errors.push(`entry ${index}: unknown provider "${legacy}"`);
     return null;
@@ -499,7 +487,7 @@ function parseAppConnections(raw) {
     try {
       parsed = JSON.parse(text);
     } catch (err) {
-      return { connections: [], errors: [`AI_LOCAL_CONNECTIONS is not valid JSON: ${_optionalChain([err, 'optionalAccess', _36 => _36.message]) || "parse error"}`] };
+      return { connections: [], errors: [`AI_LOCAL_CONNECTIONS is not valid JSON: ${_optionalChain([err, 'optionalAccess', _34 => _34.message]) || "parse error"}`] };
     }
   }
   if (!Array.isArray(parsed)) {
@@ -571,14 +559,14 @@ function stripAppCatalogId(connectionId) {
   return connectionId.trim().replace(/^app:/, "");
 }
 function toAppCatalogConnection(entry, options) {
-  const info = _chunkYO5SQSN6cjs.providerInfo.call(void 0, entry.providerKey);
+  const info = _chunkTKO5D7V3cjs.providerInfo.call(void 0, entry.providerKey);
   return {
     connectionId: entry.connectionId,
     provider: entry.providerKey,
-    name: options.name || endpointHost(entry.baseUrl) || _optionalChain([info, 'optionalAccess', _37 => _37.name]) || entry.providerKey,
-    adapterType: _nullishCoalesce(_optionalChain([info, 'optionalAccess', _38 => _38.family]), () => ( "openai-compatible")),
+    name: options.name || endpointHost(entry.baseUrl) || _optionalChain([info, 'optionalAccess', _35 => _35.name]) || entry.providerKey,
+    adapterType: _nullishCoalesce(_optionalChain([info, 'optionalAccess', _36 => _36.family]), () => ( "openai-compatible")),
     hasKey: options.hasKey,
-    model: _nullishCoalesce(_optionalChain([entry, 'access', _39 => _39.models, 'access', _40 => _40[0], 'optionalAccess', _41 => _41.modelId]), () => ( null)),
+    model: _nullishCoalesce(_optionalChain([entry, 'access', _37 => _37.models, 'access', _38 => _38[0], 'optionalAccess', _39 => _39.modelId]), () => ( null)),
     models: entry.models.map((model) => ({ ...model }))
   };
 }
@@ -587,13 +575,13 @@ function shadowKey(providerKey, modelId) {
 }
 function mergeCatalog(hub, app) {
   const appRows = app.map((connection) => {
-    const providerKey = _chunkYO5SQSN6cjs.catalogProviderKey.call(void 0, connection.provider);
+    const providerKey = _chunkTKO5D7V3cjs.catalogProviderKey.call(void 0, connection.provider);
     return {
       ...connection,
       connectionId: appCatalogId(connection.connectionId),
       provider: providerKey,
       providerKey,
-      providerName: _chunkYO5SQSN6cjs.providerDisplayName.call(void 0, providerKey),
+      providerName: _chunkTKO5D7V3cjs.providerDisplayName.call(void 0, providerKey),
       source: "app",
       models: connection.models.map((model) => ({ ...model, shadowed: false }))
     };
@@ -602,14 +590,14 @@ function mergeCatalog(hub, app) {
     appRows.flatMap((connection) => connection.models.map((model) => shadowKey(connection.providerKey, model.modelId)))
   );
   const hubRows = hub.map((connection) => {
-    const providerKey = _chunkYO5SQSN6cjs.catalogProviderKey.call(void 0, connection.provider);
-    const info = _chunkYO5SQSN6cjs.providerInfo.call(void 0, providerKey);
+    const providerKey = _chunkTKO5D7V3cjs.catalogProviderKey.call(void 0, connection.provider);
+    const info = _chunkTKO5D7V3cjs.providerInfo.call(void 0, providerKey);
     return {
       ...connection,
       provider: providerKey,
       providerKey,
-      providerName: _chunkYO5SQSN6cjs.providerDisplayName.call(void 0, providerKey),
-      adapterType: connection.adapterType || _optionalChain([info, 'optionalAccess', _42 => _42.family]) || "openai-compatible",
+      providerName: _chunkTKO5D7V3cjs.providerDisplayName.call(void 0, providerKey),
+      adapterType: connection.adapterType || _optionalChain([info, 'optionalAccess', _40 => _40.family]) || "openai-compatible",
       source: "hub",
       models: connection.models.map((model) => ({
         ...model,
@@ -629,8 +617,8 @@ var KEY_BYTES = 32;
 var IV_BYTES = 12;
 function cryptoApi() {
   const api = globalThis.crypto;
-  if (!_optionalChain([api, 'optionalAccess', _43 => _43.subtle])) {
-    throw new AIClientError("ai.no-crypto", "WebCrypto is unavailable in this runtime");
+  if (!_optionalChain([api, 'optionalAccess', _41 => _41.subtle])) {
+    throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.no-crypto", "WebCrypto is unavailable in this runtime");
   }
   return api;
 }
@@ -654,7 +642,7 @@ function fromBase64(value) {
   let bits = 0;
   for (const ch of clean) {
     const index = B64.indexOf(ch);
-    if (index < 0) throw new AIClientError("ai.bad-shape", "Invalid base64 payload");
+    if (index < 0) throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", "Invalid base64 payload");
     buffer = buffer << 6 | index;
     bits += 6;
     if (bits >= 8) {
@@ -678,7 +666,7 @@ function decodeKeyBytes(value) {
   if (/^[0-9a-fA-F]{64}$/.test(value)) return hexToBytes(value);
   try {
     return fromBase64(value);
-  } catch (e9) {
+  } catch (e8) {
     return new Uint8Array(0);
   }
 }
@@ -686,7 +674,7 @@ function decodeMasterKey(secret) {
   const value = String(secret || "").trim();
   const bytes = decodeKeyBytes(value);
   if (bytes.length !== KEY_BYTES) {
-    throw new AIClientError("ai.bad-master-key", `AI_CONFIG_SECRET must decode to ${KEY_BYTES} bytes (got ${bytes.length})`);
+    throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-master-key", `AI_CONFIG_SECRET must decode to ${KEY_BYTES} bytes (got ${bytes.length})`);
   }
   return bytes;
 }
@@ -708,7 +696,7 @@ async function sealSecret(masterKey, plain) {
 async function openSecret(masterKey, sealed) {
   const parts = String(sealed || "").split(".");
   if (parts.length !== 3 || parts[0] !== "v1") {
-    throw new AIClientError("ai.bad-shape", "Stored secret is not v1 ciphertext");
+    throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", "Stored secret is not v1 ciphertext");
   }
   try {
     const key = await importAesKey(masterKey);
@@ -719,8 +707,8 @@ async function openSecret(masterKey, sealed) {
     );
     return new TextDecoder().decode(plain);
   } catch (err) {
-    if (err instanceof AIClientError) throw err;
-    throw new AIClientError("ai.bad-shape", "The configured master key cannot decrypt this value");
+    if (err instanceof _chunkQ3YHYSSQcjs.AIClientError) throw err;
+    throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", "The configured master key cannot decrypt this value");
   }
 }
 
@@ -730,7 +718,7 @@ function cleanModels(input) {
   const seen = /* @__PURE__ */ new Set();
   const models = [];
   for (const model of _nullishCoalesce(input, () => ( []))) {
-    const modelId = String(_nullishCoalesce(_optionalChain([model, 'optionalAccess', _44 => _44.modelId]), () => ( ""))).trim();
+    const modelId = String(_nullishCoalesce(_optionalChain([model, 'optionalAccess', _42 => _42.modelId]), () => ( ""))).trim();
     if (!modelId || seen.has(modelId)) continue;
     seen.add(modelId);
     const displayName = typeof model.displayName === "string" ? model.displayName.trim() : "";
@@ -747,9 +735,9 @@ function cleanModels(input) {
 function normalizeStoredConnection(input, ownerId) {
   const connectionId = String(_nullishCoalesce(input.connectionId, () => ( ""))).trim();
   if (!CONNECTION_ID_RE.test(connectionId)) {
-    throw new AIClientError("ai.bad-shape", "connectionId must match [A-Za-z0-9][A-Za-z0-9._:-]{0,127}");
+    throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", "connectionId must match [A-Za-z0-9][A-Za-z0-9._:-]{0,127}");
   }
-  const providerKey = _nullishCoalesce(_chunkYO5SQSN6cjs.resolveProviderKey.call(void 0, input.providerKey), () => ( "custom"));
+  const providerKey = _nullishCoalesce(_chunkTKO5D7V3cjs.resolveProviderKey.call(void 0, input.providerKey), () => ( "custom"));
   const apiKeyEnv = String(_nullishCoalesce(input.apiKeyEnv, () => ( ""))).trim();
   return {
     ownerId,
@@ -780,13 +768,13 @@ function storedToAppConnection(record, options = {}) {
 // src/config/stores/storeError.ts
 function storeFailure(operation, error) {
   const message = error && typeof error === "object" && "message" in error ? String(error.message) : String(error);
-  return new AIClientError("ai.store-failed", `AI config store ${operation} failed: ${message}`);
+  return new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.store-failed", `AI config store ${operation} failed: ${message}`);
 }
 async function guardStore(operation, run) {
   try {
     return await run();
   } catch (error) {
-    if (error instanceof AIClientError) throw error;
+    if (error instanceof _chunkQ3YHYSSQcjs.AIClientError) throw error;
     throw storeFailure(operation, error);
   }
 }
@@ -831,7 +819,7 @@ function createMongoAIConfigStore(db, ownerId, options = {}) {
         const existing = await findOne(record.connectionId);
         const stored = {
           ...record,
-          createdAt: _optionalChain([existing, 'optionalAccess', _45 => _45.createdAt]) || now,
+          createdAt: _optionalChain([existing, 'optionalAccess', _43 => _43.createdAt]) || now,
           updatedAt: now
         };
         await collection.updateOne(
@@ -879,7 +867,7 @@ function createLocalStorageAIConfigStore(storage, ownerId, options = {}) {
     try {
       const parsed = JSON.parse(raw || "[]");
       return Array.isArray(parsed) ? parsed.filter((entry) => entry && typeof entry.connectionId === "string") : [];
-    } catch (e10) {
+    } catch (e9) {
       return [];
     }
   }
@@ -999,7 +987,7 @@ function createSupabaseAIConfigStore(client, ownerId, options = {}) {
       const existing = await findOne(record.connectionId);
       const stored = {
         ...record,
-        createdAt: _optionalChain([existing, 'optionalAccess', _46 => _46.createdAt]) || now,
+        createdAt: _optionalChain([existing, 'optionalAccess', _44 => _44.createdAt]) || now,
         updatedAt: now
       };
       return guardStore("upsert", async () => {
@@ -1049,15 +1037,15 @@ function assertSafeRemoteAiEndpoint(baseUrl, options = {}) {
   let parsed;
   try {
     parsed = new URL(baseUrl);
-  } catch (e11) {
-    throw new AIClientError("ai.no-base-url", "Invalid AI endpoint base URL");
+  } catch (e10) {
+    throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.no-base-url", "Invalid AI endpoint base URL");
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw new AIClientError("ai.bad-shape", `Unsupported AI endpoint protocol "${parsed.protocol}"`);
+    throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", `Unsupported AI endpoint protocol "${parsed.protocol}"`);
   }
   const allowPrivate = options.allowPrivate === true || options.trustClass === "local" || options.trustClass === "private";
-  if (!allowPrivate && (isPrivateIpOrLoopback(parsed.hostname) || isLocalEndpoint(baseUrl))) {
-    throw new AIClientError(
+  if (!allowPrivate && (isPrivateIpOrLoopback(parsed.hostname) || _chunkQ3YHYSSQcjs.isLocalEndpoint.call(void 0, baseUrl))) {
+    throw new (0, _chunkQ3YHYSSQcjs.AIClientError)(
       "ai.local-mode-blocked",
       `Blocked private or loopback AI endpoint "${parsed.hostname}" for public/managed trustClass`
     );
@@ -1086,8 +1074,8 @@ async function discoverAllModels(options) {
   let pageCount = 0;
   let truncated = false;
   while (pageCount < maxPages) {
-    if (_optionalChain([options, 'access', _47 => _47.signal, 'optionalAccess', _48 => _48.aborted])) {
-      throw new AIClientError("ai.aborted", "Model discovery was aborted");
+    if (_optionalChain([options, 'access', _45 => _45.signal, 'optionalAccess', _46 => _46.aborted])) {
+      throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.aborted", "Model discovery was aborted");
     }
     pageCount += 1;
     const page = await options.fetchPage(cursor, options.signal);
@@ -1191,7 +1179,16 @@ function toDefinitionView(info, supportsUsage) {
     docsUrl: info.docsUrl,
     supportsUsage,
     supportsDiscovery: true,
-    isCustom: info.key === "custom"
+    isCustom: info.key === "custom" || info.key === "custom_openai",
+    category: info.category,
+    vendor: info.vendor,
+    aliases: info.aliases,
+    envHint: info.envHint,
+    capabilities: info.capabilities,
+    description: info.description,
+    maturity: info.maturity,
+    featured: info.featured,
+    isLocal: info.isLocal
   };
 }
 function toPublicConnection(conn) {
@@ -1201,9 +1198,9 @@ function toPublicConnection(conn) {
 function createInMemoryAIManagementService(options = {}) {
   const fetchImpl = _nullishCoalesce(options.fetchImpl, () => ( globalThis.fetch));
   const usageProviders = _nullishCoalesce(options.usageProviders, () => ( {}));
-  const unsupportedUsage = _chunkYO5SQSN6cjs.createUnsupportedUsageProvider.call(void 0, );
+  const unsupportedUsage = _chunkTKO5D7V3cjs.createUnsupportedUsageProvider.call(void 0, );
   const definitions = /* @__PURE__ */ new Map();
-  for (const p of _chunkYO5SQSN6cjs.AI_PROVIDERS) {
+  for (const p of _chunkTKO5D7V3cjs.AI_PROVIDERS) {
     definitions.set(p.key, toDefinitionView(p, Boolean(usageProviders[p.key])));
   }
   for (const custom of _nullishCoalesce(options.customDefinitions, () => ( []))) {
@@ -1214,7 +1211,7 @@ function createInMemoryAIManagementService(options = {}) {
   let seq = 0;
   function getConnOrThrow(id) {
     const conn = connections.get(id);
-    if (!conn) throw new AIClientError("ai.bad-shape", `Connection "${id}" not found`, { status: 404 });
+    if (!conn) throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", `Connection "${id}" not found`, { status: 404 });
     return conn;
   }
   return {
@@ -1237,20 +1234,20 @@ function createInMemoryAIManagementService(options = {}) {
       const q = String(query || "").trim().toLowerCase();
       return Array.from(definitions.values()).filter((def) => {
         if (!q) return true;
-        return def.name.toLowerCase().includes(q) || def.id.toLowerCase().includes(q);
+        return def.name.toLowerCase().includes(q) || def.id.toLowerCase().includes(q) || (_nullishCoalesce(def.vendor, () => ( ""))).toLowerCase().includes(q) || (_nullishCoalesce(def.category, () => ( ""))).toLowerCase().includes(q) || (_nullishCoalesce(def.description, () => ( ""))).toLowerCase().includes(q) || (_nullishCoalesce(def.aliases, () => ( []))).some((a) => a.toLowerCase().includes(q)) || (_nullishCoalesce(def.capabilities, () => ( []))).some((c) => c.toLowerCase().includes(q));
       });
     },
     async createConnection(input) {
-      const def = _nullishCoalesce(definitions.get(input.providerId), () => ( (_chunkYO5SQSN6cjs.providerInfo.call(void 0, input.providerId) ? toDefinitionView(_chunkYO5SQSN6cjs.providerInfo.call(void 0, input.providerId), false) : void 0)));
+      const def = _nullishCoalesce(definitions.get(input.providerId), () => ( (_chunkTKO5D7V3cjs.providerInfo.call(void 0, input.providerId) ? toDefinitionView(_chunkTKO5D7V3cjs.providerInfo.call(void 0, input.providerId), false) : void 0)));
       if (!def) {
-        throw new AIClientError("ai.bad-shape", `Unknown provider "${input.providerId}"`);
+        throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", `Unknown provider "${input.providerId}"`);
       }
       const isChromeLocal2 = def.family === "chrome-local";
       const baseUrl = isChromeLocal2 ? "chrome://ai" : (_nullishCoalesce(_nullishCoalesce(input.baseUrl, () => ( def.defaultBaseUrl)), () => ( ""))).trim().replace(/\/+$/, "");
       if (!baseUrl) {
-        throw new AIClientError("ai.no-base-url", `Base URL is required for provider "${input.providerId}"`);
+        throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.no-base-url", `Base URL is required for provider "${input.providerId}"`);
       }
-      const trustClass = isChromeLocal2 ? "local" : _nullishCoalesce(input.trustClass, () => ( (isLocalEndpoint(baseUrl) ? "local" : "public")));
+      const trustClass = isChromeLocal2 ? "local" : _nullishCoalesce(input.trustClass, () => ( (_chunkQ3YHYSSQcjs.isLocalEndpoint.call(void 0, baseUrl) ? "local" : "public")));
       if (!isChromeLocal2) {
         assertSafeRemoteAiEndpoint(baseUrl, { trustClass, allowPrivate: options.allowPrivateEndpoints });
       }
@@ -1305,7 +1302,7 @@ function createInMemoryAIManagementService(options = {}) {
       const started = Date.now();
       const testedAt = (/* @__PURE__ */ new Date()).toISOString();
       const def = definitions.get(conn.providerId);
-      if (_optionalChain([def, 'optionalAccess', _49 => _49.family]) === "chrome-local") {
+      if (_optionalChain([def, 'optionalAccess', _47 => _47.family]) === "chrome-local") {
         const lm = globalThis.LanguageModel;
         if (!lm || typeof lm.availability !== "function") {
           const latencyMs2 = Date.now() - started;
@@ -1331,7 +1328,7 @@ function createInMemoryAIManagementService(options = {}) {
           ...conn.lastError ? { message: conn.lastError } : {}
         };
       }
-      const adapter = _optionalChain([def, 'optionalAccess', _50 => _50.family]) === "anthropic" ? anthropicAdapter : openAICompatibleAdapter;
+      const adapter = _optionalChain([def, 'optionalAccess', _48 => _48.family]) === "anthropic" ? anthropicAdapter : openAICompatibleAdapter;
       const built = adapter.buildModelsRequest({
         provider: conn.providerId,
         baseUrl: conn.baseUrl,
@@ -1343,7 +1340,7 @@ function createInMemoryAIManagementService(options = {}) {
         ...buildRemoteEndpointHeaders({ extraHeaders: conn.customHeaders })
       };
       try {
-        const res = await fetchImpl(built.url, { method: "GET", headers, signal: _optionalChain([opts, 'optionalAccess', _51 => _51.signal]) });
+        const res = await fetchImpl(built.url, { method: "GET", headers, signal: _optionalChain([opts, 'optionalAccess', _49 => _49.signal]) });
         const latencyMs = Date.now() - started;
         if (res.status === 401 || res.status === 403) {
           conn.healthStatus = "auth_failed";
@@ -1376,14 +1373,14 @@ function createInMemoryAIManagementService(options = {}) {
         conn.healthStatus = "offline";
         conn.lastTestedAt = testedAt;
         conn.latencyMs = latencyMs;
-        conn.lastError = String(_optionalChain([err, 'optionalAccess', _52 => _52.message]) || "Connection failed");
+        conn.lastError = String(_optionalChain([err, 'optionalAccess', _50 => _50.message]) || "Connection failed");
         return { connectionId: id, status: "offline", ok: false, testedAt, latencyMs, message: conn.lastError };
       }
     },
     async discoverModels(id, opts) {
       const conn = getConnOrThrow(id);
       const def = definitions.get(conn.providerId);
-      if (_optionalChain([def, 'optionalAccess', _53 => _53.family]) === "chrome-local") {
+      if (_optionalChain([def, 'optionalAccess', _51 => _51.family]) === "chrome-local") {
         const now = (/* @__PURE__ */ new Date()).toISOString();
         const existing2 = _nullishCoalesce(modelsByConnection.get(id), () => ( []));
         const already = existing2.find((m) => m.id === "gemini-nano");
@@ -1415,13 +1412,13 @@ function createInMemoryAIManagementService(options = {}) {
           syncedAt: now
         };
       }
-      const adapter = _optionalChain([def, 'optionalAccess', _54 => _54.family]) === "anthropic" ? anthropicAdapter : openAICompatibleAdapter;
+      const adapter = _optionalChain([def, 'optionalAccess', _52 => _52.family]) === "anthropic" ? anthropicAdapter : openAICompatibleAdapter;
       const existing = _nullishCoalesce(modelsByConnection.get(id), () => ( []));
       const outcome = await discoverAllModels({
         connectionId: id,
         providerId: conn.providerId,
         existingModels: existing,
-        signal: _optionalChain([opts, 'optionalAccess', _55 => _55.signal]),
+        signal: _optionalChain([opts, 'optionalAccess', _53 => _53.signal]),
         fetchPage: async (cursor, signal) => {
           const built = adapter.buildModelsRequest({
             provider: conn.providerId,
@@ -1437,7 +1434,7 @@ function createInMemoryAIManagementService(options = {}) {
             signal
           });
           if (!res.ok) {
-            throw new AIClientError("ai.http-error", `Discovery failed with HTTP ${res.status}`, { status: res.status });
+            throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.http-error", `Discovery failed with HTTP ${res.status}`, { status: res.status });
           }
           const json = await res.json();
           const parsed = adapter.parseModelsResponse(json);
@@ -1483,13 +1480,13 @@ function createInMemoryAIManagementService(options = {}) {
       const conn = getConnOrThrow(connectionId);
       const list = _nullishCoalesce(modelsByConnection.get(connectionId), () => ( []));
       const cleanId = model.id.trim();
-      if (!cleanId) throw new AIClientError("ai.bad-shape", "Model ID is required");
+      if (!cleanId) throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", "Model ID is required");
       const entry = {
         id: cleanId,
         providerId: conn.providerId,
         connectionId,
         name: cleanId,
-        displayName: _optionalChain([model, 'access', _56 => _56.displayName, 'optionalAccess', _57 => _57.trim, 'call', _58 => _58()]) || cleanId,
+        displayName: _optionalChain([model, 'access', _54 => _54.displayName, 'optionalAccess', _55 => _55.trim, 'call', _56 => _56()]) || cleanId,
         capabilities: _nullishCoalesce(model.capabilities, () => ( {})),
         provenance: "manual",
         enabled: true,
@@ -1506,10 +1503,10 @@ function createInMemoryAIManagementService(options = {}) {
       const list = _nullishCoalesce(modelsByConnection.get(connectionId), () => ( []));
       const target = list.find((m) => m.id === modelId);
       if (!target) {
-        throw new AIClientError("ai.bad-shape", `Model "${modelId}" does not exist in connection "${connectionId}"`, { status: 404 });
+        throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", `Model "${modelId}" does not exist in connection "${connectionId}"`, { status: 404 });
       }
       if (!target.enabled) {
-        throw new AIClientError("ai.bad-shape", `Cannot set disabled model "${modelId}" as default`, { status: 400 });
+        throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", `Cannot set disabled model "${modelId}" as default`, { status: 400 });
       }
       conn.defaultModelId = modelId;
       conn.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
@@ -1525,13 +1522,13 @@ function createInMemoryAIManagementService(options = {}) {
         if (found) {
           found.enabled = enabled;
           const conn = connections.get(connId);
-          if (!enabled && _optionalChain([conn, 'optionalAccess', _59 => _59.defaultModelId]) === modelId) {
+          if (!enabled && _optionalChain([conn, 'optionalAccess', _57 => _57.defaultModelId]) === modelId) {
             conn.defaultModelId = null;
           }
           return;
         }
       }
-      throw new AIClientError("ai.bad-shape", `Model "${modelId}" not found`, { status: 404 });
+      throw new (0, _chunkQ3YHYSSQcjs.AIClientError)("ai.bad-shape", `Model "${modelId}" not found`, { status: 404 });
     },
     async deleteModel(modelId) {
       for (const [connId, list] of modelsByConnection.entries()) {
@@ -1539,7 +1536,7 @@ function createInMemoryAIManagementService(options = {}) {
         if (next.length !== list.length) {
           modelsByConnection.set(connId, next);
           const conn = connections.get(connId);
-          if (_optionalChain([conn, 'optionalAccess', _60 => _60.defaultModelId]) === modelId) conn.defaultModelId = null;
+          if (_optionalChain([conn, 'optionalAccess', _58 => _58.defaultModelId]) === modelId) conn.defaultModelId = null;
           return;
         }
       }
@@ -1596,5 +1593,13 @@ function createInMemoryAIManagementService(options = {}) {
 
 
 
-exports.AIClient = AIClient; exports.AIClientError = AIClientError; exports.AI_PROVIDERS = _chunkYO5SQSN6cjs.AI_PROVIDERS; exports.APP_ID_PREFIX = APP_ID_PREFIX; exports.SUPABASE_AI_CONNECTIONS_SQL = SUPABASE_AI_CONNECTIONS_SQL; exports.anthropicAdapter = anthropicAdapter; exports.appCatalogId = appCatalogId; exports.assertSafeRemoteAiEndpoint = assertSafeRemoteAiEndpoint; exports.buildRemoteEndpointHeaders = buildRemoteEndpointHeaders; exports.catalogProviderKey = _chunkYO5SQSN6cjs.catalogProviderKey; exports.createAIClient = createAIClient; exports.createInMemoryAIManagementService = createInMemoryAIManagementService; exports.createLocalStorageAIConfigStore = createLocalStorageAIConfigStore; exports.createMongoAIConfigStore = createMongoAIConfigStore; exports.createSupabaseAIConfigStore = createSupabaseAIConfigStore; exports.createUnsupportedUsageProvider = _chunkYO5SQSN6cjs.createUnsupportedUsageProvider; exports.decodeMasterKey = decodeMasterKey; exports.discoverAllModels = discoverAllModels; exports.endpointHost = endpointHost; exports.findAppConnection = findAppConnection; exports.fromBase64 = fromBase64; exports.generateMasterKey = generateMasterKey; exports.isLocalEndpoint = isLocalEndpoint; exports.mapUsageHttpError = _chunkYO5SQSN6cjs.mapUsageHttpError; exports.mergeCatalog = mergeCatalog; exports.normalizeBaseUrl = normalizeBaseUrl; exports.normalizeStoredConnection = normalizeStoredConnection; exports.openAICompatibleAdapter = openAICompatibleAdapter; exports.openSecret = openSecret; exports.parseAppConnections = parseAppConnections; exports.providerDisplayName = _chunkYO5SQSN6cjs.providerDisplayName; exports.providerIconFor = _chunkYO5SQSN6cjs.providerIconFor; exports.providerInfo = _chunkYO5SQSN6cjs.providerInfo; exports.resolveProviderKey = _chunkYO5SQSN6cjs.resolveProviderKey; exports.sealSecret = sealSecret; exports.selectableModels = selectableModels; exports.storedToAppConnection = storedToAppConnection; exports.stripAppCatalogId = stripAppCatalogId; exports.toAppCatalogConnection = toAppCatalogConnection; exports.toBase64 = toBase64;
+
+
+
+
+
+
+
+
+exports.AIClient = AIClient; exports.AIClientError = _chunkQ3YHYSSQcjs.AIClientError; exports.AI_PROVIDERS = _chunkTKO5D7V3cjs.AI_PROVIDERS; exports.ALL_AI_PROVIDERS = _chunkTKO5D7V3cjs.ALL_AI_PROVIDERS; exports.APP_ID_PREFIX = APP_ID_PREFIX; exports.SUPABASE_AI_CONNECTIONS_SQL = SUPABASE_AI_CONNECTIONS_SQL; exports.TTS_PROVIDERS = _chunkQWOIQDK3cjs.TTS_PROVIDERS; exports.anthropicAdapter = anthropicAdapter; exports.appCatalogId = appCatalogId; exports.assertSafeRemoteAiEndpoint = assertSafeRemoteAiEndpoint; exports.buildRemoteEndpointHeaders = buildRemoteEndpointHeaders; exports.catalogProviderKey = _chunkTKO5D7V3cjs.catalogProviderKey; exports.createAIClient = createAIClient; exports.createInMemoryAIManagementService = createInMemoryAIManagementService; exports.createLocalStorageAIConfigStore = createLocalStorageAIConfigStore; exports.createMongoAIConfigStore = createMongoAIConfigStore; exports.createSupabaseAIConfigStore = createSupabaseAIConfigStore; exports.createUnsupportedUsageProvider = _chunkTKO5D7V3cjs.createUnsupportedUsageProvider; exports.decodeMasterKey = decodeMasterKey; exports.discoverAllModels = discoverAllModels; exports.endpointHost = endpointHost; exports.filterAIProviders = _chunkTKO5D7V3cjs.filterAIProviders; exports.filterTTSProviders = _chunkQWOIQDK3cjs.filterTTSProviders; exports.findAppConnection = findAppConnection; exports.findTTSProvider = _chunkQWOIQDK3cjs.findTTSProvider; exports.fromBase64 = fromBase64; exports.generateMasterKey = generateMasterKey; exports.isLocalAIProvider = _chunkTKO5D7V3cjs.isLocalAIProvider; exports.isLocalEndpoint = _chunkQ3YHYSSQcjs.isLocalEndpoint; exports.mapUsageHttpError = _chunkTKO5D7V3cjs.mapUsageHttpError; exports.mergeCatalog = mergeCatalog; exports.normalizeBaseUrl = normalizeBaseUrl; exports.normalizeStoredConnection = normalizeStoredConnection; exports.openAICompatibleAdapter = openAICompatibleAdapter; exports.openSecret = openSecret; exports.parseAppConnections = parseAppConnections; exports.probeTTSServer = _chunkQWOIQDK3cjs.probeTTSServer; exports.providerDisplayName = _chunkTKO5D7V3cjs.providerDisplayName; exports.providerIconFor = _chunkTKO5D7V3cjs.providerIconFor; exports.providerInfo = _chunkTKO5D7V3cjs.providerInfo; exports.renderTTSSetupGuideMarkdown = _chunkQWOIQDK3cjs.renderTTSSetupGuideMarkdown; exports.resolveProviderKey = _chunkTKO5D7V3cjs.resolveProviderKey; exports.sealSecret = sealSecret; exports.selectableModels = selectableModels; exports.storedToAppConnection = storedToAppConnection; exports.stripAppCatalogId = stripAppCatalogId; exports.toAppCatalogConnection = toAppCatalogConnection; exports.toBase64 = toBase64;
 //# sourceMappingURL=index.cjs.map

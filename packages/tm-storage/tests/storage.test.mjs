@@ -3,11 +3,22 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
+  appStorageCatalogId,
   assertSafeEndpointUrl,
   assertSafeObjectKey,
   createMemoryStorageAdapter,
+  filterStoragePresets,
   findStoragePreset,
+  mergeStorageCatalog,
+  resolveStoragePresetKey,
+  selectableStorageConnections,
+  STORAGE_PROVIDER_PRESETS,
   StorageError,
+  storagePresetCapabilities,
+  storageProviderDisplayName,
+  storageProviderIconFor,
+  stripAppStorageCatalogId,
+  toAppStorageCatalogConnection,
   UnsupportedStorageCapabilityError
 } from '../dist/index.js'
 import { createLocalFsStorageAdapter } from '../dist/local.js'
@@ -181,5 +192,81 @@ assert.equal(findStoragePreset('cloudflare_r2')?.id, 'cloudflare-r2')
 assert.equal(findStoragePreset('storj')?.supportsCopy, false)
 assert.equal(findStoragePreset('filebase')?.defaultEndpoint, 'https://s3.filebase.com')
 assert.equal(findStoragePreset('uploadthing')?.protocol, 'uploadthing')
+
+// 9. Complete catalog presets, filtering, capabilities & Hub+App catalog merge
+assert.ok(STORAGE_PROVIDER_PRESETS.length >= 24)
+assert.equal(new Set(STORAGE_PROVIDER_PRESETS.map(p => p.id)).size, STORAGE_PROVIDER_PRESETS.length)
+assert.equal(resolveStoragePresetKey('local_project_files'), 'local-fs')
+assert.equal(resolveStoragePresetKey('local_directory_handle'), 'browser-opfs')
+assert.equal(resolveStoragePresetKey('tm_hub'), 'tm-hub-gateway')
+assert.equal(resolveStoragePresetKey('cloudinary-media'), 'cloudinary')
+assert.equal(storageProviderDisplayName('cloudflare_r2'), 'Cloudflare R2')
+assert.equal(storageProviderIconFor('cloudflare_r2'), 'i-simple-icons-cloudflare')
+
+assert.equal(storagePresetCapabilities('storj').copy, false)
+assert.equal(storagePresetCapabilities('supabase-storage').multipartUpload, false)
+assert.equal(storagePresetCapabilities('aws-s3').multipartUpload, true)
+
+const localPresets = filterStoragePresets({ isLocal: true })
+assert.ok(localPresets.some(p => p.id === 'local-fs'))
+assert.ok(localPresets.some(p => p.id === 'minio'))
+const stableS3 = filterStoragePresets({ category: 'object_s3', onlyAvailable: true })
+assert.ok(stableS3.every(p => p.protocol === 's3' && p.maturity !== 'planned'))
+const r2Search = filterStoragePresets({ query: 'zero-egress' })
+assert.equal(r2Search[0]?.id, 'cloudflare-r2')
+
+// App + Hub storage catalog merge & dedupe
+assert.equal(appStorageCatalogId('r2-main'), 'app:r2-main')
+assert.equal(stripAppStorageCatalogId('app:r2-main'), 'r2-main')
+
+const appConn = toAppStorageCatalogConnection({
+  connectionId: 'r2-main',
+  providerKey: 'cloudflare_r2',
+  endpoint: 'https://acct.r2.cloudflarestorage.com',
+  bucket: 'studio-assets',
+  hasSecret: true
+})
+assert.equal(appConn.connectionId, 'app:r2-main')
+assert.equal(appConn.providerKey, 'cloudflare-r2')
+assert.equal(appConn.capabilities.multipartUpload, true)
+
+const mergedCatalog = mergeStorageCatalog(
+  [
+    {
+      connectionId: 'hub-r2-dup',
+      provider: 'cloudflare_r2',
+      name: 'Hub R2 Dup',
+      endpoint: 'https://acct.r2.cloudflarestorage.com',
+      bucket: 'studio-assets',
+      origin: 'own'
+    },
+    {
+      connectionId: 'hub-sb',
+      provider: 'supabase_storage',
+      name: 'Hub Supabase',
+      bucket: 'renders',
+      origin: 'granted',
+      capabilities: { multipartUpload: false }
+    },
+    {
+      connectionId: 'hub-future',
+      provider: 'future_provider',
+      name: 'Future Provider'
+    }
+  ],
+  [appConn]
+)
+
+assert.equal(mergedCatalog.length, 4)
+assert.equal(mergedCatalog[0].source, 'app')
+assert.equal(mergedCatalog[1].shadowed, true)
+assert.equal(mergedCatalog[2].shadowed, false)
+assert.equal(mergedCatalog[3].providerKey, 'future_provider')
+assert.equal(mergedCatalog[3].providerName, 'future_provider')
+
+const multipartDestinations = selectableStorageConnections(mergedCatalog, {
+  requireCapability: 'multipartUpload'
+})
+assert.deepEqual(multipartDestinations.map(c => c.connectionId), ['app:r2-main'])
 
 console.log('tm-storage: all conformance assertions passed')

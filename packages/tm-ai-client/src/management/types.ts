@@ -115,6 +115,15 @@ export interface AIProviderDefinitionView {
   supportsUsage: boolean
   supportsDiscovery: boolean
   isCustom?: boolean
+  category?: 'cloud' | 'gateway' | 'local' | 'tts' | 'custom'
+  vendor?: string
+  aliases?: readonly string[]
+  envHint?: string | null
+  capabilities?: readonly string[]
+  description?: string
+  maturity?: 'stable' | 'beta' | 'planned'
+  featured?: boolean
+  isLocal?: boolean
 }
 
 export interface AIConnectionView {

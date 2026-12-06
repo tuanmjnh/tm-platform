@@ -1,7 +1,9 @@
 import {
   AI_PROVIDERS,
-  createUnsupportedUsageProvider
-} from "./chunk-GMB47HQM.js";
+  createUnsupportedUsageProvider,
+  providerInfo
+} from "./chunk-TGQEC4WH.js";
+import "./chunk-4GPOMWI3.js";
 
 // src/hub.ts
 function createHubAIManagementAdapter(hubClient, options = {}) {
@@ -15,7 +17,7 @@ function createHubAIManagementAdapter(hubClient, options = {}) {
       for (const entry of res.providers ?? []) {
         const conns = entry.connections ?? [];
         if (conns.length === 0) continue;
-        const preset = AI_PROVIDERS.find((p) => p.key === entry.provider);
+        const preset = providerInfo(entry.provider) ?? AI_PROVIDERS.find((p) => p.key === entry.provider);
         const provider = {
           id: entry.provider,
           name: entry.displayName ?? preset?.name ?? entry.provider,
@@ -25,7 +27,11 @@ function createHubAIManagementAdapter(hubClient, options = {}) {
           keyless: preset?.keyless ?? false,
           docsUrl: preset?.docsUrl ?? null,
           supportsUsage: false,
-          supportsDiscovery: true
+          supportsDiscovery: true,
+          category: preset?.category,
+          vendor: preset?.vendor,
+          capabilities: preset?.capabilities,
+          isLocal: preset?.isLocal
         };
         out.push({
           provider,

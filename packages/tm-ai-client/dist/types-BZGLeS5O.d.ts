@@ -1,93 +1,4 @@
-type AIConnectionMode = 'hub' | 'app' | 'local';
-type AIProviderFamily = 'openai-compatible' | 'anthropic' | 'chrome-local';
-type AIRole = 'system' | 'user' | 'assistant';
-interface AIMessage {
-    role: AIRole;
-    content: string;
-}
-interface ChatRequest {
-    model: string;
-    messages: AIMessage[];
-    maxTokens?: number;
-    temperature?: number;
-    jsonMode?: boolean;
-    timeoutMs?: number;
-    signal?: AbortSignal;
-}
-interface ChatResult {
-    content: string;
-    model: string;
-    provider: string;
-    usage: AIUsage | null;
-    latencyMs: number;
-}
-interface AIUsage {
-    inputTokens?: number;
-    outputTokens?: number;
-    totalTokens?: number;
-}
-interface StreamChunk {
-    delta: string;
-    done: boolean;
-    usage?: AIUsage | null;
-}
-interface ModelInfo {
-    id: string;
-    label: string;
-}
-interface ModelListResult {
-    models: ModelInfo[];
-    provider: string;
-    baseUrl: string;
-    count: number;
-}
-interface ClientEndpoint {
-    provider: string;
-    baseUrl: string;
-    apiKey?: string;
-    /** The connection mode decides which runtime may execute the request. */
-    mode?: AIConnectionMode;
-    model?: string;
-}
-interface LocalAIRunner {
-    chat(request: ChatRequest): Promise<ChatResult>;
-    stream(request: ChatRequest): AsyncGenerator<StreamChunk>;
-    listModels?(): Promise<ModelListResult>;
-}
-interface AIClientOptions {
-    endpoint: ClientEndpoint;
-    /** Injectable fetch for tests and non-standard runtimes. */
-    fetchImpl?: typeof fetch;
-    /** Default per-request timeout. */
-    timeoutMs?: number;
-    /**
-     * Allow a gateway provider (freellmapi/custom/ollama) to run on a public base
-     * URL without a client-side key, when the deployment holds the credential.
-     */
-    allowKeyless?: boolean;
-    /** Reject a `local` mode endpoint resolved by a remote runtime. */
-    assertModeAllowed?: (mode: AIConnectionMode) => void;
-    /** Optional browser-local AI runner (e.g. `@tuanmjnh/tm-chrome-ai/ai-client`) for `chrome_local`. */
-    localRunner?: LocalAIRunner;
-}
-interface ProviderAdapter {
-    family: AIProviderFamily;
-    buildChatRequest(endpoint: ClientEndpoint, request: ChatRequest): {
-        url: string;
-        headers: Record<string, string>;
-        body: unknown;
-    };
-    parseChatResponse(json: unknown): {
-        content: string;
-        usage: AIUsage | null;
-    };
-    parseStreamLine(line: string): StreamChunk | null;
-    buildModelsRequest(endpoint: ClientEndpoint): {
-        url: string;
-        headers: Record<string, string>;
-    };
-    parseModelsResponse(json: unknown): ModelInfo[];
-}
+import { d as AIProviderFamily, b as AIConnectionMode } from './types-B8Mog3XQ.js';
 
 interface AIModelCapabilities {
     chat?: boolean;
@@ -183,6 +94,15 @@ interface AIProviderDefinitionView {
     supportsUsage: boolean;
     supportsDiscovery: boolean;
     isCustom?: boolean;
+    category?: 'cloud' | 'gateway' | 'local' | 'tts' | 'custom';
+    vendor?: string;
+    aliases?: readonly string[];
+    envHint?: string | null;
+    capabilities?: readonly string[];
+    description?: string;
+    maturity?: 'stable' | 'beta' | 'planned';
+    featured?: boolean;
+    isLocal?: boolean;
 }
 interface AIConnectionView {
     id: string;
@@ -291,4 +211,4 @@ interface AIProviderManagementService {
     deleteConnection(id: string): Promise<void>;
 }
 
-export type { AIScope as A, ModelInfo as B, ConnectedProviderView as C, LocalAIRunner as L, ModelListResult as M, ProviderAdapter as P, StreamChunk as S, UpdateAIConnectionInput as U, AIModelListQuery as a, AIModelPage as b, AIUsageSnapshot as c, AIClientOptions as d, ChatRequest as e, ChatResult as f, AIProviderFamily as g, AIEndpointTrustClass as h, AIModelDescriptor as i, AIDiscoverySummary as j, AIUsagePeriod as k, AIProviderDefinitionView as l, AIProviderManagementService as m, AIConnectionHealthStatus as n, AIConnectionMode as o, AIConnectionTestResult as p, AIConnectionView as q, AIMessage as r, AIModelCapabilities as s, AIModelProvenance as t, AIRole as u, AIUsage as v, AIUsageMetric as w, AIUsageStatus as x, ClientEndpoint as y, CreateAIConnectionInput as z };
+export type { AIScope as A, ConnectedProviderView as C, UpdateAIConnectionInput as U, AIModelListQuery as a, AIModelPage as b, AIUsageSnapshot as c, AIEndpointTrustClass as d, AIModelDescriptor as e, AIDiscoverySummary as f, AIUsagePeriod as g, AIProviderDefinitionView as h, AIProviderManagementService as i, AIConnectionHealthStatus as j, AIConnectionTestResult as k, AIConnectionView as l, AIModelCapabilities as m, AIModelProvenance as n, AIUsageMetric as o, AIUsageStatus as p, CreateAIConnectionInput as q };

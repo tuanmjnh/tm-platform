@@ -1,4 +1,4 @@
-import { AI_PROVIDERS } from './config/providers'
+import { AI_PROVIDERS, providerInfo } from './config/providers'
 import type {
   AIModelListQuery,
   AIModelPage,
@@ -41,7 +41,7 @@ export function createHubAIManagementAdapter(
       for (const entry of res.providers ?? []) {
         const conns = entry.connections ?? []
         if (conns.length === 0) continue
-        const preset = AI_PROVIDERS.find(p => p.key === entry.provider)
+        const preset = providerInfo(entry.provider) ?? AI_PROVIDERS.find(p => p.key === entry.provider)
         const provider: AIProviderDefinitionView = {
           id: entry.provider,
           name: entry.displayName ?? preset?.name ?? entry.provider,
@@ -51,7 +51,11 @@ export function createHubAIManagementAdapter(
           keyless: preset?.keyless ?? false,
           docsUrl: preset?.docsUrl ?? null,
           supportsUsage: false,
-          supportsDiscovery: true
+          supportsDiscovery: true,
+          category: preset?.category,
+          vendor: preset?.vendor,
+          capabilities: preset?.capabilities,
+          isLocal: preset?.isLocal
         }
         out.push({
           provider,

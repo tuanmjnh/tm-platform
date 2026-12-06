@@ -47,7 +47,16 @@ function toDefinitionView(info: (typeof AI_PROVIDERS)[number], supportsUsage: bo
     docsUrl: info.docsUrl,
     supportsUsage,
     supportsDiscovery: true,
-    isCustom: info.key === 'custom'
+    isCustom: info.key === 'custom' || info.key === 'custom_openai',
+    category: info.category,
+    vendor: info.vendor,
+    aliases: info.aliases,
+    envHint: info.envHint,
+    capabilities: info.capabilities,
+    description: info.description,
+    maturity: info.maturity,
+    featured: info.featured,
+    isLocal: info.isLocal
   }
 }
 
@@ -106,7 +115,15 @@ export function createInMemoryAIManagementService(
       const q = String(query || '').trim().toLowerCase()
       return Array.from(definitions.values()).filter(def => {
         if (!q) return true
-        return def.name.toLowerCase().includes(q) || def.id.toLowerCase().includes(q)
+        return (
+          def.name.toLowerCase().includes(q) ||
+          def.id.toLowerCase().includes(q) ||
+          (def.vendor ?? '').toLowerCase().includes(q) ||
+          (def.category ?? '').toLowerCase().includes(q) ||
+          (def.description ?? '').toLowerCase().includes(q) ||
+          (def.aliases ?? []).some(a => a.toLowerCase().includes(q)) ||
+          (def.capabilities ?? []).some(c => c.toLowerCase().includes(q))
+        )
       })
     },
 

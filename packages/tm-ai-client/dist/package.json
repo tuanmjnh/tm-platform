@@ -1,6 +1,6 @@
 {
   "name": "@tuanmjnh/tm-ai-client",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Provider-agnostic AI client and provider/model catalogue shared by TM apps",
   "type": "module",
   "main": "./index.cjs",
@@ -16,6 +16,11 @@
       "types": "./hub.d.ts",
       "import": "./hub.js",
       "require": "./hub.cjs"
+    },
+    "./engines": {
+      "types": "./engines.d.ts",
+      "import": "./engines.js",
+      "require": "./engines.cjs"
     },
     "./package.json": "./package.json"
   },

@@ -1,17 +1,26 @@
 import assert from 'node:assert/strict'
 import {
   AI_PROVIDERS,
+  ALL_AI_PROVIDERS,
   appCatalogId,
   endpointHost,
+  filterAIProviders,
+  filterTTSProviders,
   findAppConnection,
+  findTTSProvider,
+  isLocalAIProvider,
   mergeCatalog,
   parseAppConnections,
+  probeTTSServer,
   providerDisplayName,
   providerIconFor,
+  providerInfo,
+  renderTTSSetupGuideMarkdown,
   resolveProviderKey,
   selectableModels,
   stripAppCatalogId,
-  toAppCatalogConnection
+  toAppCatalogConnection,
+  TTS_PROVIDERS
 } from '../dist/index.js'
 
 // 1. Legacy config keeps working and is classified as a custom endpoint
@@ -166,4 +175,59 @@ import {
   assert.equal(providerIconFor('brand-new-provider'), 'i-lucide-bot')
   assert.equal(providerDisplayName('google_ai'), 'Google AI (Gemini)')
   assert.ok(AI_PROVIDERS.every(provider => provider.key === provider.key.toLowerCase()))
+}
+
+// 11. Extended AI catalog presets, aliases, and filtering
+{
+  assert.equal(resolveProviderKey('google-gemini-openai'), 'google_ai')
+  assert.equal(resolveProviderKey('lmstudio'), 'lm_studio')
+  assert.equal(resolveProviderKey('cit-voice-studio'), 'cit_voice_studio')
+  assert.equal(resolveProviderKey('kokoro-fastapi'), 'kokoro_fastapi')
+  assert.equal(resolveProviderKey('grok'), 'xai')
+  assert.equal(providerInfo('kokoro-fastapi')?.defaultBaseUrl, 'http://127.0.0.1:8880/v1')
+  assert.equal(isLocalAIProvider('cit_voice_studio'), true)
+  assert.equal(isLocalAIProvider('openai'), false)
+  assert.equal(isLocalAIProvider('http://127.0.0.1:8880/v1'), true)
+
+  const ttsProviders = filterAIProviders({ category: 'tts' })
+  assert.equal(ttsProviders.length, 7)
+  assert.deepEqual(
+    ttsProviders.map(p => p.key),
+    ['voice_studio', 'cit_voice_studio', 'vieneu_tts', 'kokoro_fastapi', 'cosyvoice', 'gpt_sovits', 'coqui_tts']
+  )
+  assert.equal(AI_PROVIDERS.some(p => p.category === 'tts'), false)
+  assert.equal(TTS_PROVIDERS.length, 7)
+  assert.equal(ALL_AI_PROVIDERS.length, AI_PROVIDERS.length + TTS_PROVIDERS.length)
+  const xaiMatches = filterAIProviders({ query: 'grok' })
+  assert.equal(xaiMatches[0]?.key, 'xai')
+  assert.ok(filterAIProviders({ capability: 'reasoning' }).some(p => p.key === 'deepseek'))
+
+  // 12. TTS repository deployment guides & HTTP probe
+  assert.equal(findTTSProvider('voicestudio')?.defaultPort, 3900)
+  assert.equal(findTTSProvider('cit-voice-studio')?.defaultPort, 8001)
+  assert.equal(findTTSProvider('vieneu')?.defaultPort, 8000)
+  assert.equal(findTTSProvider('kokoro')?.defaultPort, 8880)
+  assert.equal(findTTSProvider('cosyvoice')?.defaultPort, 50000)
+  assert.equal(findTTSProvider('gpt-sovits')?.defaultPort, 9880)
+  assert.equal(findTTSProvider('coqui')?.defaultPort, 5002)
+  assert.equal(filterTTSProviders({ openAICompatibleOnly: true }).length, 3)
+
+  const guide = renderTTSSetupGuideMarkdown('vieneu_tts', { baseDir: 'D:/Applications/clone/TTS' })
+  assert.ok(guide && guide.includes('git clone https://github.com/pnnbao97/VieNeu-TTS.git'))
+  assert.ok(guide.includes('uv run python -m apps.openai_speech'))
+
+  let probedUrl = ''
+  let probedHeader = ''
+  const probeOk = await probeTTSServer({
+    provider: 'cit_voice_studio',
+    apiKey: 'cit-secret',
+    fetchImpl: async (url, init) => {
+      probedUrl = String(url)
+      probedHeader = String((init?.headers)?.['X-API-Key'] || '')
+      return new Response(JSON.stringify({ ok: true }), { status: 200 })
+    }
+  })
+  assert.equal(probeOk.ok, true)
+  assert.equal(probedUrl, 'http://127.0.0.1:8001/health')
+  assert.equal(probedHeader, 'cit-secret')
 }

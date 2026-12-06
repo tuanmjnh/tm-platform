@@ -1,5 +1,8 @@
-import { P as ProviderAdapter, d as AIClientOptions, e as ChatRequest, f as ChatResult, S as StreamChunk, M as ModelListResult, g as AIProviderFamily, h as AIEndpointTrustClass, i as AIModelDescriptor, j as AIDiscoverySummary, k as AIUsagePeriod, c as AIUsageSnapshot, l as AIProviderDefinitionView, m as AIProviderManagementService } from './types-D_1k9XYe.cjs';
-export { n as AIConnectionHealthStatus, o as AIConnectionMode, p as AIConnectionTestResult, q as AIConnectionView, r as AIMessage, s as AIModelCapabilities, a as AIModelListQuery, b as AIModelPage, t as AIModelProvenance, u as AIRole, A as AIScope, v as AIUsage, w as AIUsageMetric, x as AIUsageStatus, y as ClientEndpoint, C as ConnectedProviderView, z as CreateAIConnectionInput, L as LocalAIRunner, B as ModelInfo, U as UpdateAIConnectionInput } from './types-D_1k9XYe.cjs';
+import { P as ProviderAdapter, A as AIClientOptions, C as ChatRequest, a as ChatResult, S as StreamChunk, M as ModelListResult } from './types-B8Mog3XQ.cjs';
+export { b as AIConnectionMode, c as AIMessage, d as AIProviderFamily, e as AIRole, f as AIUsage, g as ClientEndpoint, L as LocalAIRunner, h as ModelInfo } from './types-B8Mog3XQ.cjs';
+export { A as AIProviderCategory, a as AIProviderFilterOptions, b as AIProviderInfo, c as AI_PROVIDERS, d as ALL_AI_PROVIDERS, e as TTSDeploymentGuide, T as TTSProtocolKind, f as TTSProviderFilterOptions, g as TTSProviderInfo, h as TTSServerProbeResult, i as TTS_PROVIDERS, j as catalogProviderKey, k as filterAIProviders, l as filterTTSProviders, m as findTTSProvider, n as isLocalAIProvider, p as probeTTSServer, o as providerDisplayName, q as providerIconFor, r as providerInfo, s as renderTTSSetupGuideMarkdown, t as resolveProviderKey } from './tts-CWPRu12t.cjs';
+import { d as AIEndpointTrustClass, e as AIModelDescriptor, f as AIDiscoverySummary, g as AIUsagePeriod, c as AIUsageSnapshot, h as AIProviderDefinitionView, i as AIProviderManagementService } from './types-N_498XtI.cjs';
+export { j as AIConnectionHealthStatus, k as AIConnectionTestResult, l as AIConnectionView, m as AIModelCapabilities, a as AIModelListQuery, b as AIModelPage, n as AIModelProvenance, A as AIScope, o as AIUsageMetric, p as AIUsageStatus, C as ConnectedProviderView, q as CreateAIConnectionInput, U as UpdateAIConnectionInput } from './types-N_498XtI.cjs';
 
 type AIClientErrorCode = 'ai.no-base-url' | 'ai.no-model' | 'ai.no-key' | 'ai.rate-limited' | 'ai.timeout' | 'ai.network' | 'ai.http-error' | 'ai.bad-shape' | 'ai.aborted' | 'ai.local-mode-blocked' | 'ai.bad-master-key' | 'ai.no-crypto' | 'ai.store-failed';
 declare class AIClientError extends Error {
@@ -32,43 +35,6 @@ declare class AIClient {
     listModels(): Promise<ModelListResult>;
 }
 declare function createAIClient(options: AIClientOptions): AIClient;
-
-/**
- * Provider identity for every TM app.
- *
- * A provider key is the same string the Hub stores in `ai_connections.provider`
- * and returns in its relay catalogue. The adapter family is a separate concept:
- * many providers speak the OpenAI-compatible wire format but are not OpenAI,
- * and rendering them with OpenAI's logo is the defect this registry exists to
- * prevent.
- */
-
-interface AIProviderInfo {
-    key: string;
-    name: string;
-    family: AIProviderFamily;
-    icon: string;
-    defaultBaseUrl: string | null;
-    keyless: boolean;
-    docsUrl: string | null;
-}
-/**
- * Keys mirror `tm-hub/shared/ai-providers.ts` for `category: 'ai_llm'`.
- * `custom` is the client-side identity for an endpoint whose provider is not
- * known; it never replaces a registry key.
- */
-declare const AI_PROVIDERS: readonly AIProviderInfo[];
-declare function providerInfo(key: unknown): AIProviderInfo | undefined;
-/**
- * Resolves a stored value to a registry key. `null` means the value is not a
- * provider this version knows; callers decide whether that is an error (config
- * files) or a fallback (Hub rows that may be newer than the client).
- */
-declare function resolveProviderKey(raw: unknown): string | null;
-/** Key safe for display: unknown Hub keys keep their own text. */
-declare function catalogProviderKey(raw: unknown): string;
-declare function providerDisplayName(key: unknown): string;
-declare function providerIconFor(key: unknown, family?: unknown): string;
 
 /**
  * A connection the app runs itself (mode `local`). The Hub never holds its key
@@ -355,4 +321,4 @@ interface InMemoryAIManagementOptions {
  */
 declare function createInMemoryAIManagementService(options?: InMemoryAIManagementOptions): AIProviderManagementService;
 
-export { AIClient, AIClientError, type AIClientErrorCode, AIClientOptions, type AIConfigStore, type AIConfigStoreScope, AIDiscoverySummary, AIEndpointTrustClass, AIModelDescriptor, AIProviderDefinitionView, AIProviderFamily, type AIProviderInfo, AIProviderManagementService, AIUsagePeriod, type AIUsageProvider, AIUsageSnapshot, AI_PROVIDERS, APP_ID_PREFIX, type AppAIConfigParseResult, type AppAIConnection, type AppAIModel, type CatalogConnection, type CatalogModelEntry, type CatalogSource, ChatRequest, ChatResult, type DiscoverAllModelsOptions, type DiscoverAllModelsOutcome, type DiscoveryPageResult, type InMemoryAIManagementOptions, type KeyValueStorageLike, ModelListResult, type MongoCollectionLike, type MongoDatabaseLike, ProviderAdapter, type RemoteEndpointHeaderOptions, type RemoteEndpointValidationOptions, SUPABASE_AI_CONNECTIONS_SQL, type StoredAIConnection, type StoredAIConnectionInput, type StoredAIModel, StreamChunk, type SupabaseAIConfigClient, type SupabaseAIConfigOptions, type SupabaseFilterLike, type SupabaseTableLike, anthropicAdapter, appCatalogId, assertSafeRemoteAiEndpoint, buildRemoteEndpointHeaders, catalogProviderKey, createAIClient, createInMemoryAIManagementService, createLocalStorageAIConfigStore, createMongoAIConfigStore, createSupabaseAIConfigStore, createUnsupportedUsageProvider, decodeMasterKey, discoverAllModels, endpointHost, findAppConnection, fromBase64, generateMasterKey, isLocalEndpoint, mapUsageHttpError, mergeCatalog, normalizeBaseUrl, normalizeStoredConnection, openAICompatibleAdapter, openSecret, parseAppConnections, providerDisplayName, providerIconFor, providerInfo, resolveProviderKey, sealSecret, selectableModels, storedToAppConnection, stripAppCatalogId, toAppCatalogConnection, toBase64 };
+export { AIClient, AIClientError, type AIClientErrorCode, AIClientOptions, type AIConfigStore, type AIConfigStoreScope, AIDiscoverySummary, AIEndpointTrustClass, AIModelDescriptor, AIProviderDefinitionView, AIProviderManagementService, AIUsagePeriod, type AIUsageProvider, AIUsageSnapshot, APP_ID_PREFIX, type AppAIConfigParseResult, type AppAIConnection, type AppAIModel, type CatalogConnection, type CatalogModelEntry, type CatalogSource, ChatRequest, ChatResult, type DiscoverAllModelsOptions, type DiscoverAllModelsOutcome, type DiscoveryPageResult, type InMemoryAIManagementOptions, type KeyValueStorageLike, ModelListResult, type MongoCollectionLike, type MongoDatabaseLike, ProviderAdapter, type RemoteEndpointHeaderOptions, type RemoteEndpointValidationOptions, SUPABASE_AI_CONNECTIONS_SQL, type StoredAIConnection, type StoredAIConnectionInput, type StoredAIModel, StreamChunk, type SupabaseAIConfigClient, type SupabaseAIConfigOptions, type SupabaseFilterLike, type SupabaseTableLike, anthropicAdapter, appCatalogId, assertSafeRemoteAiEndpoint, buildRemoteEndpointHeaders, createAIClient, createInMemoryAIManagementService, createLocalStorageAIConfigStore, createMongoAIConfigStore, createSupabaseAIConfigStore, createUnsupportedUsageProvider, decodeMasterKey, discoverAllModels, endpointHost, findAppConnection, fromBase64, generateMasterKey, isLocalEndpoint, mapUsageHttpError, mergeCatalog, normalizeBaseUrl, normalizeStoredConnection, openAICompatibleAdapter, openSecret, parseAppConnections, sealSecret, selectableModels, storedToAppConnection, stripAppCatalogId, toAppCatalogConnection, toBase64 };
