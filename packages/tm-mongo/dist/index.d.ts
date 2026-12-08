@@ -40,9 +40,16 @@ interface MongoConnectionManager<C extends MongoConnectionLike = MongoConnection
      * Resolves `null` when the URI is empty or Mongo is unreachable (fail-soft).
      */
     get(uri: string | null | undefined, dbName: string, name?: string, options?: MongoConnectionOptions): Promise<C | null>;
+    /** Check whether a named pool currently holds an active (`readyState === 1`) connection. */
+    isConnected(name?: string): boolean;
     /** Close one pool by name, or every pool when `name` is omitted. */
     close(name?: string): Promise<void>;
 }
+/**
+ * Strips embedded credentials from `mongodb://user:pass@` or `mongodb+srv://user:pass@`
+ * before emitting log messages.
+ */
+declare function redactMongoUriCredentials(message: string): string;
 declare function createMongoConnectionManager<C extends MongoConnectionLike = MongoConnectionLike>(managerOptions: MongoConnectionManagerOptions<C>): MongoConnectionManager<C>;
 
-export { type MongoConnectOptions, type MongoConnectionFactory, type MongoConnectionLike, type MongoConnectionManager, type MongoConnectionManagerOptions, type MongoConnectionOptions, createMongoConnectionManager };
+export { type MongoConnectOptions, type MongoConnectionFactory, type MongoConnectionLike, type MongoConnectionManager, type MongoConnectionManagerOptions, type MongoConnectionOptions, createMongoConnectionManager, redactMongoUriCredentials };

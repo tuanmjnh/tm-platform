@@ -56,6 +56,7 @@ The full table of who owns what, and which of these rules CI enforces, is in
 | Package | Browser | Node / Next SSR / Nitro | Electron renderer | Electron main |
 |---|---|---|---|---|
 | `tm-types`, `tm-utils`, `tm-validators` | yes | yes | yes | yes |
+| `tm-data-contracts` | yes (`./types`, `./registry` 0-dep) | yes | yes | yes |
 | `tm-admin-contracts` | yes (`./types` has 0 runtime JS) | yes | yes | yes |
 | `tm-core` | yes | yes | yes | yes |
 | `tm-auth` | yes | yes (SSR session manager isolated per request) | yes | yes |
@@ -94,9 +95,9 @@ instead of resolving grants itself.
 
 ## Compatibility and gaps
 
-Implemented (reconciled `2026-12-06` against `packages/*/package.json` — see [`docs/package-catalog.md`](./package-catalog.md)):
+Implemented (reconciled `2026-12-08` against `packages/*/package.json` — see [`docs/package-catalog.md`](./package-catalog.md)):
 
-- All 14 packages in `packages/*`: `tm-types` (`0.2.0`), `tm-validators` (`0.3.0`), `tm-admin-contracts` (`0.1.0`), `tm-utils` (`0.1.1`), `tm-core` (`0.5.0`), `tm-auth` (`0.1.0`), `tm-storage` (`0.2.0`), `tm-ai-client` (`0.7.0`), `tm-chrome-ai` (`0.3.0`), `tm-mongo` (`0.1.1`), `tm-nuxt` (`0.1.0`), `tm-ui` (`0.4.0`), `tm-hub-client` (`1.2.3`), `tm-cut-core` (`0.1.3`)
+- All 15 packages in `packages/*`: `tm-types` (`0.2.0`), `tm-validators` (`0.3.0`), `tm-data-contracts` (`0.1.0`), `tm-admin-contracts` (`0.2.0`), `tm-utils` (`0.1.1`), `tm-core` (`0.6.0`), `tm-auth` (`0.1.0`), `tm-storage` (`0.2.0`), `tm-ai-client` (`0.7.0`), `tm-chrome-ai` (`0.3.0`), `tm-mongo` (`0.1.1`), `tm-nuxt` (`0.1.0`), `tm-ui` (`0.4.0`), `tm-hub-client` (`1.2.3`), `tm-cut-core` (`0.1.3`)
 
 **Planned or intentionally out of scope** — do not treat these as available:
 

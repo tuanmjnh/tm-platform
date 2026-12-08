@@ -65,24 +65,78 @@ function formatCurrencyAmount(amount, options = {}) {
 // src/localization/index.ts
 var RESERVED_KEYS = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
 var LOCALE_KEY_RE = /^[a-z]{2,8}(?:-[a-z0-9]{2,8})?$/i;
+var POSITIONAL_LOCALE_ORDER = ["vi", "en", "zh", "ja", "ko", "fr", "de", "th"];
 function isSafeLocaleKey(key) {
   if (typeof key !== "string") return false;
   const trimmed = key.trim();
   if (!trimmed || RESERVED_KEYS.has(trimmed)) return false;
   return LOCALE_KEY_RE.test(trimmed);
 }
+function unwrapLeafText(val) {
+  if (typeof val === "string") return val.trim();
+  if (typeof val === "number" || typeof val === "boolean") return String(val);
+  if (val && typeof val === "object" && !Array.isArray(val)) {
+    const obj = val;
+    for (const key of ["vi", "en", "title", "name", "label", "text", "value", "slug"]) {
+      const candidate = obj[key];
+      if (typeof candidate === "string" && candidate.trim()) {
+        return candidate.trim();
+      }
+    }
+  }
+  return "";
+}
 function normalizeLocalizedRecord(input) {
   const out = {};
-  if (!input || typeof input !== "object") return out;
-  const entries = input instanceof Map ? input.entries() : Object.entries(input);
-  for (const [rawKey, rawVal] of entries) {
-    if (typeof rawKey !== "string") continue;
-    const key = rawKey.trim().toLowerCase();
+  if (input === null || input === void 0) return out;
+  if (typeof input === "string") {
+    const trimmed = input.trim();
+    if (trimmed) out.vi = trimmed;
+    return out;
+  }
+  if (Array.isArray(input)) {
+    input.forEach((item, idx) => {
+      const text = unwrapLeafText(item);
+      if (text) {
+        const localeKey = POSITIONAL_LOCALE_ORDER[idx] ?? `lang_${idx}`;
+        out[localeKey] = text;
+      }
+    });
+    return out;
+  }
+  if (typeof input !== "object") return out;
+  const entries = input instanceof Map ? Array.from(input.entries()) : Object.entries(input);
+  const nonMeta = entries.filter(([k, v]) => {
+    if (typeof k !== "string") return false;
+    const trimmed = k.trim();
+    if (!trimmed || RESERVED_KEYS.has(trimmed) || trimmed.startsWith("$") || trimmed.startsWith("_")) {
+      return false;
+    }
+    return v !== void 0 && v !== null;
+  });
+  if (nonMeta.length === 0) return out;
+  const allNumericKeys = nonMeta.every(([k]) => /^\d+$/.test(String(k).trim()));
+  if (allNumericKeys) {
+    nonMeta.sort(([a], [b]) => Number(a) - Number(b)).forEach(([k, v]) => {
+      const idx = Number(k);
+      const text = unwrapLeafText(v);
+      if (text) {
+        const localeKey = POSITIONAL_LOCALE_ORDER[idx] ?? `lang_${idx}`;
+        out[localeKey] = text;
+      }
+    });
+    return out;
+  }
+  for (const [rawKey, rawVal] of nonMeta) {
+    const key = String(rawKey).trim().toLowerCase();
     if (!isSafeLocaleKey(key)) continue;
     if (typeof rawVal === "string") {
       out[key] = rawVal;
-    } else if (rawVal !== null && rawVal !== void 0 && (typeof rawVal === "number" || typeof rawVal === "boolean")) {
+    } else if (typeof rawVal === "number" || typeof rawVal === "boolean") {
       out[key] = String(rawVal);
+    } else {
+      const leaf = unwrapLeafText(rawVal);
+      if (leaf) out[key] = leaf;
     }
   }
   return out;
@@ -104,6 +158,31 @@ function resolveLocalized(map, locale, defaultLocale = "vi", fallback = "") {
     }
   }
   return fallback;
+}
+
+// src/commerce/index.ts
+function normalizePhoneDigits(raw, options = {}) {
+  if (typeof raw !== "string") return "";
+  const digits = raw.replace(/\D/g, "");
+  if (options.normalizeVnCountryCode !== false && digits.startsWith("84") && digits.length >= 10) {
+    return `0${digits.slice(2)}`;
+  }
+  return digits;
+}
+function calculateOrderLineTotal(quantity, unitPrice) {
+  const safeQty = Number.isFinite(quantity) && quantity > 0 ? Math.floor(quantity) : 0;
+  const safePrice = Number.isFinite(unitPrice) && unitPrice >= 0 ? unitPrice : 0;
+  return safeQty * safePrice;
+}
+function summarizeOrderLines(lines) {
+  let subtotal = 0;
+  let totalQuantity = 0;
+  for (const line of lines) {
+    const qty = Number.isFinite(line.quantity) && line.quantity > 0 ? Math.floor(line.quantity) : 0;
+    totalQuantity += qty;
+    subtotal += calculateOrderLineTotal(qty, line.unitPrice);
+  }
+  return { subtotal, totalQuantity };
 }
 
 // src/web/index.ts
@@ -2406,6 +2485,7 @@ export {
   b64urlToBuf,
   bufToB64url,
   buildRouteTree,
+  calculateOrderLineTotal,
   can,
   canAccessApp,
   clampPagination,
@@ -2487,6 +2567,7 @@ export {
   md5,
   minifySvg,
   normalizeLocalizedRecord,
+  normalizePhoneDigits,
   normalizeRedirectFromPath,
   normalizeRedirectToPath,
   numberLines,
@@ -2518,6 +2599,7 @@ export {
   slugify,
   sortLinesAsc,
   sortLinesDesc,
+  summarizeOrderLines,
   toAlternatingCase,
   toCamelCase,
   toCapitalize,

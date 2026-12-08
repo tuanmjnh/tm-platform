@@ -1,7 +1,7 @@
 # Platform package boundaries
 
 What each `@tuanmjnh` package owns, what it may import, and where the boundary is
-enforced. (Originally audited at `tm-core@0.4.0`; reconciled `2026-12-06` to include `tm-auth`, `tm-storage`, `tm-nuxt`, `tm-admin-contracts@0.1.0`, and `tm-ui@0.4.0`.)
+enforced. (Originally audited at `tm-core@0.4.0`; reconciled `2026-12-08` to include `tm-auth`, `tm-storage`, `tm-nuxt`, `tm-data-contracts@0.1.0`, `tm-admin-contracts@0.2.0`, `tm-core@0.6.0`, and `tm-ui@0.4.0`.)
 
 ## Dependency graph
 
@@ -12,7 +12,8 @@ outgoing edge has none (`—`), which is what makes it safe to load anywhere.
 tm-types            —                     (contracts only)
 tm-utils            —                     (pure functions)
 tm-validators       zod                   (validation only)
-tm-admin-contracts  zod                   (TM-Admin <-> TM-Site public v1 wire DTOs; 0 mongoose)
+tm-data-contracts   zod                   (persisted MongoDB collection contracts + ./registry; 0 mongoose)
+tm-admin-contracts  zod                   (TM-Admin <-> TM-Site public/service v1 wire DTOs; 0 mongoose)
 tm-core             —                     (zero runtime dependency)
 tm-mongo            —                     (mongoose injected by the app)
 tm-cut-core         —                     (zero runtime dependency)
@@ -37,7 +38,8 @@ and cannot form a cycle.
 | `tm-types` | Shared TypeScript contracts and DTO shapes | Validation, runtime code |
 | `tm-utils` | Pure helpers with no browser, Node or Electron import | Anything that needs a platform API |
 | `tm-validators` | Zod schemas, parsing, inferred types | Domain rules that need a database |
-| `tm-admin-contracts` | TM-Admin ↔ TM-Site versioned v1 Zod contracts, inferred DTOs, privacy checks, typed public client | Mongoose models, DB connections, app UI |
+| `tm-data-contracts` | Canonical persisted MongoDB document Zod schemas, collection metadata registry, pure `./types` | Mongoose models, DB connections, public HTTP client DTOs |
+| `tm-admin-contracts` | TM-Admin ↔ TM-Site versioned v1 Zod contracts, inferred DTOs, privacy checks, typed public/service clients | Mongoose models, DB connections, app UI |
 | `tm-core` | Format/slug/text/IO/codec/image/random helpers, route-tree and menu-tree builders, the RBAC **evaluator** | Capability catalogs (app data), a DB layer, Nuxt or Vue |
 | `tm-ai-client` | Chat, streaming, OpenAI-compatible and Anthropic adapters, `chrome_local` runner hook, error normalization, model discovery, app-local AI config drivers | Provider credentials, a relay server, hub policy |
 | `tm-chrome-ai` | Chrome Built-in AI (`LanguageModel` + `Translator`) status check, model downloader, `vi <-> en` translation pipeline, session pooling, MV3 Extension helpers | UI components, server secrets, HTTP API calls |

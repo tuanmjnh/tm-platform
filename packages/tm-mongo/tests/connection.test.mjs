@@ -228,7 +228,31 @@ test('a closed pool reconnects instead of returning the dead one', async () => {
   const manager = silentManager(factory)
 
   assert.equal(await manager.get('mongodb://x', 'db', 'reopen'), firstConn)
-  await manager.close()
+  assert.equal(manager.isConnected('reopen'), true)
+  await manager.close('reopen')
+  assert.equal(manager.isConnected('reopen'), false)
   assert.equal(await manager.get('mongodb://x', 'db', 'reopen'), secondConn)
   assert.equal(factory.calls.length, 2)
+})
+
+test('driver error logs never expose MongoDB URI credentials', async () => {
+  const logged = []
+  const manager = createMongoConnectionManager({
+    log: (_level, message) => logged.push(message),
+    createConnection() {
+      return {
+        readyState: 0,
+        async asPromise() {
+          throw new Error('auth failed for mongodb+srv://admin:SuperSecret123@cluster.mongodb.net/prod')
+        },
+        async close() {},
+        on() { return this }
+      }
+    }
+  })
+
+  assert.equal(await manager.get('mongodb+srv://admin:SuperSecret123@cluster.mongodb.net/prod', 'prod', 'redact-test'), null)
+  assert.equal(logged.length, 1)
+  assert.equal(logged[0].includes('SuperSecret123'), false)
+  assert.equal(logged[0].includes('mongodb+srv://[REDACTED]@cluster.mongodb.net/prod'), true)
 })

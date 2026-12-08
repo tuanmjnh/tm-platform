@@ -7,7 +7,13 @@ export type * from './public/v1/pages.js'
 export type * from './public/v1/posts.js'
 export type * from './public/v1/redirects.js'
 export type * from './public/v1/inquiries.js'
-export type * from './public/v1/helpers.js'
+export type {
+  BuildPublicMenuTreeOptions,
+  PublicMenuTreeInput,
+  PublicMenuTreeNode,
+  PublicCategoryTreeNode,
+  PublicSitemapEntry
+} from './public/v1/helpers.js'
 export type * from './service/v1/catalog.js'
 export type * from './service/v1/summary.js'
 export type * from './service/v1/orders.js'

@@ -10,6 +10,7 @@ const STANDALONE_PACKAGES = [
   'tm-utils',
   'tm-validators',
   'tm-admin-contracts',
+  'tm-data-contracts',
   'tm-core',
   'tm-auth',
   'tm-storage',

@@ -1,0 +1,76 @@
+{
+  "name": "@tuanmjnh/tm-data-contracts",
+  "version": "0.1.1",
+  "description": "Canonical persisted MongoDB collection contracts, Zod v4 schemas, inferred document types, and collection metadata registry for TM-Admin and TM-Site",
+  "type": "module",
+  "main": "./index.cjs",
+  "module": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js",
+      "require": "./index.cjs"
+    },
+    "./common": {
+      "types": "./common.d.ts",
+      "import": "./common.js",
+      "require": "./common.cjs"
+    },
+    "./registry": {
+      "types": "./registry.d.ts",
+      "import": "./registry.js",
+      "require": "./registry.cjs"
+    },
+    "./config": {
+      "types": "./config.d.ts",
+      "import": "./config.js",
+      "require": "./config.cjs"
+    },
+    "./navigation": {
+      "types": "./navigation.d.ts",
+      "import": "./navigation.js",
+      "require": "./navigation.cjs"
+    },
+    "./catalog": {
+      "types": "./catalog.d.ts",
+      "import": "./catalog.js",
+      "require": "./catalog.cjs"
+    },
+    "./content": {
+      "types": "./content.d.ts",
+      "import": "./content.js",
+      "require": "./content.cjs"
+    },
+    "./commerce": {
+      "types": "./commerce.d.ts",
+      "import": "./commerce.js",
+      "require": "./commerce.cjs"
+    },
+    "./types": {
+      "types": "./types.d.ts",
+      "import": "./types.js",
+      "require": "./types.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "files": [
+    "*"
+  ],
+  "keywords": [
+    "tm",
+    "shared",
+    "mongodb",
+    "contracts",
+    "zod",
+    "schemas"
+  ],
+  "author": "tuanmjnh",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -18,6 +18,12 @@ import {
   sanitizePublicHref
 } from '@tuanmjnh/tm-core'
 import {
+  ProductDocSchema
+} from '@tuanmjnh/tm-data-contracts/catalog'
+import {
+  getCollectionContract
+} from '@tuanmjnh/tm-data-contracts/registry'
+import {
   PublicProductSchema,
   assertNoPrivatePublicFields,
   createPublicAdminClient,
@@ -122,21 +128,34 @@ assert.equal(
   '250.000 ₫'
 )
 
+// Validate persisted MongoDB document via tm-data-contracts, then project safely to public HTTP DTO via tm-admin-contracts
+assert.equal(getCollectionContract('products')?.sensitivity, 'sensitive-restricted')
+const persistedProduct = ProductDocSchema.parse({
+  sku: 'SEN-01',
+  name: new Map([['vi', 'Trà Sen'], ['en', 'Lotus Tea']]),
+  slug: new Map([['vi', 'tra-sen'], ['en', 'lotus-tea']]),
+  price: 250000,
+  costPrice: 100000,
+  stock: 10,
+  status: 'active'
+})
+assert.equal(persistedProduct.costPrice, 100000)
+
 const adminSerializedProduct = parsePublicContract(PublicProductSchema, {
   id: 'prod-1',
-  sku: 'SEN-01',
+  sku: persistedProduct.sku,
   barcode: '',
   uom: 'box',
   productType: 'simple',
   name: localizedTitle,
-  slug: 'lotus-tea',
+  slug: persistedProduct.slug.en,
   description: '<p>Tea</p>',
   categoryId: 'cat-1',
   categoryName: 'Tea',
-  price: 250000,
+  price: persistedProduct.price,
   compareAtPrice: 300000,
   inStock: true,
-  stock: 10,
+  stock: persistedProduct.stock,
   status: 'active',
   thumbnail: '/tea.jpg',
   gallery: ['/tea.jpg'],
@@ -145,7 +164,7 @@ const adminSerializedProduct = parsePublicContract(PublicProductSchema, {
   options: [],
   variants: [],
   seo: { metaTitle: 'Lotus Tea', metaDescription: 'Desc', keywords: ['tea'] },
-  costPrice: 100000 // Must be stripped before public emission
+  costPrice: persistedProduct.costPrice // Must be stripped before public emission
 })
 assertNoPrivatePublicFields(adminSerializedProduct)
 

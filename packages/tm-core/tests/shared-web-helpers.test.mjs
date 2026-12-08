@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict'
 import {
+  calculateOrderLineTotal,
   clampPagination,
   formatCurrencyAmount,
   formatSeoTitle,
   isSafeLocaleKey,
   normalizeLocalizedRecord,
+  normalizePhoneDigits,
   normalizeRedirectFromPath,
   normalizeRedirectToPath,
   resolveLocalized,
-  sanitizePublicHref
+  sanitizePublicHref,
+  summarizeOrderLines
 } from '../dist/index.js'
 
 // Localization helpers
@@ -55,5 +58,20 @@ assert.equal(formatSeoTitle('Trà Sen', '%s | Sen Tuấn'), 'Trà Sen | Sen Tu�
 assert.equal(formatSeoTitle('', '%s | Sen Tuấn', 'Sen Tuấn'), 'Sen Tuấn')
 assert.deepEqual(clampPagination({ page: '-3', limit: '999', maxLimit: 50 }), { page: 1, limit: 50, skip: 0 })
 assert.deepEqual(clampPagination({ page: '3', limit: '10', maxLimit: 50 }), { page: 3, limit: 10, skip: 20 })
+
+// Legacy positional array / numeric-key / string normalization
+assert.deepEqual(normalizeLocalizedRecord(['Xin chào', 'Hello']), { vi: 'Xin chào', en: 'Hello' })
+assert.deepEqual(normalizeLocalizedRecord({ 0: 'Chào', 1: 'Hi' }), { vi: 'Chào', en: 'Hi' })
+assert.deepEqual(normalizeLocalizedRecord('Đơn ngữ'), { vi: 'Đơn ngữ' })
+
+// Pure commerce primitives (phone + line totals)
+assert.equal(normalizePhoneDigits('+84 90-123-4567'), '0901234567')
+assert.equal(normalizePhoneDigits('0901.234.567'), '0901234567')
+assert.equal(calculateOrderLineTotal(3, 150000), 450000)
+assert.equal(calculateOrderLineTotal(-2, 150000), 0)
+assert.deepEqual(
+  summarizeOrderLines([{ quantity: 2, unitPrice: 100000 }, { quantity: 1, unitPrice: 50000 }]),
+  { subtotal: 250000, totalQuantity: 3 }
+)
 
 console.log('tm-core shared web/localization/currency helpers passed')

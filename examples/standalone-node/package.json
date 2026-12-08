@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@tuanmjnh/tm-admin-contracts": "workspace:*",
+    "@tuanmjnh/tm-data-contracts": "workspace:*",
     "@tuanmjnh/tm-ai-client": "workspace:*",
     "@tuanmjnh/tm-auth": "workspace:*",
     "@tuanmjnh/tm-core": "workspace:*",

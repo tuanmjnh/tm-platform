@@ -15,7 +15,8 @@ Guidance for AI coding agents working in `tm-platform`.
 |---|---|---|
 | `@tuanmjnh/tm-types` | `packages/tm-types` | Shared DTOs and provider descriptor contracts |
 | `@tuanmjnh/tm-validators` | `packages/tm-validators` | Zod v4 schemas for API, AI, and provider descriptors |
-| `@tuanmjnh/tm-admin-contracts` | `packages/tm-admin-contracts` | Versioned TM-Admin ↔ TM-Site public v1 Zod contracts, `z.infer` DTOs, pure `./types` subpath, and typed fetch client |
+| `@tuanmjnh/tm-admin-contracts` | `packages/tm-admin-contracts` | Versioned TM-Admin ↔ TM-Site HTTP v1 Zod contracts (`./public/v1`, `./service/v1`), tree builders, typed clients |
+| `@tuanmjnh/tm-data-contracts` | `packages/tm-data-contracts` | Canonical persisted MongoDB collection contracts, Zod schemas, `./registry`, pure `./types` |
 | `@tuanmjnh/tm-utils` | `packages/tm-utils` | Pure runtime-agnostic helpers |
 | `@tuanmjnh/tm-core` | `packages/tm-core` | Provider registry, config precedence, secret redaction, RBAC evaluator & server authz, menu filtering, format/currency/localization/SEO/pagination helpers |
 | `@tuanmjnh/tm-auth` | `packages/tm-auth` | Standalone auth contracts, SSR session manager, HS256 JWT verifier, Supabase Auth, optional `./hub` |
@@ -41,4 +42,4 @@ pnpm pack:verify         # Pack and import-verify every publishable tarball
 
 ## Documentation Reading Path
 
-Start at [docs/README.md](./docs/README.md) -> [docs/package-catalog.md](./docs/package-catalog.md) -> [docs/decisions/README.md](./docs/decisions/README.md) -> [docs/contracts/tm-admin-public-api-v1.md](./docs/contracts/tm-admin-public-api-v1.md).
+Start at [docs/README.md](./docs/README.md) -> [docs/package-catalog.md](./docs/package-catalog.md) -> [docs/decisions/README.md](./docs/decisions/README.md) -> [docs/contracts/tm-admin-public-api-v1.md](./docs/contracts/tm-admin-public-api-v1.md) -> [docs/contracts/tm-data-contracts.md](./docs/contracts/tm-data-contracts.md).

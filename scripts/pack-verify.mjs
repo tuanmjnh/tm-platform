@@ -138,6 +138,7 @@ for (const pkg of packages) {
 // contract: the set of export subpaths may only grow.
 const expectedSubpaths = {
   'tm-admin-contracts': ['./public', './public/v1', './service/v1', './common', './types'],
+  'tm-data-contracts': ['./common', './registry', './config', './navigation', './catalog', './content', './commerce', './types'],
   'tm-cut-core': ['./generationAdapter', './providerAdapter']
 }
 for (const { pkg } of graph) {

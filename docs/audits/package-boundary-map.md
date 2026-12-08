@@ -1,7 +1,7 @@
 # Package Boundary Map & Security/Runtime Audit
 
 - **Historical baseline audit date**: 2026-12-01 (`main` @ `d32c83b`)
-- **Reconciled**: 2026-12-06 (added `@tuanmjnh/tm-admin-contracts@0.1.0`, verified `tm-ui@0.4.0` peer fix, `check-boundaries.mjs` + `pack-verify.mjs` CI gates)
+- **Reconciled**: 2026-12-08 (added `@tuanmjnh/tm-data-contracts@0.1.0`, `@tuanmjnh/tm-admin-contracts@0.2.0`, `@tuanmjnh/tm-core@0.6.0`, tracked `pnpm-lock.yaml`, verified `check-boundaries.mjs` + `pack-verify.mjs` CI gates)
 
 ---
 
@@ -11,9 +11,10 @@
 tm-types            ──▶ (zero runtime deps)
 tm-utils            ──▶ (zero runtime deps)
 tm-validators       ──▶ zod (^4.6.7)
+tm-data-contracts   ──▶ zod (^4.6.7; persisted collection schemas + 0-dep ./registry + 0-runtime ./types)
 tm-admin-contracts  ──▶ zod (^4.6.7; zero mongoose/mongodb; ./types has 0 runtime JS)
 tm-core             ──▶ (zero runtime deps)
-tm-mongo            ──▶ (zero runtime deps; mongoose injected)
+tm-mongo            ──▶ (zero runtime deps; mongoose injected; scrubs URI credentials in logs)
 tm-cut-core         ──▶ (zero runtime deps)
 tm-ai-client        ──▶ (zero runtime deps; fetch + WebCrypto)
 tm-chrome-ai        ──▶ (Chrome Built-in AI globals; SSR-safe)
@@ -24,7 +25,7 @@ tm-hub-client       ──▶ (zero runtime deps; fetch)
 tm-ui               ──▶ @tuanmjnh/tm-core (peer ^0.2.0 || ^0.3.0 || ^0.4.0 || ^0.5.0), vue, @nuxt/ui, @vueuse/core, @he-tree/vue, sortablejs
 ```
 
-No circular dependencies exist today. `tm-hub-client` is not imported by any of the 12 standalone packages checked by `scripts/check-boundaries.mjs`.
+No circular dependencies exist today. `tm-hub-client` is not imported by any of the 13 standalone packages checked by `scripts/check-boundaries.mjs`.
 
 ---
 

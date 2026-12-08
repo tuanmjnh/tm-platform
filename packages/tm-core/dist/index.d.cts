@@ -32,8 +32,9 @@ type LocalizedTextMap = Record<string, string>;
  */
 declare function isSafeLocaleKey(key: string): boolean;
 /**
- * Normalizes a localized map (`Map<string, unknown>` or plain record) into a plain safe
- * `Record<string, string>` while stripping prototype-pollution keys and trimming keys.
+ * Normalizes a localized field (`Map<string, unknown>`, plain object, JSON string,
+ * positional array `[vi, en, ...]`, or legacy numeric-key object `{ "0": "vi" }`)
+ * into a plain safe `Record<string, string>` while stripping prototype-pollution keys.
  */
 declare function normalizeLocalizedRecord(input: unknown): LocalizedTextMap;
 /**
@@ -41,6 +42,33 @@ declare function normalizeLocalizedRecord(input: unknown): LocalizedTextMap;
  * requested `locale` -> `defaultLocale` -> first non-empty entry -> `fallback`.
  */
 declare function resolveLocalized(map: LocalizedTextMap | Map<string, string> | string | undefined | null, locale: string, defaultLocale?: string, fallback?: string): string;
+
+interface NormalizePhoneOptions {
+    /** Normalize leading Vietnamese country code `84...` (when >= 10 digits) to `0...`. Defaults to `true`. */
+    normalizeVnCountryCode?: boolean;
+}
+interface OrderLineMathInput {
+    quantity: number;
+    unitPrice: number;
+}
+interface OrderLinesSummary {
+    subtotal: number;
+    totalQuantity: number;
+}
+/**
+ * Strips non-digit characters from phone numbers and optionally normalizes leading
+ * `84` country prefixes to `0` for order/customer lookups across TM-Admin and TM-Site.
+ */
+declare function normalizePhoneDigits(raw: string, options?: NormalizePhoneOptions): string;
+/**
+ * Computes pure non-negative line total (`quantity * unitPrice`) with finite clamping.
+ * Does not assume tax, discount, or currency unit conversions (`R-06` safe).
+ */
+declare function calculateOrderLineTotal(quantity: number, unitPrice: number): number;
+/**
+ * Aggregates line totals and total item quantities without imposing app-specific promo or shipping rules (`D5`).
+ */
+declare function summarizeOrderLines(lines: readonly OrderLineMathInput[]): OrderLinesSummary;
 
 interface PaginationClampInput {
     page?: unknown;
@@ -819,4 +847,4 @@ interface PlatformInstance {
 }
 declare function createPlatform(options?: ProviderRegistryOptions): PlatformInstance;
 
-export { AI_TRANSFER_FORMATS, ALL_XFADE_TRANSITIONS, type AccessContext, type AiTransferFormat, type AiTransferIssue, type AiTransferMeta, type AiTransferParseOptions, type AiTransferParseResult, type AiTransferRow, type ApiErrorPayload, type AuditDecision, AuthorizationError, type AuthorizationOptions, type BatchPoolOptions, type BatchPoolResult, CONFIG_LAYER_ORDER, type CategoryProviderNamespace, type ClampedPagination, type ConfigTrustLayer, type CurrencyDisplayOptions, DEFAULT_PASSWORD_OPTIONS, type DisplayType, type GrantClaims, type HashAlgorithm, type JwtDecoded, type JwtEncodeOptions, LEGACY_PERMISSION_ALIASES, type LocalizedTextMap, type MenuNode, type ModulePermission, type PaginationClampInput, type PasswordOptions, type PlatformInstance, type PoolItem, type PoolItemStatus, type PrincipalInput, type ProviderAdapterFactory, type ProviderCapabilities, type ProviderCapabilityValue, type ProviderCategory, type ProviderConfigFieldOption, type ProviderConfigFieldSchema, type ProviderConfigFieldType, type ProviderContext, type ProviderDescriptor, type ProviderDiagnostics, ProviderError, type ProviderErrorCode, type ProviderErrorOptions, type ProviderHealthStatus, type ProviderInstance, type ProviderListFilter, type ProviderLogger, type ProviderMaturity, type ProviderRegistrationOptions, ProviderRegistry, type ProviderRegistryOptions, type RealisticFingerprint, type ResolveConfigLayersOptions, type ResolveConfigLayersResult, type ResourceScope, type RouteAccessEntry, type SecretResolver, type SecretResolverContext, type SystemRoute, type TextStats, type Translate, UnsupportedCapabilityError, type UsernameOptions, type XfadeTransitionItem, assertNoSecretsInPublicConfig, b64urlToBuf, bufToB64url, buildRouteTree, can, canAccessApp, clampPagination, cleanImageUrl, cleanSpaces, cleanTransferValue, computeAccessibleRouteIds, countStats, createEnvSecretResolver, createInflight, createMapSecretResolver, createPlatform, decodeAiTransfer, decodeBase64, decodeBase64Safe, decodeBinary, decodeHex, decodeJwt, decodeUrl, decodeUrlSafe, detectAiTransferFormat, detectDisplayType, downloadFile, encodeBase64, encodeBase64Safe, encodeBinary, encodeHex, encodeJwt, encodeUrl, encodeUrlSafe, ensureForwardSlash, escapeHtml, escapeHtmlSafe, escapeRegExp, filterMenuTree, flattenPermissions, formatCurrencyAmount, formatDate, formatNumber, formatSeoTitle, formatTimeAgo, generateApiKey, generateEan13, generateEmail, generateHexKey, generateName, generatePassword, generatePasswordBatch, generatePin, generateRandomKey, generateRandomKeyBatch, generateRealisticFingerprint, generateToken, generateUsername, generateUsernameBatch, generateUuid, getApiErrorStatus, getErrorKey, getErrorMessage, getImage, getPresetErrorMessage, grantsCapability, groupFlatPermissions, hasAll, hasAllCapabilities, hasAllRoutes, hasAny, hasAnyCapability, hasCapability, isFullAccessRole, isHubConnectionError, isIconify, isImage, isRawSvg, isRootClaims, isSafeLocaleKey, isSafeMenuUrl, isSpecialImage, md5, minifySvg, normalizeLocalizedRecord, normalizeRedirectFromPath, normalizeRedirectToPath, numberLines, parseAiTransfer, readCsv, readJson, redactHeaders, redactSecrets, removeDuplicateLines, removeEmptyLines, removeVietnameseAccents, requirePermission, resolveAccessContext, resolveConfigLayers, resolveLocalized, reverseCharacters, reverseLines, reverseText, rot13, runBatchPool, runHash, sanitizePublicHref, sanitizeSvg, serializeAiTransfer, sha1, sha256, sha384, sha512, slugify, sortLinesAsc, sortLinesDesc, toAlternatingCase, toCamelCase, toCapitalize, toCode, toConstantCase, toInverseCase, toKebabCase, toLowerCase, toNormalize, toPascalCase, toSentenceCase, toSlug, toSnakeCase, toUpperCase, unescapeHtml, unescapeHtmlSafe, validateProviderConfig };
+export { AI_TRANSFER_FORMATS, ALL_XFADE_TRANSITIONS, type AccessContext, type AiTransferFormat, type AiTransferIssue, type AiTransferMeta, type AiTransferParseOptions, type AiTransferParseResult, type AiTransferRow, type ApiErrorPayload, type AuditDecision, AuthorizationError, type AuthorizationOptions, type BatchPoolOptions, type BatchPoolResult, CONFIG_LAYER_ORDER, type CategoryProviderNamespace, type ClampedPagination, type ConfigTrustLayer, type CurrencyDisplayOptions, DEFAULT_PASSWORD_OPTIONS, type DisplayType, type GrantClaims, type HashAlgorithm, type JwtDecoded, type JwtEncodeOptions, LEGACY_PERMISSION_ALIASES, type LocalizedTextMap, type MenuNode, type ModulePermission, type NormalizePhoneOptions, type OrderLineMathInput, type OrderLinesSummary, type PaginationClampInput, type PasswordOptions, type PlatformInstance, type PoolItem, type PoolItemStatus, type PrincipalInput, type ProviderAdapterFactory, type ProviderCapabilities, type ProviderCapabilityValue, type ProviderCategory, type ProviderConfigFieldOption, type ProviderConfigFieldSchema, type ProviderConfigFieldType, type ProviderContext, type ProviderDescriptor, type ProviderDiagnostics, ProviderError, type ProviderErrorCode, type ProviderErrorOptions, type ProviderHealthStatus, type ProviderInstance, type ProviderListFilter, type ProviderLogger, type ProviderMaturity, type ProviderRegistrationOptions, ProviderRegistry, type ProviderRegistryOptions, type RealisticFingerprint, type ResolveConfigLayersOptions, type ResolveConfigLayersResult, type ResourceScope, type RouteAccessEntry, type SecretResolver, type SecretResolverContext, type SystemRoute, type TextStats, type Translate, UnsupportedCapabilityError, type UsernameOptions, type XfadeTransitionItem, assertNoSecretsInPublicConfig, b64urlToBuf, bufToB64url, buildRouteTree, calculateOrderLineTotal, can, canAccessApp, clampPagination, cleanImageUrl, cleanSpaces, cleanTransferValue, computeAccessibleRouteIds, countStats, createEnvSecretResolver, createInflight, createMapSecretResolver, createPlatform, decodeAiTransfer, decodeBase64, decodeBase64Safe, decodeBinary, decodeHex, decodeJwt, decodeUrl, decodeUrlSafe, detectAiTransferFormat, detectDisplayType, downloadFile, encodeBase64, encodeBase64Safe, encodeBinary, encodeHex, encodeJwt, encodeUrl, encodeUrlSafe, ensureForwardSlash, escapeHtml, escapeHtmlSafe, escapeRegExp, filterMenuTree, flattenPermissions, formatCurrencyAmount, formatDate, formatNumber, formatSeoTitle, formatTimeAgo, generateApiKey, generateEan13, generateEmail, generateHexKey, generateName, generatePassword, generatePasswordBatch, generatePin, generateRandomKey, generateRandomKeyBatch, generateRealisticFingerprint, generateToken, generateUsername, generateUsernameBatch, generateUuid, getApiErrorStatus, getErrorKey, getErrorMessage, getImage, getPresetErrorMessage, grantsCapability, groupFlatPermissions, hasAll, hasAllCapabilities, hasAllRoutes, hasAny, hasAnyCapability, hasCapability, isFullAccessRole, isHubConnectionError, isIconify, isImage, isRawSvg, isRootClaims, isSafeLocaleKey, isSafeMenuUrl, isSpecialImage, md5, minifySvg, normalizeLocalizedRecord, normalizePhoneDigits, normalizeRedirectFromPath, normalizeRedirectToPath, numberLines, parseAiTransfer, readCsv, readJson, redactHeaders, redactSecrets, removeDuplicateLines, removeEmptyLines, removeVietnameseAccents, requirePermission, resolveAccessContext, resolveConfigLayers, resolveLocalized, reverseCharacters, reverseLines, reverseText, rot13, runBatchPool, runHash, sanitizePublicHref, sanitizeSvg, serializeAiTransfer, sha1, sha256, sha384, sha512, slugify, sortLinesAsc, sortLinesDesc, summarizeOrderLines, toAlternatingCase, toCamelCase, toCapitalize, toCode, toConstantCase, toInverseCase, toKebabCase, toLowerCase, toNormalize, toPascalCase, toSentenceCase, toSlug, toSnakeCase, toUpperCase, unescapeHtml, unescapeHtmlSafe, validateProviderConfig };

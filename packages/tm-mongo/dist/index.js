@@ -1,5 +1,8 @@
 // src/connection.ts
 var DEFAULT_COOLDOWN_MS = 3e4;
+function redactMongoUriCredentials(message) {
+  return message.replace(/(mongodb(?:\+srv)?:\/\/)[^@\s]+@/gi, "$1[REDACTED]@");
+}
 function registry() {
   const g = globalThis;
   if (!g.__tmMongoRegistry) g.__tmMongoRegistry = {};
@@ -12,7 +15,8 @@ function defaultLog(level, message) {
 function createMongoConnectionManager(managerOptions) {
   const createConnection = managerOptions.createConnection;
   const cooldownMs = managerOptions.cooldownMs ?? DEFAULT_COOLDOWN_MS;
-  const log = managerOptions.log ?? defaultLog;
+  const rawLog = managerOptions.log ?? defaultLog;
+  const log = (level, message) => rawLog(level, redactMongoUriCredentials(message));
   async function get(uri, dbName, name = "default", options = {}) {
     const targetUri = (uri || "").trim();
     if (!targetUri) return null;
@@ -96,9 +100,14 @@ function createMongoConnectionManager(managerOptions) {
       if (!name) delete entries[key];
     }
   }
-  return { get, close };
+  function isConnected(name = "default") {
+    const entry = registry()[name];
+    return Boolean(entry?.conn && entry.conn.readyState === 1);
+  }
+  return { get, isConnected, close };
 }
 export {
-  createMongoConnectionManager
+  createMongoConnectionManager,
+  redactMongoUriCredentials
 };
 //# sourceMappingURL=index.js.map

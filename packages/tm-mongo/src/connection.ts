@@ -54,6 +54,8 @@ export interface MongoConnectionManager<C extends MongoConnectionLike = MongoCon
     name?: string,
     options?: MongoConnectionOptions
   ): Promise<C | null>
+  /** Check whether a named pool currently holds an active (`readyState === 1`) connection. */
+  isConnected(name?: string): boolean
   /** Close one pool by name, or every pool when `name` is omitted. */
   close(name?: string): Promise<void>
 }
@@ -74,6 +76,14 @@ interface GlobalMongoRegistry {
 
 const DEFAULT_COOLDOWN_MS = 30_000
 
+/**
+ * Strips embedded credentials from `mongodb://user:pass@` or `mongodb+srv://user:pass@`
+ * before emitting log messages.
+ */
+export function redactMongoUriCredentials(message: string): string {
+  return message.replace(/(mongodb(?:\+srv)?:\/\/)[^@\s]+@/gi, '$1[REDACTED]@')
+}
+
 function registry(): Record<string, MongoEntry> {
   const g = globalThis as unknown as GlobalMongoRegistry
   if (!g.__tmMongoRegistry) g.__tmMongoRegistry = {}
@@ -90,7 +100,9 @@ export function createMongoConnectionManager<C extends MongoConnectionLike = Mon
 ): MongoConnectionManager<C> {
   const createConnection = managerOptions.createConnection
   const cooldownMs = managerOptions.cooldownMs ?? DEFAULT_COOLDOWN_MS
-  const log = managerOptions.log ?? defaultLog
+  const rawLog = managerOptions.log ?? defaultLog
+  const log = (level: 'info' | 'warn', message: string) =>
+    rawLog(level, redactMongoUriCredentials(message))
 
   async function get(
     uri: string | null | undefined,
@@ -191,5 +203,10 @@ export function createMongoConnectionManager<C extends MongoConnectionLike = Mon
     }
   }
 
-  return { get, close }
+  function isConnected(name = 'default'): boolean {
+    const entry = registry()[name]
+    return Boolean(entry?.conn && entry.conn.readyState === 1)
+  }
+
+  return { get, isConnected, close }
 }

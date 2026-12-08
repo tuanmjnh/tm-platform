@@ -3,7 +3,7 @@ import {
   buildLocalizedPath,
   buildPublicCategoryTree,
   buildPublicMenuTree
-} from "../chunk-KUQZQJGK.js";
+} from "../chunk-F3JTUDQH.js";
 import {
   PublicBootstrapQuerySchema,
   PublicBootstrapResponseSchema,

@@ -13,7 +13,8 @@ business logic.
 |---|---|---|
 | `@tuanmjnh/tm-types` | Shared TypeScript contracts, DTOs, primitive types | Runtime-agnostic |
 | `@tuanmjnh/tm-validators` | Zod v4 schemas, validation/parsing, type inference | Runtime-agnostic |
-| `@tuanmjnh/tm-admin-contracts` | Versioned TM-Admin ↔ TM-Site public v1 Zod contracts, DTOs, `./types` (0 runtime), typed fetch client | Browser/SSR/Node |
+| `@tuanmjnh/tm-admin-contracts` | Versioned TM-Admin ↔ TM-Site HTTP v1 Zod contracts, DTOs, `./types` (0 runtime), typed fetch clients | Browser/SSR/Node |
+| `@tuanmjnh/tm-data-contracts` | Canonical persisted MongoDB collection contracts, Zod schemas, `./registry`, pure `./types` | Browser/SSR/Node (0 Mongoose deps) |
 | `@tuanmjnh/tm-utils` | Pure utility functions (no browser/Node/Electron imports) | Runtime-agnostic |
 | `@tuanmjnh/tm-core` | Framework-free helpers: format/currency/localization/SEO/pagination, slug, text, IO/codec, image, route/menu trees, RBAC evaluator | Runtime-agnostic |
 | `@tuanmjnh/tm-auth` | Standalone auth contracts, SSR session manager, HS256 JWT verifier, Supabase Auth, optional `./hub` | Browser/server/Electron |
@@ -26,7 +27,7 @@ business logic.
 | `@tuanmjnh/tm-nuxt` | Optional Nuxt 4 `runtimeConfig` guard, route guard, SSR `./server` auth/RBAC guard | Nuxt 4 / Nitro |
 | `@tuanmjnh/tm-ui` | Shared Vue 3 / Nuxt UI 4 components, AI connections editor, modals, list primitives, `useMenuTree` (**Vue/Nuxt only**) | Nuxt UI 4 (Vue 3) |
 
-For the exact current manifest versions and status labels of all 14 packages, see [`docs/package-catalog.md`](./docs/package-catalog.md) (check npm publish state via `pnpm release:list`). UI components/tokens for React/Next (`tm-admin`, `tm-site`) are app-owned and deliberately not packaged here.
+For the exact current manifest versions and status labels of all 15 packages, see [`docs/package-catalog.md`](./docs/package-catalog.md) (check npm publish state via `pnpm release:list`). UI components/tokens for React/Next (`tm-admin`, `tm-site`) are app-owned and deliberately not packaged here.
 
 ## Documentation
 
@@ -102,6 +103,7 @@ fails. `node scripts/bump.mjs` rebuilds `dist/` with the version bump;
 packages/
   tm-types/
   tm-validators/
+  tm-data-contracts/  -> @tuanmjnh/tm-data-contracts
   tm-admin-contracts/ -> @tuanmjnh/tm-admin-contracts
   tm-utils/
   tm-core/
@@ -202,7 +204,7 @@ Measured against the tree, not against the plan.
 
 - Phase 0 audit: [`docs/phase-0-audit.md`](./docs/phase-0-audit.md) (read-only historical baseline)
 - Foundation: pnpm workspace, CI (`typecheck`, `build`, `test`, `check:boundaries`, `pack:verify`), dual ESM/CJS build pipeline, committed `dist/`
-- Contracts & Primitives: `tm-types`, `tm-validators`, `tm-admin-contracts`, `tm-utils`
+- Contracts & Primitives: `tm-types`, `tm-validators`, `tm-data-contracts`, `tm-admin-contracts`, `tm-utils`
 - Core & Runtime: `tm-core`, `tm-auth`, `tm-storage`, `tm-nuxt`, `tm-mongo`
 - AI & Verticals: `tm-ai-client`, `tm-chrome-ai`, `tm-hub-client`, `tm-cut-core`, `tm-ui` (Vue/Nuxt only)
 - AI routing in `tm-tools`: `server/utils/aiGateway.ts` chooses hub vs explicit local connection; see `tm-tools/docs/ai-local-mode.md`

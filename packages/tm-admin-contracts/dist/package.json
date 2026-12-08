@@ -1,6 +1,6 @@
 {
   "name": "@tuanmjnh/tm-admin-contracts",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Versioned public API contracts, Zod v4 schemas, inferred DTO types, and BFF/producer helpers shared by TM-Admin and TM-Site",
   "type": "module",
   "main": "./index.cjs",
