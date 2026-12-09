@@ -98,6 +98,41 @@ declare const ProductSeoDocSchema: z.ZodObject<{
     keywords: z.ZodDefault<z.ZodArray<z.ZodString>>;
 }, z.core.$strip>;
 type ProductSeoDoc = z.infer<typeof ProductSeoDocSchema>;
+declare const ProductModel3DFormatSchema: z.ZodEnum<{
+    glb: "glb";
+    gltf: "gltf";
+}>;
+type ProductModel3DFormat = z.infer<typeof ProductModel3DFormatSchema>;
+declare const ProductModel3DDocSchema: z.ZodObject<{
+    url: z.ZodString;
+    format: z.ZodDefault<z.ZodEnum<{
+        glb: "glb";
+        gltf: "gltf";
+    }>>;
+    posterUrl: z.ZodString;
+    usdzUrl: z.ZodOptional<z.ZodString>;
+    assetId: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodPipe<z.ZodObject<{
+        toString: z.ZodUnknown;
+    }, z.core.$strip>, z.ZodTransform<string, {
+        toString: unknown;
+    }>>]>>;
+    posterAssetId: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodPipe<z.ZodObject<{
+        toString: z.ZodUnknown;
+    }, z.core.$strip>, z.ZodTransform<string, {
+        toString: unknown;
+    }>>]>>;
+    usdzAssetId: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodPipe<z.ZodObject<{
+        toString: z.ZodUnknown;
+    }, z.core.$strip>, z.ZodTransform<string, {
+        toString: unknown;
+    }>>]>>;
+    autoRotate: z.ZodDefault<z.ZodBoolean>;
+    cameraControls: z.ZodDefault<z.ZodBoolean>;
+    autoPlayAnimation: z.ZodDefault<z.ZodBoolean>;
+    fileSizeBytes: z.ZodOptional<z.ZodNumber>;
+    checksum: z.ZodOptional<z.ZodString>;
+}, z.core.$strip>;
+type ProductModel3DDoc = z.infer<typeof ProductModel3DDocSchema>;
 /**
  * Fields in `products` that MUST NEVER leak into unauthenticated storefront payloads.
  */
@@ -169,6 +204,35 @@ declare const ProductDocSchema: z.ZodObject<{
         metaDescription: z.ZodDefault<z.ZodPipe<z.ZodUnion<readonly [z.ZodInstanceOf<Map<unknown, unknown>>, z.ZodRecord<z.ZodString, z.ZodUnknown>]>, z.ZodTransform<Record<string, string>, Record<string, unknown> | Map<unknown, unknown>>>>;
         keywords: z.ZodDefault<z.ZodArray<z.ZodString>>;
     }, z.core.$strip>>;
+    model3d: z.ZodOptional<z.ZodObject<{
+        url: z.ZodString;
+        format: z.ZodDefault<z.ZodEnum<{
+            glb: "glb";
+            gltf: "gltf";
+        }>>;
+        posterUrl: z.ZodString;
+        usdzUrl: z.ZodOptional<z.ZodString>;
+        assetId: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodPipe<z.ZodObject<{
+            toString: z.ZodUnknown;
+        }, z.core.$strip>, z.ZodTransform<string, {
+            toString: unknown;
+        }>>]>>;
+        posterAssetId: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodPipe<z.ZodObject<{
+            toString: z.ZodUnknown;
+        }, z.core.$strip>, z.ZodTransform<string, {
+            toString: unknown;
+        }>>]>>;
+        usdzAssetId: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodPipe<z.ZodObject<{
+            toString: z.ZodUnknown;
+        }, z.core.$strip>, z.ZodTransform<string, {
+            toString: unknown;
+        }>>]>>;
+        autoRotate: z.ZodDefault<z.ZodBoolean>;
+        cameraControls: z.ZodDefault<z.ZodBoolean>;
+        autoPlayAnimation: z.ZodDefault<z.ZodBoolean>;
+        fileSizeBytes: z.ZodOptional<z.ZodNumber>;
+        checksum: z.ZodOptional<z.ZodString>;
+    }, z.core.$strip>>;
     status: z.ZodDefault<z.ZodEnum<{
         active: "active";
         draft: "draft";
@@ -183,4 +247,4 @@ declare const ProductDocSchema: z.ZodObject<{
 }, z.core.$strip>;
 type ProductDoc = z.infer<typeof ProductDocSchema>;
 
-export { type CategoryDoc, CategoryDocSchema, CategoryLegacyLocaleEntrySchema, type CategoryType, CategoryTypeSchema, PRODUCT_PRIVATE_FIELDS, type ProductAttributeDoc, ProductAttributeDocSchema, type ProductDoc, ProductDocSchema, type ProductOptionDoc, ProductOptionDocSchema, type ProductSeoDoc, ProductSeoDocSchema, type ProductStatus, ProductStatusSchema, type ProductType, ProductTypeSchema, type ProductVariantDoc, ProductVariantDocSchema };
+export { type CategoryDoc, CategoryDocSchema, CategoryLegacyLocaleEntrySchema, type CategoryType, CategoryTypeSchema, PRODUCT_PRIVATE_FIELDS, type ProductAttributeDoc, ProductAttributeDocSchema, type ProductDoc, ProductDocSchema, type ProductModel3DDoc, ProductModel3DDocSchema, type ProductModel3DFormat, ProductModel3DFormatSchema, type ProductOptionDoc, ProductOptionDocSchema, type ProductSeoDoc, ProductSeoDocSchema, type ProductStatus, ProductStatusSchema, type ProductType, ProductTypeSchema, type ProductVariantDoc, ProductVariantDocSchema };

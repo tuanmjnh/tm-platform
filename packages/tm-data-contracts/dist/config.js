@@ -1,6 +1,8 @@
 import {
   COMPANY_PRIVATE_FIELDS,
+  CompanyAddressDocSchema,
   CompanyAddressLegacyItemSchema,
+  CompanyAddressMapEmbedSchema,
   CompanyDocSchema,
   CurrencyRateItemDocSchema,
   DateFormatSchema,
@@ -9,11 +11,13 @@ import {
   MeasurementUnitSchema,
   SystemConfigDocSchema,
   UrlStrategySchema
-} from "./chunk-WNYJJVS7.js";
-import "./chunk-RUDT4PIQ.js";
+} from "./chunk-5SAOWVNO.js";
+import "./chunk-TTQXE3VE.js";
 export {
   COMPANY_PRIVATE_FIELDS,
+  CompanyAddressDocSchema,
   CompanyAddressLegacyItemSchema,
+  CompanyAddressMapEmbedSchema,
   CompanyDocSchema,
   CurrencyRateItemDocSchema,
   DateFormatSchema,

@@ -85,6 +85,25 @@ export const ProductSeoDocSchema = z.object({
 })
 export type ProductSeoDoc = z.infer<typeof ProductSeoDocSchema>
 
+export const ProductModel3DFormatSchema = z.enum(['glb', 'gltf'])
+export type ProductModel3DFormat = z.infer<typeof ProductModel3DFormatSchema>
+
+export const ProductModel3DDocSchema = z.object({
+  url: z.string().trim().min(1).max(2048),
+  format: ProductModel3DFormatSchema.default('glb'),
+  posterUrl: z.string().trim().min(1).max(2048),
+  usdzUrl: z.string().trim().min(1).max(2048).optional(),
+  assetId: PersistedObjectIdSchema.optional(),
+  posterAssetId: PersistedObjectIdSchema.optional(),
+  usdzAssetId: PersistedObjectIdSchema.optional(),
+  autoRotate: z.boolean().default(false),
+  cameraControls: z.boolean().default(true),
+  autoPlayAnimation: z.boolean().default(false),
+  fileSizeBytes: z.number().int().nonnegative().optional(),
+  checksum: z.string().trim().min(1).optional()
+})
+export type ProductModel3DDoc = z.infer<typeof ProductModel3DDocSchema>
+
 /**
  * Fields in `products` that MUST NEVER leak into unauthenticated storefront payloads.
  */
@@ -132,6 +151,7 @@ export const ProductDocSchema = PersistedSoftDeleteFieldsSchema.extend({
     metaDescription: {},
     keywords: []
   }),
+  model3d: ProductModel3DDocSchema.optional(),
   status: ProductStatusSchema.default('active'),
   editorPreference: z.enum(['tiptap', 'tinymce']).default('tiptap'),
   createdAt: PersistedTimestampSchema.optional(),

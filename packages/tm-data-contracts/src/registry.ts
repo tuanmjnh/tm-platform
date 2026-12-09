@@ -4,6 +4,7 @@ import { COMPANY_PRIVATE_FIELDS } from './config.js'
 import { PRODUCT_PRIVATE_FIELDS } from './catalog.js'
 import { POST_PRIVATE_FIELDS, REDIRECT_PRIVATE_FIELDS, STATIC_PAGE_PRIVATE_FIELDS } from './content.js'
 import { INQUIRY_PRIVATE_FIELDS, ORDER_PRIVATE_FIELDS } from './commerce.js'
+import { MEDIA_PRIVATE_FIELDS } from './media.js'
 
 /**
  * Authoritative registry of verified shared MongoDB collections across `tm-admin` and `tm-site`.
@@ -166,7 +167,7 @@ export const COLLECTION_REGISTRY: readonly CollectionContractMeta[] = [
     softDelete: 'isDeleted_flag',
     timestamps: true,
     objectIdBoundary: '`_id` stringified to `id`; `categoryId` stored as string (tm-site accepts string or ObjectId)',
-    references: ['categoryId -> categories._id'],
+    references: ['categoryId -> categories._id', 'model3d.assetId -> media_assets._id', 'model3d.posterAssetId -> media_assets._id', 'model3d.usdzAssetId -> media_assets._id'],
     indexes: [
       { fields: { sku: 1 }, unique: true },
       { fields: { 'slugIndex.locale': 1, 'slugIndex.value': 1 }, unique: true, sparse: true },
@@ -304,6 +305,29 @@ export const COLLECTION_REGISTRY: readonly CollectionContractMeta[] = [
     ],
     compatibilityNotes:
       'OWNER DECISION REQUIRED (`D5`, `R-06`, `S-08`): `tm-admin` writes `{ channel, discount, paidAmount, items[].productName, items[].lineTotal }`, whereas `tm-site` writes `{ discountAmount, shippingFee, promoCode, paymentMethod, shippingAddress, grandTotal, items[].name }`.'
+  },
+  {
+    collectionName: 'media_assets',
+    legacyAliases: [],
+    contractSchema: 'MediaAssetDocSchema',
+    schemaVersion: DATA_CONTRACT_SCHEMA_VERSION,
+    domain: 'media',
+    priority: 'P1',
+    description: 'Unified media library assets (image/video/audio/document/3D) with lifecycle and usage metadata',
+    ownerApp: 'tm-admin',
+    readers: ['tm-admin', 'tm-site'],
+    writers: ['tm-admin'],
+    sensitivity: 'internal-mixed',
+    privateFields: MEDIA_PRIVATE_FIELDS,
+    softDelete: 'isDeleted_flag',
+    timestamps: true,
+    objectIdBoundary: '`_id` stringified to `id`',
+    references: ['products.model3d.assetId', 'products.model3d.posterAssetId', 'products.model3d.usdzAssetId'],
+    indexes: [
+      { fields: { resourceType: 1, folder: 1 } },
+      { fields: { checksum: 1 }, sparse: true }
+    ],
+    compatibilityNotes: 'New in 0.2.0; old documents parse with defaults. Storage bytes are never persisted in MongoDB.'
   }
 ] as const
 

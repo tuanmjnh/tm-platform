@@ -2,10 +2,21 @@ import {
   COLLECTION_REGISTRY,
   COLLECTION_REGISTRY_BY_NAME,
   getCollectionContract
-} from "./chunk-HWPD2573.js";
+} from "./chunk-J3R2Q23X.js";
+import {
+  MEDIA_PRIVATE_FIELDS,
+  MediaAssetDocSchema,
+  MediaAssetProviderSchema,
+  MediaAssetResourceTypeSchema,
+  MediaAssetStatusSchema,
+  MediaAssetUsageDocSchema,
+  MediaAssetUsageRoleSchema
+} from "./chunk-6RCXZZBE.js";
 import {
   COMPANY_PRIVATE_FIELDS,
+  CompanyAddressDocSchema,
   CompanyAddressLegacyItemSchema,
+  CompanyAddressMapEmbedSchema,
   CompanyDocSchema,
   CurrencyRateItemDocSchema,
   DateFormatSchema,
@@ -14,7 +25,7 @@ import {
   MeasurementUnitSchema,
   SystemConfigDocSchema,
   UrlStrategySchema
-} from "./chunk-WNYJJVS7.js";
+} from "./chunk-5SAOWVNO.js";
 import {
   MenuGroupDocSchema,
   MenuItemDocSchema,
@@ -22,7 +33,7 @@ import {
   MenuLocationSchema,
   SiteMenuDocSchema,
   SiteMenuNodeDocSchema
-} from "./chunk-A7EXQS4Y.js";
+} from "./chunk-WBITCYFH.js";
 import {
   CategoryDocSchema,
   CategoryLegacyLocaleEntrySchema,
@@ -30,12 +41,14 @@ import {
   PRODUCT_PRIVATE_FIELDS,
   ProductAttributeDocSchema,
   ProductDocSchema,
+  ProductModel3DDocSchema,
+  ProductModel3DFormatSchema,
   ProductOptionDocSchema,
   ProductSeoDocSchema,
   ProductStatusSchema,
   ProductTypeSchema,
   ProductVariantDocSchema
-} from "./chunk-5XMMW3JQ.js";
+} from "./chunk-4LQBWJ2A.js";
 import {
   ContentRedirectDocSchema,
   POST_PRIVATE_FIELDS,
@@ -51,7 +64,7 @@ import {
   StaticPageDocSchema,
   StaticPageStatusSchema,
   StaticPageTemplateSchema
-} from "./chunk-WRMNQ3D4.js";
+} from "./chunk-D2QC44LJ.js";
 import {
   INQUIRY_PRIVATE_FIELDS,
   InquiryDocSchema,
@@ -71,7 +84,7 @@ import {
   PromotionDiscountTypeSchema,
   PromotionDocSchema,
   PromotionStatusSchema
-} from "./chunk-52YPORBR.js";
+} from "./chunk-BZ6PQJVJ.js";
 import {
   DATA_CONTRACT_SCHEMA_VERSION,
   DataSensitivitySchema,
@@ -82,7 +95,7 @@ import {
   SafeLocaleKeySchema,
   SlugIndexEntryDocSchema,
   SoftDeleteConventionSchema
-} from "./chunk-RUDT4PIQ.js";
+} from "./chunk-TTQXE3VE.js";
 export {
   COLLECTION_REGISTRY,
   COLLECTION_REGISTRY_BY_NAME,
@@ -90,7 +103,9 @@ export {
   CategoryDocSchema,
   CategoryLegacyLocaleEntrySchema,
   CategoryTypeSchema,
+  CompanyAddressDocSchema,
   CompanyAddressLegacyItemSchema,
+  CompanyAddressMapEmbedSchema,
   CompanyDocSchema,
   ContentRedirectDocSchema,
   CurrencyRateItemDocSchema,
@@ -105,7 +120,14 @@ export {
   InquiryStatusSchema,
   InquiryTypeSchema,
   LanguageDocSchema,
+  MEDIA_PRIVATE_FIELDS,
   MeasurementUnitSchema,
+  MediaAssetDocSchema,
+  MediaAssetProviderSchema,
+  MediaAssetResourceTypeSchema,
+  MediaAssetStatusSchema,
+  MediaAssetUsageDocSchema,
+  MediaAssetUsageRoleSchema,
   MenuGroupDocSchema,
   MenuItemDocSchema,
   MenuLinkTypeSchema,
@@ -131,6 +153,8 @@ export {
   PostStatusSchema,
   ProductAttributeDocSchema,
   ProductDocSchema,
+  ProductModel3DDocSchema,
+  ProductModel3DFormatSchema,
   ProductOptionDocSchema,
   ProductSeoDocSchema,
   ProductStatusSchema,

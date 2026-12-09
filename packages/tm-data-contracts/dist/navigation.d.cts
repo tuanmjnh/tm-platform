@@ -8,8 +8,8 @@ declare const MenuLocationSchema: z.ZodEnum<{
 type MenuLocation = z.infer<typeof MenuLocationSchema>;
 declare const MenuLinkTypeSchema: z.ZodEnum<{
     category: "category";
-    internal: "internal";
     external: "external";
+    internal: "internal";
 }>;
 type MenuLinkType = z.infer<typeof MenuLinkTypeSchema>;
 /**
@@ -61,8 +61,8 @@ declare const MenuItemDocSchema: z.ZodObject<{
     href: z.ZodDefault<z.ZodPipe<z.ZodUnion<readonly [z.ZodInstanceOf<Map<unknown, unknown>>, z.ZodRecord<z.ZodString, z.ZodUnknown>]>, z.ZodTransform<Record<string, string>, Record<string, unknown> | Map<unknown, unknown>>>>;
     linkType: z.ZodDefault<z.ZodEnum<{
         category: "category";
-        internal: "internal";
         external: "external";
+        internal: "internal";
     }>>;
     parentId: z.ZodDefault<z.ZodNullable<z.ZodString>>;
     sortOrder: z.ZodDefault<z.ZodNumber>;

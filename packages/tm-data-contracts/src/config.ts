@@ -123,11 +123,36 @@ export type SystemConfigDoc = z.infer<typeof SystemConfigDocSchema>
 
 export const COMPANY_PRIVATE_FIELDS = ['taxCode', 'bankAccounts'] as const
 
+export const CompanyAddressMapEmbedSchema = z
+  .string()
+  .trim()
+  .max(2048)
+  .url()
+  .nullable()
+  .optional()
+export type CompanyAddressMapEmbed = z.infer<typeof CompanyAddressMapEmbedSchema>
+
+export const CompanyAddressDocSchema = z.object({
+  id: z.string().trim().min(1).max(80).optional(),
+  label: PersistedLocalizedRecordSchema.optional(),
+  address: z.union([z.string(), PersistedLocalizedRecordSchema]).optional(),
+  fullAddress: z.union([z.string(), PersistedLocalizedRecordSchema]).optional(),
+  phone: z.string().trim().max(40).optional(),
+  email: z.string().trim().max(160).optional(),
+  mapEmbed: CompanyAddressMapEmbedSchema.optional(),
+  isDefault: z.boolean().default(false),
+  isActive: z.boolean().default(true),
+  sortOrder: z.number().int().default(0)
+})
+export type CompanyAddressDoc = z.infer<typeof CompanyAddressDocSchema>
+
 export const CompanyAddressLegacyItemSchema = z.object({
   address: z.union([z.string(), PersistedLocalizedRecordSchema]).optional(),
   fullAddress: z.union([z.string(), PersistedLocalizedRecordSchema]).optional(),
   isDefault: z.boolean().optional(),
-  sort: z.number().optional()
+  sort: z.number().optional(),
+  sortOrder: z.number().int().optional(),
+  mapEmbed: CompanyAddressMapEmbedSchema.optional()
 })
 
 /**
@@ -154,6 +179,7 @@ export const CompanyDocSchema = z.object({
       z.array(z.union([z.string(), CompanyAddressLegacyItemSchema]))
     ])
     .default(''),
+  addresses: z.array(CompanyAddressDocSchema).optional(),
   about: PersistedLocalizedRecordSchema.optional(),
   desc: PersistedLocalizedRecordSchema.optional(),
   website: z.string().optional(),

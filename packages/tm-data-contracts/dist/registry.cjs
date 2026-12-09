@@ -2,18 +2,19 @@
 
 
 
-var _chunkWAM2KWNKcjs = require('./chunk-WAM2KWNK.cjs');
-require('./chunk-KQ7RIJXA.cjs');
-require('./chunk-D5GGNYM2.cjs');
-require('./chunk-ZPPCTTW3.cjs');
-require('./chunk-WPSLJTNJ.cjs');
+var _chunkRPV5V2PPcjs = require('./chunk-RPV5V2PP.cjs');
+require('./chunk-ZRJS2STR.cjs');
+require('./chunk-XRC3IL75.cjs');
+require('./chunk-LW7BSXIY.cjs');
+require('./chunk-QVUTBA2H.cjs');
+require('./chunk-NVU3PNF3.cjs');
 
 
-var _chunkKSIA2WHXcjs = require('./chunk-KSIA2WHX.cjs');
+var _chunk263UX4QMcjs = require('./chunk-263UX4QM.cjs');
 
 
 
 
 
-exports.COLLECTION_REGISTRY = _chunkWAM2KWNKcjs.COLLECTION_REGISTRY; exports.COLLECTION_REGISTRY_BY_NAME = _chunkWAM2KWNKcjs.COLLECTION_REGISTRY_BY_NAME; exports.DATA_CONTRACT_SCHEMA_VERSION = _chunkKSIA2WHXcjs.DATA_CONTRACT_SCHEMA_VERSION; exports.getCollectionContract = _chunkWAM2KWNKcjs.getCollectionContract;
+exports.COLLECTION_REGISTRY = _chunkRPV5V2PPcjs.COLLECTION_REGISTRY; exports.COLLECTION_REGISTRY_BY_NAME = _chunkRPV5V2PPcjs.COLLECTION_REGISTRY_BY_NAME; exports.DATA_CONTRACT_SCHEMA_VERSION = _chunk263UX4QMcjs.DATA_CONTRACT_SCHEMA_VERSION; exports.getCollectionContract = _chunkRPV5V2PPcjs.getCollectionContract;
 //# sourceMappingURL=registry.cjs.map

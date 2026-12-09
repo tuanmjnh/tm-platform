@@ -17,8 +17,8 @@
 
 
 
-var _chunkWPSLJTNJcjs = require('./chunk-WPSLJTNJ.cjs');
-require('./chunk-KSIA2WHX.cjs');
+var _chunkNVU3PNF3cjs = require('./chunk-NVU3PNF3.cjs');
+require('./chunk-263UX4QM.cjs');
 
 
 
@@ -38,5 +38,5 @@ require('./chunk-KSIA2WHX.cjs');
 
 
 
-exports.INQUIRY_PRIVATE_FIELDS = _chunkWPSLJTNJcjs.INQUIRY_PRIVATE_FIELDS; exports.InquiryDocSchema = _chunkWPSLJTNJcjs.InquiryDocSchema; exports.InquiryPrioritySchema = _chunkWPSLJTNJcjs.InquiryPrioritySchema; exports.InquirySourceSchema = _chunkWPSLJTNJcjs.InquirySourceSchema; exports.InquiryStatusSchema = _chunkWPSLJTNJcjs.InquiryStatusSchema; exports.InquiryTypeSchema = _chunkWPSLJTNJcjs.InquiryTypeSchema; exports.ORDER_PRIVATE_FIELDS = _chunkWPSLJTNJcjs.ORDER_PRIVATE_FIELDS; exports.OrderAdminDocSchema = _chunkWPSLJTNJcjs.OrderAdminDocSchema; exports.OrderChannelSchema = _chunkWPSLJTNJcjs.OrderChannelSchema; exports.OrderItemAdminDocSchema = _chunkWPSLJTNJcjs.OrderItemAdminDocSchema; exports.OrderItemSiteDocSchema = _chunkWPSLJTNJcjs.OrderItemSiteDocSchema; exports.OrderPaymentStatusSchema = _chunkWPSLJTNJcjs.OrderPaymentStatusSchema; exports.OrderSiteCompatDocSchema = _chunkWPSLJTNJcjs.OrderSiteCompatDocSchema; exports.OrderStatusSchema = _chunkWPSLJTNJcjs.OrderStatusSchema; exports.PromotionChannelSchema = _chunkWPSLJTNJcjs.PromotionChannelSchema; exports.PromotionDiscountTypeSchema = _chunkWPSLJTNJcjs.PromotionDiscountTypeSchema; exports.PromotionDocSchema = _chunkWPSLJTNJcjs.PromotionDocSchema; exports.PromotionStatusSchema = _chunkWPSLJTNJcjs.PromotionStatusSchema;
+exports.INQUIRY_PRIVATE_FIELDS = _chunkNVU3PNF3cjs.INQUIRY_PRIVATE_FIELDS; exports.InquiryDocSchema = _chunkNVU3PNF3cjs.InquiryDocSchema; exports.InquiryPrioritySchema = _chunkNVU3PNF3cjs.InquiryPrioritySchema; exports.InquirySourceSchema = _chunkNVU3PNF3cjs.InquirySourceSchema; exports.InquiryStatusSchema = _chunkNVU3PNF3cjs.InquiryStatusSchema; exports.InquiryTypeSchema = _chunkNVU3PNF3cjs.InquiryTypeSchema; exports.ORDER_PRIVATE_FIELDS = _chunkNVU3PNF3cjs.ORDER_PRIVATE_FIELDS; exports.OrderAdminDocSchema = _chunkNVU3PNF3cjs.OrderAdminDocSchema; exports.OrderChannelSchema = _chunkNVU3PNF3cjs.OrderChannelSchema; exports.OrderItemAdminDocSchema = _chunkNVU3PNF3cjs.OrderItemAdminDocSchema; exports.OrderItemSiteDocSchema = _chunkNVU3PNF3cjs.OrderItemSiteDocSchema; exports.OrderPaymentStatusSchema = _chunkNVU3PNF3cjs.OrderPaymentStatusSchema; exports.OrderSiteCompatDocSchema = _chunkNVU3PNF3cjs.OrderSiteCompatDocSchema; exports.OrderStatusSchema = _chunkNVU3PNF3cjs.OrderStatusSchema; exports.PromotionChannelSchema = _chunkNVU3PNF3cjs.PromotionChannelSchema; exports.PromotionDiscountTypeSchema = _chunkNVU3PNF3cjs.PromotionDiscountTypeSchema; exports.PromotionDocSchema = _chunkNVU3PNF3cjs.PromotionDocSchema; exports.PromotionStatusSchema = _chunkNVU3PNF3cjs.PromotionStatusSchema;
 //# sourceMappingURL=commerce.cjs.map

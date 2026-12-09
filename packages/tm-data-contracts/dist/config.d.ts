@@ -129,11 +129,28 @@ declare const SystemConfigDocSchema: z.ZodObject<{
 }, z.core.$strip>;
 type SystemConfigDoc = z.infer<typeof SystemConfigDocSchema>;
 declare const COMPANY_PRIVATE_FIELDS: readonly ["taxCode", "bankAccounts"];
+declare const CompanyAddressMapEmbedSchema: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+type CompanyAddressMapEmbed = z.infer<typeof CompanyAddressMapEmbedSchema>;
+declare const CompanyAddressDocSchema: z.ZodObject<{
+    id: z.ZodOptional<z.ZodString>;
+    label: z.ZodOptional<z.ZodPipe<z.ZodUnion<readonly [z.ZodInstanceOf<Map<unknown, unknown>>, z.ZodRecord<z.ZodString, z.ZodUnknown>]>, z.ZodTransform<Record<string, string>, Record<string, unknown> | Map<unknown, unknown>>>>;
+    address: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodPipe<z.ZodUnion<readonly [z.ZodInstanceOf<Map<unknown, unknown>>, z.ZodRecord<z.ZodString, z.ZodUnknown>]>, z.ZodTransform<Record<string, string>, Record<string, unknown> | Map<unknown, unknown>>>]>>;
+    fullAddress: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodPipe<z.ZodUnion<readonly [z.ZodInstanceOf<Map<unknown, unknown>>, z.ZodRecord<z.ZodString, z.ZodUnknown>]>, z.ZodTransform<Record<string, string>, Record<string, unknown> | Map<unknown, unknown>>>]>>;
+    phone: z.ZodOptional<z.ZodString>;
+    email: z.ZodOptional<z.ZodString>;
+    mapEmbed: z.ZodOptional<z.ZodOptional<z.ZodNullable<z.ZodString>>>;
+    isDefault: z.ZodDefault<z.ZodBoolean>;
+    isActive: z.ZodDefault<z.ZodBoolean>;
+    sortOrder: z.ZodDefault<z.ZodNumber>;
+}, z.core.$strip>;
+type CompanyAddressDoc = z.infer<typeof CompanyAddressDocSchema>;
 declare const CompanyAddressLegacyItemSchema: z.ZodObject<{
     address: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodPipe<z.ZodUnion<readonly [z.ZodInstanceOf<Map<unknown, unknown>>, z.ZodRecord<z.ZodString, z.ZodUnknown>]>, z.ZodTransform<Record<string, string>, Record<string, unknown> | Map<unknown, unknown>>>]>>;
     fullAddress: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodPipe<z.ZodUnion<readonly [z.ZodInstanceOf<Map<unknown, unknown>>, z.ZodRecord<z.ZodString, z.ZodUnknown>]>, z.ZodTransform<Record<string, string>, Record<string, unknown> | Map<unknown, unknown>>>]>>;
     isDefault: z.ZodOptional<z.ZodBoolean>;
     sort: z.ZodOptional<z.ZodNumber>;
+    sortOrder: z.ZodOptional<z.ZodNumber>;
+    mapEmbed: z.ZodOptional<z.ZodOptional<z.ZodNullable<z.ZodString>>>;
 }, z.core.$strip>;
 /**
  * Canonical persisted shape of `companies` collection.
@@ -161,7 +178,21 @@ declare const CompanyDocSchema: z.ZodObject<{
         fullAddress: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodPipe<z.ZodUnion<readonly [z.ZodInstanceOf<Map<unknown, unknown>>, z.ZodRecord<z.ZodString, z.ZodUnknown>]>, z.ZodTransform<Record<string, string>, Record<string, unknown> | Map<unknown, unknown>>>]>>;
         isDefault: z.ZodOptional<z.ZodBoolean>;
         sort: z.ZodOptional<z.ZodNumber>;
+        sortOrder: z.ZodOptional<z.ZodNumber>;
+        mapEmbed: z.ZodOptional<z.ZodOptional<z.ZodNullable<z.ZodString>>>;
     }, z.core.$strip>]>>]>>;
+    addresses: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        id: z.ZodOptional<z.ZodString>;
+        label: z.ZodOptional<z.ZodPipe<z.ZodUnion<readonly [z.ZodInstanceOf<Map<unknown, unknown>>, z.ZodRecord<z.ZodString, z.ZodUnknown>]>, z.ZodTransform<Record<string, string>, Record<string, unknown> | Map<unknown, unknown>>>>;
+        address: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodPipe<z.ZodUnion<readonly [z.ZodInstanceOf<Map<unknown, unknown>>, z.ZodRecord<z.ZodString, z.ZodUnknown>]>, z.ZodTransform<Record<string, string>, Record<string, unknown> | Map<unknown, unknown>>>]>>;
+        fullAddress: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodPipe<z.ZodUnion<readonly [z.ZodInstanceOf<Map<unknown, unknown>>, z.ZodRecord<z.ZodString, z.ZodUnknown>]>, z.ZodTransform<Record<string, string>, Record<string, unknown> | Map<unknown, unknown>>>]>>;
+        phone: z.ZodOptional<z.ZodString>;
+        email: z.ZodOptional<z.ZodString>;
+        mapEmbed: z.ZodOptional<z.ZodOptional<z.ZodNullable<z.ZodString>>>;
+        isDefault: z.ZodDefault<z.ZodBoolean>;
+        isActive: z.ZodDefault<z.ZodBoolean>;
+        sortOrder: z.ZodDefault<z.ZodNumber>;
+    }, z.core.$strip>>>;
     about: z.ZodOptional<z.ZodPipe<z.ZodUnion<readonly [z.ZodInstanceOf<Map<unknown, unknown>>, z.ZodRecord<z.ZodString, z.ZodUnknown>]>, z.ZodTransform<Record<string, string>, Record<string, unknown> | Map<unknown, unknown>>>>;
     desc: z.ZodOptional<z.ZodPipe<z.ZodUnion<readonly [z.ZodInstanceOf<Map<unknown, unknown>>, z.ZodRecord<z.ZodString, z.ZodUnknown>]>, z.ZodTransform<Record<string, string>, Record<string, unknown> | Map<unknown, unknown>>>>;
     website: z.ZodOptional<z.ZodString>;
@@ -194,4 +225,4 @@ declare const LanguageDocSchema: z.ZodObject<{
 }, z.core.$strip>;
 type LanguageDoc = z.infer<typeof LanguageDocSchema>;
 
-export { COMPANY_PRIVATE_FIELDS, CompanyAddressLegacyItemSchema, type CompanyDoc, CompanyDocSchema, type CurrencyRateItemDoc, CurrencyRateItemDocSchema, type DateFormat, DateFormatSchema, type EditorPreference, EditorPreferenceSchema, type LanguageDoc, LanguageDocSchema, type MeasurementUnit, MeasurementUnitSchema, type SystemConfigDoc, SystemConfigDocSchema, type UrlStrategy, UrlStrategySchema };
+export { COMPANY_PRIVATE_FIELDS, type CompanyAddressDoc, CompanyAddressDocSchema, CompanyAddressLegacyItemSchema, type CompanyAddressMapEmbed, CompanyAddressMapEmbedSchema, type CompanyDoc, CompanyDocSchema, type CurrencyRateItemDoc, CurrencyRateItemDocSchema, type DateFormat, DateFormatSchema, type EditorPreference, EditorPreferenceSchema, type LanguageDoc, LanguageDocSchema, type MeasurementUnit, MeasurementUnitSchema, type SystemConfigDoc, SystemConfigDocSchema, type UrlStrategy, UrlStrategySchema };

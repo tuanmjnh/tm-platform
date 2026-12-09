@@ -5,8 +5,8 @@ import {
   MenuLocationSchema,
   SiteMenuDocSchema,
   SiteMenuNodeDocSchema
-} from "./chunk-A7EXQS4Y.js";
-import "./chunk-RUDT4PIQ.js";
+} from "./chunk-WBITCYFH.js";
+import "./chunk-TTQXE3VE.js";
 export {
   MenuGroupDocSchema,
   MenuItemDocSchema,

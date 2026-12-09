@@ -10,6 +10,7 @@ export default defineConfig({
     catalog: 'src/catalog.ts',
     content: 'src/content.ts',
     commerce: 'src/commerce.ts',
+    media: 'src/media.ts',
     types: 'src/types.ts'
   },
   format: ['cjs', 'esm'],

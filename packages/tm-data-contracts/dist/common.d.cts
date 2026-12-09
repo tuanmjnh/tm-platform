@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-declare const DATA_CONTRACT_SCHEMA_VERSION: "1.0.0";
+declare const DATA_CONTRACT_SCHEMA_VERSION: "1.1.0";
 /**
  * Validated safe key for persisted localized records. Prevents prototype pollution.
  */
@@ -61,7 +61,7 @@ interface CollectionContractMeta {
     legacyAliases: readonly string[];
     contractSchema: string;
     schemaVersion: string;
-    domain: 'config' | 'navigation' | 'catalog' | 'content' | 'commerce';
+    domain: 'config' | 'navigation' | 'catalog' | 'content' | 'commerce' | 'media';
     priority: 'P0' | 'P1';
     description: string;
     ownerApp: 'tm-admin' | 'shared-pending-d5';

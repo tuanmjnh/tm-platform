@@ -12,13 +12,19 @@ import {
 import {
   CategoryDocSchema,
   PRODUCT_PRIVATE_FIELDS,
-  ProductDocSchema
+  ProductDocSchema,
+  ProductModel3DDocSchema
 } from '../dist/catalog.js'
 import {
+  CompanyAddressDocSchema,
+  CompanyAddressMapEmbedSchema,
   CompanyDocSchema,
   LanguageDocSchema,
   SystemConfigDocSchema
 } from '../dist/config.js'
+import {
+  MediaAssetDocSchema
+} from '../dist/media.js'
 import {
   MenuGroupDocSchema,
   MenuItemDocSchema,
@@ -39,11 +45,11 @@ import * as typesRuntime from '../dist/types.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
-assert.equal(DATA_CONTRACT_SCHEMA_VERSION, '1.0.0')
+assert.equal(DATA_CONTRACT_SCHEMA_VERSION, '1.1.0')
 assert.deepEqual(Object.keys(typesRuntime), [])
 
 // 1. Registry completeness & alias lookup
-assert.equal(COLLECTION_REGISTRY.length, 14)
+assert.equal(COLLECTION_REGISTRY.length, 15)
 assert.equal(getCollectionContract('products')?.contractSchema, 'ProductDocSchema')
 assert.equal(getCollectionContract('staticpages')?.collectionName, 'static_pages')
 assert.equal(getCollectionContract('articles')?.collectionName, 'posts')
@@ -195,6 +201,64 @@ const siteOrder = OrderSiteCompatDocSchema.parse({
 })
 assert.equal(siteOrder.shippingFee, 45000)
 
+// 5b. New address/model/media contracts (additive, backward compatible)
+const addr = CompanyAddressMapEmbedSchema.parse(
+  'https://www.google.com/maps/embed?pb=!1s0x0:0x0'
+)
+assert.equal(
+  addr,
+  'https://www.google.com/maps/embed?pb=!1s0x0:0x0'
+)
+
+const compAddresses = CompanyDocSchema.parse({
+  address: 'Ha Noi',
+  addresses: [
+    {
+      label: { vi: 'Trụ sở' },
+      address: '123 Demo',
+      mapEmbed: 'https://www.google.com/maps/embed?pb=!1s0x0:0x0',
+      isDefault: true
+    }
+  ]
+})
+assert.equal(compAddresses.addresses.length, 1)
+assert.equal(compAddresses.addresses[0].isDefault, true)
+assert.equal(
+  compAddresses.addresses[0].mapEmbed,
+  'https://www.google.com/maps/embed?pb=!1s0x0:0x0'
+)
+
+const compNoMap = CompanyDocSchema.parse({
+  address: 'Ha Noi',
+  addresses: [{ address: '456 Demo', mapEmbed: null }]
+})
+assert.equal(compNoMap.addresses[0].mapEmbed, null)
+
+const prodModel = ProductDocSchema.parse({
+  sku: 'model-1',
+  model3d: {
+    url: '/models/demo.glb',
+    posterUrl: '/images/poster.jpg'
+  }
+})
+assert.equal(prodModel.model3d.format, 'glb')
+assert.equal(prodModel.model3d.autoRotate, false)
+assert.equal(prodModel.model3d.cameraControls, true)
+
+const mediaAsset = MediaAssetDocSchema.parse({
+  name: 'demo.glb',
+  url: '/models/demo.glb',
+  resourceType: 'model3d',
+  provider: 's3'
+})
+assert.equal(mediaAsset.resourceType, 'model3d')
+assert.equal(mediaAsset.status, undefined)
+assert.equal(mediaAsset.isFavorite, false)
+
+// invalid URL rejected
+assert.throws(() => CompanyAddressMapEmbedSchema.parse('not-a-url'))
+assert.throws(() => CompanyAddressMapEmbedSchema.parse(''))
+
 // 6. Purity & boundary verification: zero mongoose/mongodb/node:* imports
 const distJs = readFileSync(join(__dirname, '../dist/catalog.js'), 'utf8')
 assert.equal(/\bmongoose\b|\bmongodb\b/.test(distJs), false)
@@ -205,6 +269,6 @@ const require = createRequire(import.meta.url)
 const cjsIndex = require('../dist/index.cjs')
 const cjsRegistry = require('../dist/registry.cjs')
 assert.equal(typeof cjsIndex.ProductDocSchema, 'object')
-assert.equal(cjsRegistry.COLLECTION_REGISTRY.length, 14)
+assert.equal(cjsRegistry.COLLECTION_REGISTRY.length, 15)
 
-console.log('tm-data-contracts tests passed (14 collections + compatibility + purity verified)')
+console.log('tm-data-contracts tests passed (15 collections + compatibility + purity verified)')

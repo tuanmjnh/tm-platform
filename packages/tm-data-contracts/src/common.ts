@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const DATA_CONTRACT_SCHEMA_VERSION = '1.0.0' as const
+export const DATA_CONTRACT_SCHEMA_VERSION = '1.1.0' as const
 
 const RESERVED_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
 
@@ -104,7 +104,7 @@ export interface CollectionContractMeta {
   legacyAliases: readonly string[]
   contractSchema: string
   schemaVersion: string
-  domain: 'config' | 'navigation' | 'catalog' | 'content' | 'commerce'
+  domain: 'config' | 'navigation' | 'catalog' | 'content' | 'commerce' | 'media'
   priority: 'P0' | 'P1'
   description: string
   ownerApp: 'tm-admin' | 'shared-pending-d5'
