@@ -11,9 +11,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # The version comes from the `packageManager` field in package.json.
+      # Do not also set `version` here: the action fails when both are present.
       - uses: pnpm/action-setup@v4
-        with:
-          version: 12
       # Node 21 is the floor for the glob patterns the packages pass to
       # `node --test`; the lockfile and the apps are built on 24.
       - uses: actions/setup-node@v4
