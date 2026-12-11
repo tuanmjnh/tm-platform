@@ -3,7 +3,7 @@ import {
   PersistedObjectIdSchema,
   PersistedSoftDeleteFieldsSchema,
   PersistedTimestampSchema
-} from "./chunk-TTQXE3VE.js";
+} from "./chunk-HHOUC2V5.js";
 
 // src/media.ts
 import { z } from "zod";
@@ -96,4 +96,4 @@ export {
   MediaAssetUsageRoleSchema,
   MediaAssetUsageDocSchema
 };
-//# sourceMappingURL=chunk-6RCXZZBE.js.map
+//# sourceMappingURL=chunk-FSAHEG7W.js.map

@@ -1,6 +1,6 @@
 {
   "name": "@tuanmjnh/tm-data-contracts",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Canonical persisted MongoDB collection contracts, Zod v4 schemas, inferred document types, and collection metadata registry for TM-Admin and TM-Site",
   "type": "module",
   "main": "./index.cjs",

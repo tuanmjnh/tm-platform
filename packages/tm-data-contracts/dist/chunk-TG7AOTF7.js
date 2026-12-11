@@ -1,7 +1,7 @@
 import {
   PersistedObjectIdSchema,
   PersistedTimestampSchema
-} from "./chunk-TTQXE3VE.js";
+} from "./chunk-HHOUC2V5.js";
 
 // src/commerce.ts
 import { z } from "zod";
@@ -59,7 +59,18 @@ var OrderStatusSchema = z.enum([
   "cancelled"
 ]);
 var OrderPaymentStatusSchema = z.enum(["unpaid", "partial", "paid", "refunded"]);
-var ORDER_PRIVATE_FIELDS = ["note", "idempotencyKey", "customerPhone", "customerEmail"];
+var ORDER_PRIVATE_FIELDS = [
+  "note",
+  "idempotencyKey",
+  "customerPhone",
+  "customerEmail",
+  "packageCode",
+  "investorName",
+  "receivingUnit",
+  "dueDate",
+  "vatRate",
+  "linkedPurchaseOrderIds"
+];
 var OrderItemAdminDocSchema = z.object({
   productId: z.string().default(""),
   sku: z.string().default(""),
@@ -68,6 +79,7 @@ var OrderItemAdminDocSchema = z.object({
   unitPrice: z.number().nonnegative(),
   lineTotal: z.number().nonnegative()
 });
+var OrderTypeSchema = z.enum(["retail", "wholesale", "project_tender"]);
 var OrderAdminDocSchema = z.object({
   _id: PersistedObjectIdSchema.optional(),
   orderCode: z.string().trim().min(1).toUpperCase(),
@@ -84,6 +96,13 @@ var OrderAdminDocSchema = z.object({
   status: OrderStatusSchema.default("pending"),
   note: z.string().default(""),
   idempotencyKey: z.string().trim().optional(),
+  orderType: OrderTypeSchema.default("retail"),
+  packageCode: z.string().trim().optional(),
+  investorName: z.string().trim().optional(),
+  receivingUnit: z.string().trim().optional(),
+  dueDate: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  vatRate: z.number().min(0).max(100).optional(),
+  linkedPurchaseOrderIds: z.array(z.string().trim().min(1)).optional(),
   createdAt: PersistedTimestampSchema.optional(),
   updatedAt: PersistedTimestampSchema.optional()
 });
@@ -146,8 +165,9 @@ export {
   OrderPaymentStatusSchema,
   ORDER_PRIVATE_FIELDS,
   OrderItemAdminDocSchema,
+  OrderTypeSchema,
   OrderAdminDocSchema,
   OrderItemSiteDocSchema,
   OrderSiteCompatDocSchema
 };
-//# sourceMappingURL=chunk-BZ6PQJVJ.js.map
+//# sourceMappingURL=chunk-TG7AOTF7.js.map

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const DATA_CONTRACT_SCHEMA_VERSION = '1.1.0' as const
+export const DATA_CONTRACT_SCHEMA_VERSION = '1.2.0' as const
 
 const RESERVED_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
 

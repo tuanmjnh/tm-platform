@@ -1,24 +1,24 @@
-import {
-  MEDIA_PRIVATE_FIELDS
-} from "./chunk-6RCXZZBE.js";
-import {
-  COMPANY_PRIVATE_FIELDS
-} from "./chunk-5SAOWVNO.js";
-import {
-  PRODUCT_PRIVATE_FIELDS
-} from "./chunk-4LQBWJ2A.js";
-import {
-  POST_PRIVATE_FIELDS,
-  REDIRECT_PRIVATE_FIELDS,
-  STATIC_PAGE_PRIVATE_FIELDS
-} from "./chunk-D2QC44LJ.js";
-import {
-  INQUIRY_PRIVATE_FIELDS,
-  ORDER_PRIVATE_FIELDS
-} from "./chunk-BZ6PQJVJ.js";
-import {
-  DATA_CONTRACT_SCHEMA_VERSION
-} from "./chunk-TTQXE3VE.js";
+"use strict";Object.defineProperty(exports, "__esModule", {value: true});
+
+var _chunkY34GTPH3cjs = require('./chunk-Y34GTPH3.cjs');
+
+
+var _chunk3YSPIE4Fcjs = require('./chunk-3YSPIE4F.cjs');
+
+
+var _chunkZESQPSUUcjs = require('./chunk-ZESQPSUU.cjs');
+
+
+
+
+var _chunkXGLV3TI6cjs = require('./chunk-XGLV3TI6.cjs');
+
+
+
+var _chunkFTXVOOGUcjs = require('./chunk-FTXVOOGU.cjs');
+
+
+var _chunkZMR2NFNXcjs = require('./chunk-ZMR2NFNX.cjs');
 
 // src/registry.ts
 var COLLECTION_REGISTRY = [
@@ -26,7 +26,7 @@ var COLLECTION_REGISTRY = [
     collectionName: "system_configs",
     legacyAliases: ["settings", "sitesettings", "site_settings", "systemsettings", "configs"],
     contractSchema: "SystemConfigDocSchema",
-    schemaVersion: DATA_CONTRACT_SCHEMA_VERSION,
+    schemaVersion: _chunkZMR2NFNXcjs.DATA_CONTRACT_SCHEMA_VERSION,
     domain: "config",
     priority: "P0",
     description: "Primary storefront/ERP localization, SEO, datetime, and finance/currency configuration (`key: primary`)",
@@ -46,7 +46,7 @@ var COLLECTION_REGISTRY = [
     collectionName: "companies",
     legacyAliases: ["companyinfos", "company_info", "company"],
     contractSchema: "CompanyDocSchema",
-    schemaVersion: DATA_CONTRACT_SCHEMA_VERSION,
+    schemaVersion: _chunkZMR2NFNXcjs.DATA_CONTRACT_SCHEMA_VERSION,
     domain: "config",
     priority: "P0",
     description: "Company identity, localized name/about, contact info, and legacy brand showcase metadata",
@@ -54,7 +54,7 @@ var COLLECTION_REGISTRY = [
     readers: ["tm-admin", "tm-site"],
     writers: ["tm-admin"],
     sensitivity: "internal-mixed",
-    privateFields: COMPANY_PRIVATE_FIELDS,
+    privateFields: _chunk3YSPIE4Fcjs.COMPANY_PRIVATE_FIELDS,
     softDelete: "none",
     timestamps: true,
     objectIdBoundary: 'Keyed by `key: "primary"` (canonical); `_id` unused externally',
@@ -66,7 +66,7 @@ var COLLECTION_REGISTRY = [
     collectionName: "languages",
     legacyAliases: ["locales"],
     contractSchema: "LanguageDocSchema",
-    schemaVersion: DATA_CONTRACT_SCHEMA_VERSION,
+    schemaVersion: _chunkZMR2NFNXcjs.DATA_CONTRACT_SCHEMA_VERSION,
     domain: "config",
     priority: "P0",
     description: "Enabled site/admin languages and default locale marker",
@@ -86,7 +86,7 @@ var COLLECTION_REGISTRY = [
     collectionName: "menus",
     legacyAliases: [],
     contractSchema: "MenuGroupDocSchema",
-    schemaVersion: DATA_CONTRACT_SCHEMA_VERSION,
+    schemaVersion: _chunkZMR2NFNXcjs.DATA_CONTRACT_SCHEMA_VERSION,
     domain: "navigation",
     priority: "P0",
     description: "Navigation menu groups (`header`, `footer`, `quick`)",
@@ -106,7 +106,7 @@ var COLLECTION_REGISTRY = [
     collectionName: "menu_items",
     legacyAliases: [],
     contractSchema: "MenuItemDocSchema",
-    schemaVersion: DATA_CONTRACT_SCHEMA_VERSION,
+    schemaVersion: _chunkZMR2NFNXcjs.DATA_CONTRACT_SCHEMA_VERSION,
     domain: "navigation",
     priority: "P0",
     description: "Flat menu items with `parentId`, `location`, `sortOrder`, localized `label` & `href`",
@@ -126,7 +126,7 @@ var COLLECTION_REGISTRY = [
     collectionName: "site_menus",
     legacyAliases: [],
     contractSchema: "SiteMenuDocSchema",
-    schemaVersion: DATA_CONTRACT_SCHEMA_VERSION,
+    schemaVersion: _chunkZMR2NFNXcjs.DATA_CONTRACT_SCHEMA_VERSION,
     domain: "navigation",
     priority: "P0",
     description: "Storefront hierarchical menus (`header`, `footer`, `quick`) with nested `items[].children`",
@@ -146,7 +146,7 @@ var COLLECTION_REGISTRY = [
     collectionName: "categories",
     legacyAliases: [],
     contractSchema: "CategoryDocSchema",
-    schemaVersion: DATA_CONTRACT_SCHEMA_VERSION,
+    schemaVersion: _chunkZMR2NFNXcjs.DATA_CONTRACT_SCHEMA_VERSION,
     domain: "catalog",
     priority: "P0",
     description: "Product and editorial post taxonomy nodes with localized names/slugs and `parentId`",
@@ -166,7 +166,7 @@ var COLLECTION_REGISTRY = [
     collectionName: "products",
     legacyAliases: [],
     contractSchema: "ProductDocSchema",
-    schemaVersion: DATA_CONTRACT_SCHEMA_VERSION,
+    schemaVersion: _chunkZMR2NFNXcjs.DATA_CONTRACT_SCHEMA_VERSION,
     domain: "catalog",
     priority: "P0",
     description: "Product catalog items with variants, options, attributes, stock, SEO, and internal pricing",
@@ -174,7 +174,7 @@ var COLLECTION_REGISTRY = [
     readers: ["tm-admin", "tm-site"],
     writers: ["tm-admin"],
     sensitivity: "sensitive-restricted",
-    privateFields: PRODUCT_PRIVATE_FIELDS,
+    privateFields: _chunkZESQPSUUcjs.PRODUCT_PRIVATE_FIELDS,
     softDelete: "isDeleted_flag",
     timestamps: true,
     objectIdBoundary: "`_id` stringified to `id`; `categoryId` stored as string (tm-site accepts string or ObjectId)",
@@ -193,7 +193,7 @@ var COLLECTION_REGISTRY = [
     collectionName: "posts",
     legacyAliases: ["articles"],
     contractSchema: "PostDocSchema",
-    schemaVersion: DATA_CONTRACT_SCHEMA_VERSION,
+    schemaVersion: _chunkZMR2NFNXcjs.DATA_CONTRACT_SCHEMA_VERSION,
     domain: "content",
     priority: "P1",
     description: "Editorial blog/news posts with multi-locale title/slug/excerpt/body and rich media formats",
@@ -201,7 +201,7 @@ var COLLECTION_REGISTRY = [
     readers: ["tm-admin", "tm-site"],
     writers: ["tm-admin"],
     sensitivity: "internal-mixed",
-    privateFields: POST_PRIVATE_FIELDS,
+    privateFields: _chunkXGLV3TI6cjs.POST_PRIVATE_FIELDS,
     softDelete: "isDeleted_flag",
     timestamps: true,
     objectIdBoundary: "`_id` stringified to `id`",
@@ -213,7 +213,7 @@ var COLLECTION_REGISTRY = [
     collectionName: "static_pages",
     legacyAliases: ["staticpages", "pages"],
     contractSchema: "StaticPageDocSchema",
-    schemaVersion: DATA_CONTRACT_SCHEMA_VERSION,
+    schemaVersion: _chunkZMR2NFNXcjs.DATA_CONTRACT_SCHEMA_VERSION,
     domain: "content",
     priority: "P1",
     description: "Static storefront pages (`standard`, `landing`, `policy`, `contact`) with sitemap visibility and SEO",
@@ -221,7 +221,7 @@ var COLLECTION_REGISTRY = [
     readers: ["tm-admin", "tm-site"],
     writers: ["tm-admin"],
     sensitivity: "internal-mixed",
-    privateFields: STATIC_PAGE_PRIVATE_FIELDS,
+    privateFields: _chunkXGLV3TI6cjs.STATIC_PAGE_PRIVATE_FIELDS,
     softDelete: "isDeleted_flag",
     timestamps: true,
     objectIdBoundary: "`_id` stringified to `id`",
@@ -233,7 +233,7 @@ var COLLECTION_REGISTRY = [
     collectionName: "content_redirects",
     legacyAliases: ["redirects", "urlredirects", "url_redirects"],
     contractSchema: "ContentRedirectDocSchema",
-    schemaVersion: DATA_CONTRACT_SCHEMA_VERSION,
+    schemaVersion: _chunkZMR2NFNXcjs.DATA_CONTRACT_SCHEMA_VERSION,
     domain: "content",
     priority: "P1",
     description: "SEO URL redirect rules (`exact` or `prefix`) for edge/server routing",
@@ -241,7 +241,7 @@ var COLLECTION_REGISTRY = [
     readers: ["tm-admin", "tm-site"],
     writers: ["tm-admin"],
     sensitivity: "internal-mixed",
-    privateFields: REDIRECT_PRIVATE_FIELDS,
+    privateFields: _chunkXGLV3TI6cjs.REDIRECT_PRIVATE_FIELDS,
     softDelete: "isDeleted_flag",
     timestamps: true,
     objectIdBoundary: "No ID exposed on public redirect rule DTOs",
@@ -253,7 +253,7 @@ var COLLECTION_REGISTRY = [
     collectionName: "inquiries",
     legacyAliases: ["contacts", "leads"],
     contractSchema: "InquiryDocSchema",
-    schemaVersion: DATA_CONTRACT_SCHEMA_VERSION,
+    schemaVersion: _chunkZMR2NFNXcjs.DATA_CONTRACT_SCHEMA_VERSION,
     domain: "commerce",
     priority: "P1",
     description: "Public customer/wholesale/warranty inquiries and ticket tracking codes",
@@ -261,7 +261,7 @@ var COLLECTION_REGISTRY = [
     readers: ["tm-admin"],
     writers: ["tm-admin", "tm-site (create new ticket only)"],
     sensitivity: "sensitive-restricted",
-    privateFields: INQUIRY_PRIVATE_FIELDS,
+    privateFields: _chunkFTXVOOGUcjs.INQUIRY_PRIVATE_FIELDS,
     softDelete: "none",
     timestamps: true,
     objectIdBoundary: "`ticketCode` is the public reference token; customer PII stays private",
@@ -273,7 +273,7 @@ var COLLECTION_REGISTRY = [
     collectionName: "promotions",
     legacyAliases: [],
     contractSchema: "PromotionDocSchema",
-    schemaVersion: DATA_CONTRACT_SCHEMA_VERSION,
+    schemaVersion: _chunkZMR2NFNXcjs.DATA_CONTRACT_SCHEMA_VERSION,
     domain: "commerce",
     priority: "P1",
     description: "Discount codes and channel rules (`percent`, `fixed`, `free_shipping`)",
@@ -293,7 +293,7 @@ var COLLECTION_REGISTRY = [
     collectionName: "orders",
     legacyAliases: [],
     contractSchema: "OrderAdminDocSchema | OrderSiteCompatDocSchema",
-    schemaVersion: DATA_CONTRACT_SCHEMA_VERSION,
+    schemaVersion: _chunkZMR2NFNXcjs.DATA_CONTRACT_SCHEMA_VERSION,
     domain: "commerce",
     priority: "P1",
     description: "Sales orders across POS, website, and wholesale channels",
@@ -301,7 +301,7 @@ var COLLECTION_REGISTRY = [
     readers: ["tm-admin", "tm-site (lookup)"],
     writers: ["tm-admin", "tm-site (checkout pending D5 convergence)"],
     sensitivity: "sensitive-restricted",
-    privateFields: ORDER_PRIVATE_FIELDS,
+    privateFields: _chunkFTXVOOGUcjs.ORDER_PRIVATE_FIELDS,
     softDelete: "none",
     timestamps: true,
     objectIdBoundary: "`orderCode` uppercase business key; `items[].productId` strings `products._id`",
@@ -320,7 +320,7 @@ var COLLECTION_REGISTRY = [
     collectionName: "media_assets",
     legacyAliases: [],
     contractSchema: "MediaAssetDocSchema",
-    schemaVersion: DATA_CONTRACT_SCHEMA_VERSION,
+    schemaVersion: _chunkZMR2NFNXcjs.DATA_CONTRACT_SCHEMA_VERSION,
     domain: "media",
     priority: "P1",
     description: "Unified media library assets (image/video/audio/document/3D) with lifecycle and usage metadata",
@@ -328,7 +328,7 @@ var COLLECTION_REGISTRY = [
     readers: ["tm-admin", "tm-site"],
     writers: ["tm-admin"],
     sensitivity: "internal-mixed",
-    privateFields: MEDIA_PRIVATE_FIELDS,
+    privateFields: _chunkY34GTPH3cjs.MEDIA_PRIVATE_FIELDS,
     softDelete: "isDeleted_flag",
     timestamps: true,
     objectIdBoundary: "`_id` stringified to `id`",
@@ -349,9 +349,9 @@ function getCollectionContract(collectionOrAlias) {
   return COLLECTION_REGISTRY.find((c) => c.legacyAliases.includes(key));
 }
 
-export {
-  COLLECTION_REGISTRY,
-  COLLECTION_REGISTRY_BY_NAME,
-  getCollectionContract
-};
-//# sourceMappingURL=chunk-J3R2Q23X.js.map
+
+
+
+
+exports.COLLECTION_REGISTRY = COLLECTION_REGISTRY; exports.COLLECTION_REGISTRY_BY_NAME = COLLECTION_REGISTRY_BY_NAME; exports.getCollectionContract = getCollectionContract;
+//# sourceMappingURL=chunk-2WHWMVUF.cjs.map

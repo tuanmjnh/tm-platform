@@ -4,7 +4,7 @@ import {
   PersistedSoftDeleteFieldsSchema,
   PersistedTimestampSchema,
   SlugIndexEntryDocSchema
-} from "./chunk-TTQXE3VE.js";
+} from "./chunk-HHOUC2V5.js";
 
 // src/catalog.ts
 import { z } from "zod";
@@ -134,4 +134,4 @@ export {
   PRODUCT_PRIVATE_FIELDS,
   ProductDocSchema
 };
-//# sourceMappingURL=chunk-4LQBWJ2A.js.map
+//# sourceMappingURL=chunk-XVEKETK5.js.map

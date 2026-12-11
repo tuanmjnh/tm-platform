@@ -3,7 +3,7 @@ import {
   PersistedObjectIdSchema,
   PersistedSoftDeleteFieldsSchema,
   PersistedTimestampSchema
-} from "./chunk-TTQXE3VE.js";
+} from "./chunk-HHOUC2V5.js";
 
 // src/navigation.ts
 import { z } from "zod";
@@ -71,4 +71,4 @@ export {
   SiteMenuNodeDocSchema,
   SiteMenuDocSchema
 };
-//# sourceMappingURL=chunk-WBITCYFH.js.map
+//# sourceMappingURL=chunk-QHG6KRZ3.js.map

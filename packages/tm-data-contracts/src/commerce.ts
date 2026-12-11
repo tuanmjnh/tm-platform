@@ -91,7 +91,18 @@ export type OrderStatus = z.infer<typeof OrderStatusSchema>
 export const OrderPaymentStatusSchema = z.enum(['unpaid', 'partial', 'paid', 'refunded'])
 export type OrderPaymentStatus = z.infer<typeof OrderPaymentStatusSchema>
 
-export const ORDER_PRIVATE_FIELDS = ['note', 'idempotencyKey', 'customerPhone', 'customerEmail'] as const
+export const ORDER_PRIVATE_FIELDS = [
+  'note',
+  'idempotencyKey',
+  'customerPhone',
+  'customerEmail',
+  'packageCode',
+  'investorName',
+  'receivingUnit',
+  'dueDate',
+  'vatRate',
+  'linkedPurchaseOrderIds'
+] as const
 
 /**
  * Order item written by `tm-admin/server/models/Order.ts`.
@@ -105,6 +116,9 @@ export const OrderItemAdminDocSchema = z.object({
   lineTotal: z.number().nonnegative()
 })
 export type OrderItemAdminDoc = z.infer<typeof OrderItemAdminDocSchema>
+
+export const OrderTypeSchema = z.enum(['retail', 'wholesale', 'project_tender'])
+export type OrderType = z.infer<typeof OrderTypeSchema>
 
 /**
  * Canonical persisted shape of `orders` collection owned by `tm-admin/server/models/Order.ts`.
@@ -125,6 +139,17 @@ export const OrderAdminDocSchema = z.object({
   status: OrderStatusSchema.default('pending'),
   note: z.string().default(''),
   idempotencyKey: z.string().trim().optional(),
+  orderType: OrderTypeSchema.default('retail'),
+  packageCode: z.string().trim().optional(),
+  investorName: z.string().trim().optional(),
+  receivingUnit: z.string().trim().optional(),
+  dueDate: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  vatRate: z.number().min(0).max(100).optional(),
+  linkedPurchaseOrderIds: z.array(z.string().trim().min(1)).optional(),
   createdAt: PersistedTimestampSchema.optional(),
   updatedAt: PersistedTimestampSchema.optional()
 })

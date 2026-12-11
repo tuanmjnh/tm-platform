@@ -8,7 +8,7 @@
 
 
 
-var _chunk263UX4QMcjs = require('./chunk-263UX4QM.cjs');
+var _chunkZMR2NFNXcjs = require('./chunk-ZMR2NFNX.cjs');
 
 
 
@@ -19,5 +19,5 @@ var _chunk263UX4QMcjs = require('./chunk-263UX4QM.cjs');
 
 
 
-exports.DATA_CONTRACT_SCHEMA_VERSION = _chunk263UX4QMcjs.DATA_CONTRACT_SCHEMA_VERSION; exports.DataSensitivitySchema = _chunk263UX4QMcjs.DataSensitivitySchema; exports.PersistedLocalizedRecordSchema = _chunk263UX4QMcjs.PersistedLocalizedRecordSchema; exports.PersistedObjectIdSchema = _chunk263UX4QMcjs.PersistedObjectIdSchema; exports.PersistedSoftDeleteFieldsSchema = _chunk263UX4QMcjs.PersistedSoftDeleteFieldsSchema; exports.PersistedTimestampSchema = _chunk263UX4QMcjs.PersistedTimestampSchema; exports.SafeLocaleKeySchema = _chunk263UX4QMcjs.SafeLocaleKeySchema; exports.SlugIndexEntryDocSchema = _chunk263UX4QMcjs.SlugIndexEntryDocSchema; exports.SoftDeleteConventionSchema = _chunk263UX4QMcjs.SoftDeleteConventionSchema;
+exports.DATA_CONTRACT_SCHEMA_VERSION = _chunkZMR2NFNXcjs.DATA_CONTRACT_SCHEMA_VERSION; exports.DataSensitivitySchema = _chunkZMR2NFNXcjs.DataSensitivitySchema; exports.PersistedLocalizedRecordSchema = _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema; exports.PersistedObjectIdSchema = _chunkZMR2NFNXcjs.PersistedObjectIdSchema; exports.PersistedSoftDeleteFieldsSchema = _chunkZMR2NFNXcjs.PersistedSoftDeleteFieldsSchema; exports.PersistedTimestampSchema = _chunkZMR2NFNXcjs.PersistedTimestampSchema; exports.SafeLocaleKeySchema = _chunkZMR2NFNXcjs.SafeLocaleKeySchema; exports.SlugIndexEntryDocSchema = _chunkZMR2NFNXcjs.SlugIndexEntryDocSchema; exports.SoftDeleteConventionSchema = _chunkZMR2NFNXcjs.SoftDeleteConventionSchema;
 //# sourceMappingURL=common.cjs.map

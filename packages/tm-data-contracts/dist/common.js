@@ -8,7 +8,7 @@ import {
   SafeLocaleKeySchema,
   SlugIndexEntryDocSchema,
   SoftDeleteConventionSchema
-} from "./chunk-TTQXE3VE.js";
+} from "./chunk-HHOUC2V5.js";
 export {
   DATA_CONTRACT_SCHEMA_VERSION,
   DataSensitivitySchema,

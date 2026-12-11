@@ -157,7 +157,7 @@ declare const OrderPaymentStatusSchema: z.ZodEnum<{
     refunded: "refunded";
 }>;
 type OrderPaymentStatus = z.infer<typeof OrderPaymentStatusSchema>;
-declare const ORDER_PRIVATE_FIELDS: readonly ["note", "idempotencyKey", "customerPhone", "customerEmail"];
+declare const ORDER_PRIVATE_FIELDS: readonly ["note", "idempotencyKey", "customerPhone", "customerEmail", "packageCode", "investorName", "receivingUnit", "dueDate", "vatRate", "linkedPurchaseOrderIds"];
 /**
  * Order item written by `tm-admin/server/models/Order.ts`.
  */
@@ -170,6 +170,12 @@ declare const OrderItemAdminDocSchema: z.ZodObject<{
     lineTotal: z.ZodNumber;
 }, z.core.$strip>;
 type OrderItemAdminDoc = z.infer<typeof OrderItemAdminDocSchema>;
+declare const OrderTypeSchema: z.ZodEnum<{
+    wholesale: "wholesale";
+    retail: "retail";
+    project_tender: "project_tender";
+}>;
+type OrderType = z.infer<typeof OrderTypeSchema>;
 /**
  * Canonical persisted shape of `orders` collection owned by `tm-admin/server/models/Order.ts`.
  */
@@ -215,6 +221,17 @@ declare const OrderAdminDocSchema: z.ZodObject<{
     }>>;
     note: z.ZodDefault<z.ZodString>;
     idempotencyKey: z.ZodOptional<z.ZodString>;
+    orderType: z.ZodDefault<z.ZodEnum<{
+        wholesale: "wholesale";
+        retail: "retail";
+        project_tender: "project_tender";
+    }>>;
+    packageCode: z.ZodOptional<z.ZodString>;
+    investorName: z.ZodOptional<z.ZodString>;
+    receivingUnit: z.ZodOptional<z.ZodString>;
+    dueDate: z.ZodOptional<z.ZodString>;
+    vatRate: z.ZodOptional<z.ZodNumber>;
+    linkedPurchaseOrderIds: z.ZodOptional<z.ZodArray<z.ZodString>>;
     createdAt: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodPipe<z.ZodDate, z.ZodTransform<string, Date>>, z.ZodPipe<z.ZodNumber, z.ZodTransform<string, number>>]>>;
     updatedAt: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodPipe<z.ZodDate, z.ZodTransform<string, Date>>, z.ZodPipe<z.ZodNumber, z.ZodTransform<string, number>>]>>;
 }, z.core.$strip>;
@@ -299,4 +316,4 @@ declare const OrderSiteCompatDocSchema: z.ZodObject<{
 }, z.core.$strip>;
 type OrderSiteCompatDoc = z.infer<typeof OrderSiteCompatDocSchema>;
 
-export { INQUIRY_PRIVATE_FIELDS, type InquiryDoc, InquiryDocSchema, type InquiryPriority, InquiryPrioritySchema, type InquirySource, InquirySourceSchema, type InquiryStatus, InquiryStatusSchema, type InquiryType, InquiryTypeSchema, ORDER_PRIVATE_FIELDS, type OrderAdminDoc, OrderAdminDocSchema, type OrderChannel, OrderChannelSchema, type OrderItemAdminDoc, OrderItemAdminDocSchema, type OrderItemSiteDoc, OrderItemSiteDocSchema, type OrderPaymentStatus, OrderPaymentStatusSchema, type OrderSiteCompatDoc, OrderSiteCompatDocSchema, type OrderStatus, OrderStatusSchema, type PromotionChannel, PromotionChannelSchema, type PromotionDiscountType, PromotionDiscountTypeSchema, type PromotionDoc, PromotionDocSchema, type PromotionStatus, PromotionStatusSchema };
+export { INQUIRY_PRIVATE_FIELDS, type InquiryDoc, InquiryDocSchema, type InquiryPriority, InquiryPrioritySchema, type InquirySource, InquirySourceSchema, type InquiryStatus, InquiryStatusSchema, type InquiryType, InquiryTypeSchema, ORDER_PRIVATE_FIELDS, type OrderAdminDoc, OrderAdminDocSchema, type OrderChannel, OrderChannelSchema, type OrderItemAdminDoc, OrderItemAdminDocSchema, type OrderItemSiteDoc, OrderItemSiteDocSchema, type OrderPaymentStatus, OrderPaymentStatusSchema, type OrderSiteCompatDoc, OrderSiteCompatDocSchema, type OrderStatus, OrderStatusSchema, type OrderType, OrderTypeSchema, type PromotionChannel, PromotionChannelSchema, type PromotionDiscountType, PromotionDiscountTypeSchema, type PromotionDoc, PromotionDocSchema, type PromotionStatus, PromotionStatusSchema };

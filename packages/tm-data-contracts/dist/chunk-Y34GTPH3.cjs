@@ -3,7 +3,7 @@
 
 
 
-var _chunk263UX4QMcjs = require('./chunk-263UX4QM.cjs');
+var _chunkZMR2NFNXcjs = require('./chunk-ZMR2NFNX.cjs');
 
 // src/media.ts
 var _zod = require('zod');
@@ -36,8 +36,8 @@ var MediaAssetStatusSchema = _zod.z.enum([
   "failed",
   "archived"
 ]);
-var MediaAssetDocSchema = _chunk263UX4QMcjs.PersistedSoftDeleteFieldsSchema.extend({
-  _id: _chunk263UX4QMcjs.PersistedObjectIdSchema.optional(),
+var MediaAssetDocSchema = _chunkZMR2NFNXcjs.PersistedSoftDeleteFieldsSchema.extend({
+  _id: _chunkZMR2NFNXcjs.PersistedObjectIdSchema.optional(),
   name: _zod.z.string().trim().default(""),
   url: _zod.z.string().trim().min(1).max(2048),
   provider: MediaAssetProviderSchema.default("local"),
@@ -54,14 +54,14 @@ var MediaAssetDocSchema = _chunk263UX4QMcjs.PersistedSoftDeleteFieldsSchema.exte
   sourceNote: _zod.z.string().trim().optional(),
   isFavorite: _zod.z.boolean().default(false),
   usageCount: _zod.z.number().int().nonnegative().default(0),
-  lastUsedAt: _chunk263UX4QMcjs.PersistedTimestampSchema.optional(),
+  lastUsedAt: _chunkZMR2NFNXcjs.PersistedTimestampSchema.optional(),
   providerMeta: _zod.z.record(_zod.z.string(), _zod.z.unknown()).optional(),
-  alt: _zod.z.union([_zod.z.string(), _chunk263UX4QMcjs.PersistedLocalizedRecordSchema]).optional(),
+  alt: _zod.z.union([_zod.z.string(), _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema]).optional(),
   tags: _zod.z.array(_zod.z.string()).default([]),
   uploadedBy: _zod.z.string().trim().optional(),
   status: MediaAssetStatusSchema.optional(),
-  createdAt: _chunk263UX4QMcjs.PersistedTimestampSchema.optional(),
-  updatedAt: _chunk263UX4QMcjs.PersistedTimestampSchema.optional()
+  createdAt: _chunkZMR2NFNXcjs.PersistedTimestampSchema.optional(),
+  updatedAt: _chunkZMR2NFNXcjs.PersistedTimestampSchema.optional()
 });
 var MediaAssetUsageRoleSchema = _zod.z.enum([
   "primary",
@@ -71,8 +71,8 @@ var MediaAssetUsageRoleSchema = _zod.z.enum([
   "inline"
 ]);
 var MediaAssetUsageDocSchema = _zod.z.object({
-  _id: _chunk263UX4QMcjs.PersistedObjectIdSchema.optional(),
-  assetId: _chunk263UX4QMcjs.PersistedObjectIdSchema,
+  _id: _chunkZMR2NFNXcjs.PersistedObjectIdSchema.optional(),
+  assetId: _chunkZMR2NFNXcjs.PersistedObjectIdSchema,
   ownerCollection: _zod.z.enum([
     "products",
     "posts",
@@ -83,8 +83,8 @@ var MediaAssetUsageDocSchema = _zod.z.object({
   ownerId: _zod.z.string().trim().min(1),
   fieldPath: _zod.z.string().trim().min(1),
   role: MediaAssetUsageRoleSchema.default("inline"),
-  createdAt: _chunk263UX4QMcjs.PersistedTimestampSchema.optional(),
-  updatedAt: _chunk263UX4QMcjs.PersistedTimestampSchema.optional()
+  createdAt: _chunkZMR2NFNXcjs.PersistedTimestampSchema.optional(),
+  updatedAt: _chunkZMR2NFNXcjs.PersistedTimestampSchema.optional()
 });
 
 
@@ -96,4 +96,4 @@ var MediaAssetUsageDocSchema = _zod.z.object({
 
 
 exports.MEDIA_PRIVATE_FIELDS = MEDIA_PRIVATE_FIELDS; exports.MediaAssetResourceTypeSchema = MediaAssetResourceTypeSchema; exports.MediaAssetProviderSchema = MediaAssetProviderSchema; exports.MediaAssetStatusSchema = MediaAssetStatusSchema; exports.MediaAssetDocSchema = MediaAssetDocSchema; exports.MediaAssetUsageRoleSchema = MediaAssetUsageRoleSchema; exports.MediaAssetUsageDocSchema = MediaAssetUsageDocSchema;
-//# sourceMappingURL=chunk-ZRJS2STR.cjs.map
+//# sourceMappingURL=chunk-Y34GTPH3.cjs.map

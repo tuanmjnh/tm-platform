@@ -12,8 +12,8 @@ import {
   ProductStatusSchema,
   ProductTypeSchema,
   ProductVariantDocSchema
-} from "./chunk-4LQBWJ2A.js";
-import "./chunk-TTQXE3VE.js";
+} from "./chunk-XVEKETK5.js";
+import "./chunk-HHOUC2V5.js";
 export {
   CategoryDocSchema,
   CategoryLegacyLocaleEntrySchema,

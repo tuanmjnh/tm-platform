@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-declare const DATA_CONTRACT_SCHEMA_VERSION: "1.1.0";
+declare const DATA_CONTRACT_SCHEMA_VERSION: "1.2.0";
 /**
  * Validated safe key for persisted localized records. Prevents prototype pollution.
  */

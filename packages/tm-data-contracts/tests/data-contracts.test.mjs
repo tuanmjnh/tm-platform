@@ -45,7 +45,7 @@ import * as typesRuntime from '../dist/types.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
-assert.equal(DATA_CONTRACT_SCHEMA_VERSION, '1.1.0')
+assert.equal(DATA_CONTRACT_SCHEMA_VERSION, '1.2.0')
 assert.deepEqual(Object.keys(typesRuntime), [])
 
 // 1. Registry completeness & alias lookup
@@ -182,6 +182,25 @@ const adminOrder = OrderAdminDocSchema.parse({
   total: 200000
 })
 assert.equal(adminOrder.orderCode, 'DH-2612-001')
+assert.equal(adminOrder.orderType, 'retail')
+
+const tenderOrder = OrderAdminDocSchema.parse({
+  orderCode: 'dh-2612-002',
+  customerName: 'Synthetic Customer',
+  items: [{ productId: 'p1', sku: 'TRA-001', productName: 'Trà Sen', quantity: 2, unitPrice: 100000, lineTotal: 200000 }],
+  subtotal: 200000,
+  total: 200000,
+  orderType: 'project_tender',
+  packageCode: 'PKG-001',
+  investorName: 'Investor',
+  receivingUnit: 'Unit',
+  dueDate: '2026-12-31',
+  vatRate: 10,
+  linkedPurchaseOrderIds: ['po-1', 'po-2']
+})
+assert.equal(tenderOrder.orderType, 'project_tender')
+assert.equal(tenderOrder.vatRate, 10)
+assert.deepEqual(tenderOrder.linkedPurchaseOrderIds, ['po-1', 'po-2'])
 
 const siteOrder = OrderSiteCompatDocSchema.parse({
   orderCode: 'TM-2612-AAA111',

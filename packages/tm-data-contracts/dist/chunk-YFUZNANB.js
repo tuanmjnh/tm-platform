@@ -4,7 +4,7 @@ import {
   PersistedSoftDeleteFieldsSchema,
   PersistedTimestampSchema,
   SlugIndexEntryDocSchema
-} from "./chunk-TTQXE3VE.js";
+} from "./chunk-HHOUC2V5.js";
 
 // src/content.ts
 import { z } from "zod";
@@ -134,4 +134,4 @@ export {
   REDIRECT_PRIVATE_FIELDS,
   ContentRedirectDocSchema
 };
-//# sourceMappingURL=chunk-D2QC44LJ.js.map
+//# sourceMappingURL=chunk-YFUZNANB.js.map

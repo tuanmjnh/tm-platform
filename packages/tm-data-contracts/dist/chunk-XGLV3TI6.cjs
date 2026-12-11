@@ -4,7 +4,7 @@
 
 
 
-var _chunk263UX4QMcjs = require('./chunk-263UX4QM.cjs');
+var _chunkZMR2NFNXcjs = require('./chunk-ZMR2NFNX.cjs');
 
 // src/content.ts
 var _zod = require('zod');
@@ -24,7 +24,7 @@ var PostMediaItemDocSchema = _zod.z.object({
   title: _zod.z.string().default("")
 });
 var PostQuoteDocSchema = _zod.z.object({
-  text: _chunk263UX4QMcjs.PersistedLocalizedRecordSchema.default({}),
+  text: _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema.default({}),
   author: _zod.z.string().default("")
 });
 var POST_PRIVATE_FIELDS = [
@@ -35,13 +35,13 @@ var POST_PRIVATE_FIELDS = [
   "deletedAt",
   "deletedBy"
 ];
-var PostDocSchema = _chunk263UX4QMcjs.PersistedSoftDeleteFieldsSchema.extend({
-  _id: _chunk263UX4QMcjs.PersistedObjectIdSchema.optional(),
-  title: _chunk263UX4QMcjs.PersistedLocalizedRecordSchema.default({}),
-  slug: _chunk263UX4QMcjs.PersistedLocalizedRecordSchema.default({}),
-  slugIndex: _zod.z.array(_chunk263UX4QMcjs.SlugIndexEntryDocSchema).default([]),
-  excerpt: _chunk263UX4QMcjs.PersistedLocalizedRecordSchema.default({}),
-  body: _chunk263UX4QMcjs.PersistedLocalizedRecordSchema.default({}),
+var PostDocSchema = _chunkZMR2NFNXcjs.PersistedSoftDeleteFieldsSchema.extend({
+  _id: _chunkZMR2NFNXcjs.PersistedObjectIdSchema.optional(),
+  title: _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema.default({}),
+  slug: _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema.default({}),
+  slugIndex: _zod.z.array(_chunkZMR2NFNXcjs.SlugIndexEntryDocSchema).default([]),
+  excerpt: _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema.default({}),
+  body: _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema.default({}),
   category: _zod.z.string().default("Tin t\u1EE9c"),
   format: PostFormatSchema.default("standard"),
   thumbnail: _zod.z.string().default(""),
@@ -54,8 +54,8 @@ var PostDocSchema = _chunk263UX4QMcjs.PersistedSoftDeleteFieldsSchema.extend({
   editorPreference: _zod.z.enum(["tiptap", "tinymce"]).default("tiptap"),
   views: _zod.z.number().nonnegative().default(0),
   author: _zod.z.string().default("Minh Tu\u1EA5n"),
-  createdAt: _chunk263UX4QMcjs.PersistedTimestampSchema.optional(),
-  updatedAt: _chunk263UX4QMcjs.PersistedTimestampSchema.optional()
+  createdAt: _chunkZMR2NFNXcjs.PersistedTimestampSchema.optional(),
+  updatedAt: _chunkZMR2NFNXcjs.PersistedTimestampSchema.optional()
 });
 var StaticPageTemplateSchema = _zod.z.enum([
   "standard",
@@ -72,21 +72,21 @@ var STATIC_PAGE_PRIVATE_FIELDS = [
   "deletedAt",
   "deletedBy"
 ];
-var StaticPageDocSchema = _chunk263UX4QMcjs.PersistedSoftDeleteFieldsSchema.extend({
-  _id: _chunk263UX4QMcjs.PersistedObjectIdSchema.optional(),
-  title: _chunk263UX4QMcjs.PersistedLocalizedRecordSchema.default({}),
-  slug: _chunk263UX4QMcjs.PersistedLocalizedRecordSchema.default({}),
-  slugIndex: _zod.z.array(_chunk263UX4QMcjs.SlugIndexEntryDocSchema).default([]),
-  body: _chunk263UX4QMcjs.PersistedLocalizedRecordSchema.default({}),
-  seoTitle: _chunk263UX4QMcjs.PersistedLocalizedRecordSchema.default({}),
-  seoDescription: _chunk263UX4QMcjs.PersistedLocalizedRecordSchema.default({}),
+var StaticPageDocSchema = _chunkZMR2NFNXcjs.PersistedSoftDeleteFieldsSchema.extend({
+  _id: _chunkZMR2NFNXcjs.PersistedObjectIdSchema.optional(),
+  title: _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema.default({}),
+  slug: _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema.default({}),
+  slugIndex: _zod.z.array(_chunkZMR2NFNXcjs.SlugIndexEntryDocSchema).default([]),
+  body: _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema.default({}),
+  seoTitle: _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema.default({}),
+  seoDescription: _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema.default({}),
   template: StaticPageTemplateSchema.default("standard"),
   status: StaticPageStatusSchema.default("draft"),
   editorPreference: _zod.z.enum(["tiptap", "tinymce"]).default("tiptap"),
   showInSitemap: _zod.z.boolean().default(true),
   author: _zod.z.string().default("Minh Tu\u1EA5n"),
-  createdAt: _chunk263UX4QMcjs.PersistedTimestampSchema.optional(),
-  updatedAt: _chunk263UX4QMcjs.PersistedTimestampSchema.optional()
+  createdAt: _chunkZMR2NFNXcjs.PersistedTimestampSchema.optional(),
+  updatedAt: _chunkZMR2NFNXcjs.PersistedTimestampSchema.optional()
 });
 var RedirectStatusCodeSchema = _zod.z.union([
   _zod.z.literal(301),
@@ -103,8 +103,8 @@ var REDIRECT_PRIVATE_FIELDS = [
   "isDeleted",
   "deletedAt"
 ];
-var ContentRedirectDocSchema = _chunk263UX4QMcjs.PersistedSoftDeleteFieldsSchema.extend({
-  _id: _chunk263UX4QMcjs.PersistedObjectIdSchema.optional(),
+var ContentRedirectDocSchema = _chunkZMR2NFNXcjs.PersistedSoftDeleteFieldsSchema.extend({
+  _id: _chunkZMR2NFNXcjs.PersistedObjectIdSchema.optional(),
   fromPath: _zod.z.string().trim().default(""),
   toPath: _zod.z.string().trim().default(""),
   from: _zod.z.string().trim().optional(),
@@ -114,8 +114,8 @@ var ContentRedirectDocSchema = _chunk263UX4QMcjs.PersistedSoftDeleteFieldsSchema
   active: _zod.z.boolean().default(true),
   hits: _zod.z.number().nonnegative().default(0),
   note: _zod.z.string().default(""),
-  createdAt: _chunk263UX4QMcjs.PersistedTimestampSchema.optional(),
-  updatedAt: _chunk263UX4QMcjs.PersistedTimestampSchema.optional()
+  createdAt: _chunkZMR2NFNXcjs.PersistedTimestampSchema.optional(),
+  updatedAt: _chunkZMR2NFNXcjs.PersistedTimestampSchema.optional()
 });
 
 
@@ -134,4 +134,4 @@ var ContentRedirectDocSchema = _chunk263UX4QMcjs.PersistedSoftDeleteFieldsSchema
 
 
 exports.PostFormatSchema = PostFormatSchema; exports.PostStatusSchema = PostStatusSchema; exports.PostMediaItemDocSchema = PostMediaItemDocSchema; exports.PostQuoteDocSchema = PostQuoteDocSchema; exports.POST_PRIVATE_FIELDS = POST_PRIVATE_FIELDS; exports.PostDocSchema = PostDocSchema; exports.StaticPageTemplateSchema = StaticPageTemplateSchema; exports.StaticPageStatusSchema = StaticPageStatusSchema; exports.STATIC_PAGE_PRIVATE_FIELDS = STATIC_PAGE_PRIVATE_FIELDS; exports.StaticPageDocSchema = StaticPageDocSchema; exports.RedirectStatusCodeSchema = RedirectStatusCodeSchema; exports.RedirectMatchTypeSchema = RedirectMatchTypeSchema; exports.REDIRECT_PRIVATE_FIELDS = REDIRECT_PRIVATE_FIELDS; exports.ContentRedirectDocSchema = ContentRedirectDocSchema;
-//# sourceMappingURL=chunk-QVUTBA2H.cjs.map
+//# sourceMappingURL=chunk-XGLV3TI6.cjs.map

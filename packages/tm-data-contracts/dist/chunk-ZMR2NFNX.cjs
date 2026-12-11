@@ -1,6 +1,6 @@
 "use strict";Object.defineProperty(exports, "__esModule", {value: true});// src/common.ts
 var _zod = require('zod');
-var DATA_CONTRACT_SCHEMA_VERSION = "1.1.0";
+var DATA_CONTRACT_SCHEMA_VERSION = "1.2.0";
 var RESERVED_KEYS = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
 var SafeLocaleKeySchema = _zod.z.string().trim().min(1).refine((v) => !RESERVED_KEYS.has(v), "Reserved prototype key");
 var PersistedLocalizedRecordSchema = _zod.z.union([_zod.z.instanceof(Map), _zod.z.record(_zod.z.string(), _zod.z.unknown())]).transform((val) => {
@@ -61,4 +61,4 @@ var SoftDeleteConventionSchema = _zod.z.enum([
 
 
 exports.DATA_CONTRACT_SCHEMA_VERSION = DATA_CONTRACT_SCHEMA_VERSION; exports.SafeLocaleKeySchema = SafeLocaleKeySchema; exports.PersistedLocalizedRecordSchema = PersistedLocalizedRecordSchema; exports.PersistedObjectIdSchema = PersistedObjectIdSchema; exports.PersistedTimestampSchema = PersistedTimestampSchema; exports.SlugIndexEntryDocSchema = SlugIndexEntryDocSchema; exports.PersistedSoftDeleteFieldsSchema = PersistedSoftDeleteFieldsSchema; exports.DataSensitivitySchema = DataSensitivitySchema; exports.SoftDeleteConventionSchema = SoftDeleteConventionSchema;
-//# sourceMappingURL=chunk-263UX4QM.cjs.map
+//# sourceMappingURL=chunk-ZMR2NFNX.cjs.map

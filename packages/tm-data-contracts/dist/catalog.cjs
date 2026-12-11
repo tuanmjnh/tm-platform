@@ -12,8 +12,8 @@
 
 
 
-var _chunkLW7BSXIYcjs = require('./chunk-LW7BSXIY.cjs');
-require('./chunk-263UX4QM.cjs');
+var _chunkZESQPSUUcjs = require('./chunk-ZESQPSUU.cjs');
+require('./chunk-ZMR2NFNX.cjs');
 
 
 
@@ -28,5 +28,5 @@ require('./chunk-263UX4QM.cjs');
 
 
 
-exports.CategoryDocSchema = _chunkLW7BSXIYcjs.CategoryDocSchema; exports.CategoryLegacyLocaleEntrySchema = _chunkLW7BSXIYcjs.CategoryLegacyLocaleEntrySchema; exports.CategoryTypeSchema = _chunkLW7BSXIYcjs.CategoryTypeSchema; exports.PRODUCT_PRIVATE_FIELDS = _chunkLW7BSXIYcjs.PRODUCT_PRIVATE_FIELDS; exports.ProductAttributeDocSchema = _chunkLW7BSXIYcjs.ProductAttributeDocSchema; exports.ProductDocSchema = _chunkLW7BSXIYcjs.ProductDocSchema; exports.ProductModel3DDocSchema = _chunkLW7BSXIYcjs.ProductModel3DDocSchema; exports.ProductModel3DFormatSchema = _chunkLW7BSXIYcjs.ProductModel3DFormatSchema; exports.ProductOptionDocSchema = _chunkLW7BSXIYcjs.ProductOptionDocSchema; exports.ProductSeoDocSchema = _chunkLW7BSXIYcjs.ProductSeoDocSchema; exports.ProductStatusSchema = _chunkLW7BSXIYcjs.ProductStatusSchema; exports.ProductTypeSchema = _chunkLW7BSXIYcjs.ProductTypeSchema; exports.ProductVariantDocSchema = _chunkLW7BSXIYcjs.ProductVariantDocSchema;
+exports.CategoryDocSchema = _chunkZESQPSUUcjs.CategoryDocSchema; exports.CategoryLegacyLocaleEntrySchema = _chunkZESQPSUUcjs.CategoryLegacyLocaleEntrySchema; exports.CategoryTypeSchema = _chunkZESQPSUUcjs.CategoryTypeSchema; exports.PRODUCT_PRIVATE_FIELDS = _chunkZESQPSUUcjs.PRODUCT_PRIVATE_FIELDS; exports.ProductAttributeDocSchema = _chunkZESQPSUUcjs.ProductAttributeDocSchema; exports.ProductDocSchema = _chunkZESQPSUUcjs.ProductDocSchema; exports.ProductModel3DDocSchema = _chunkZESQPSUUcjs.ProductModel3DDocSchema; exports.ProductModel3DFormatSchema = _chunkZESQPSUUcjs.ProductModel3DFormatSchema; exports.ProductOptionDocSchema = _chunkZESQPSUUcjs.ProductOptionDocSchema; exports.ProductSeoDocSchema = _chunkZESQPSUUcjs.ProductSeoDocSchema; exports.ProductStatusSchema = _chunkZESQPSUUcjs.ProductStatusSchema; exports.ProductTypeSchema = _chunkZESQPSUUcjs.ProductTypeSchema; exports.ProductVariantDocSchema = _chunkZESQPSUUcjs.ProductVariantDocSchema;
 //# sourceMappingURL=catalog.cjs.map

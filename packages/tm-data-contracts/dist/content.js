@@ -13,8 +13,8 @@ import {
   StaticPageDocSchema,
   StaticPageStatusSchema,
   StaticPageTemplateSchema
-} from "./chunk-D2QC44LJ.js";
-import "./chunk-TTQXE3VE.js";
+} from "./chunk-YFUZNANB.js";
+import "./chunk-HHOUC2V5.js";
 export {
   ContentRedirectDocSchema,
   POST_PRIVATE_FIELDS,

@@ -13,12 +13,13 @@ import {
   OrderPaymentStatusSchema,
   OrderSiteCompatDocSchema,
   OrderStatusSchema,
+  OrderTypeSchema,
   PromotionChannelSchema,
   PromotionDiscountTypeSchema,
   PromotionDocSchema,
   PromotionStatusSchema
-} from "./chunk-BZ6PQJVJ.js";
-import "./chunk-TTQXE3VE.js";
+} from "./chunk-TG7AOTF7.js";
+import "./chunk-HHOUC2V5.js";
 export {
   INQUIRY_PRIVATE_FIELDS,
   InquiryDocSchema,
@@ -34,6 +35,7 @@ export {
   OrderPaymentStatusSchema,
   OrderSiteCompatDocSchema,
   OrderStatusSchema,
+  OrderTypeSchema,
   PromotionChannelSchema,
   PromotionDiscountTypeSchema,
   PromotionDocSchema,

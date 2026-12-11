@@ -2,7 +2,7 @@ import {
   PersistedLocalizedRecordSchema,
   PersistedObjectIdSchema,
   PersistedTimestampSchema
-} from "./chunk-TTQXE3VE.js";
+} from "./chunk-HHOUC2V5.js";
 
 // src/config.ts
 import { z } from "zod";
@@ -176,4 +176,4 @@ export {
   CompanyDocSchema,
   LanguageDocSchema
 };
-//# sourceMappingURL=chunk-5SAOWVNO.js.map
+//# sourceMappingURL=chunk-RZ22S6PX.js.map

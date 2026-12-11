@@ -1,6 +1,6 @@
 // src/common.ts
 import { z } from "zod";
-var DATA_CONTRACT_SCHEMA_VERSION = "1.1.0";
+var DATA_CONTRACT_SCHEMA_VERSION = "1.2.0";
 var RESERVED_KEYS = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
 var SafeLocaleKeySchema = z.string().trim().min(1).refine((v) => !RESERVED_KEYS.has(v), "Reserved prototype key");
 var PersistedLocalizedRecordSchema = z.union([z.instanceof(Map), z.record(z.string(), z.unknown())]).transform((val) => {
@@ -61,4 +61,4 @@ export {
   DataSensitivitySchema,
   SoftDeleteConventionSchema
 };
-//# sourceMappingURL=chunk-TTQXE3VE.js.map
+//# sourceMappingURL=chunk-HHOUC2V5.js.map

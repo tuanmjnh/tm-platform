@@ -2,7 +2,7 @@
 
 
 
-var _chunk263UX4QMcjs = require('./chunk-263UX4QM.cjs');
+var _chunkZMR2NFNXcjs = require('./chunk-ZMR2NFNX.cjs');
 
 // src/config.ts
 var _zod = require('zod');
@@ -28,7 +28,7 @@ var CurrencyRateItemDocSchema = _zod.z.object({
   enabled: _zod.z.boolean().default(true)
 });
 var SystemConfigDocSchema = _zod.z.object({
-  _id: _chunk263UX4QMcjs.PersistedObjectIdSchema.optional(),
+  _id: _chunkZMR2NFNXcjs.PersistedObjectIdSchema.optional(),
   key: _zod.z.string().default("primary"),
   defaultEditor: EditorPreferenceSchema.default("tiptap"),
   allowEditorSwitch: _zod.z.boolean().default(true),
@@ -97,16 +97,16 @@ var SystemConfigDocSchema = _zod.z.object({
     financePrefix: "TC-",
     currencies: []
   })),
-  createdAt: _chunk263UX4QMcjs.PersistedTimestampSchema.optional(),
-  updatedAt: _chunk263UX4QMcjs.PersistedTimestampSchema.optional()
+  createdAt: _chunkZMR2NFNXcjs.PersistedTimestampSchema.optional(),
+  updatedAt: _chunkZMR2NFNXcjs.PersistedTimestampSchema.optional()
 });
 var COMPANY_PRIVATE_FIELDS = ["taxCode", "bankAccounts"];
 var CompanyAddressMapEmbedSchema = _zod.z.string().trim().max(2048).url().nullable().optional();
 var CompanyAddressDocSchema = _zod.z.object({
   id: _zod.z.string().trim().min(1).max(80).optional(),
-  label: _chunk263UX4QMcjs.PersistedLocalizedRecordSchema.optional(),
-  address: _zod.z.union([_zod.z.string(), _chunk263UX4QMcjs.PersistedLocalizedRecordSchema]).optional(),
-  fullAddress: _zod.z.union([_zod.z.string(), _chunk263UX4QMcjs.PersistedLocalizedRecordSchema]).optional(),
+  label: _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema.optional(),
+  address: _zod.z.union([_zod.z.string(), _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema]).optional(),
+  fullAddress: _zod.z.union([_zod.z.string(), _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema]).optional(),
   phone: _zod.z.string().trim().max(40).optional(),
   email: _zod.z.string().trim().max(160).optional(),
   mapEmbed: CompanyAddressMapEmbedSchema.optional(),
@@ -115,20 +115,20 @@ var CompanyAddressDocSchema = _zod.z.object({
   sortOrder: _zod.z.number().int().default(0)
 });
 var CompanyAddressLegacyItemSchema = _zod.z.object({
-  address: _zod.z.union([_zod.z.string(), _chunk263UX4QMcjs.PersistedLocalizedRecordSchema]).optional(),
-  fullAddress: _zod.z.union([_zod.z.string(), _chunk263UX4QMcjs.PersistedLocalizedRecordSchema]).optional(),
+  address: _zod.z.union([_zod.z.string(), _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema]).optional(),
+  fullAddress: _zod.z.union([_zod.z.string(), _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema]).optional(),
   isDefault: _zod.z.boolean().optional(),
   sort: _zod.z.number().optional(),
   sortOrder: _zod.z.number().int().optional(),
   mapEmbed: CompanyAddressMapEmbedSchema.optional()
 });
 var CompanyDocSchema = _zod.z.object({
-  _id: _chunk263UX4QMcjs.PersistedObjectIdSchema.optional(),
+  _id: _chunkZMR2NFNXcjs.PersistedObjectIdSchema.optional(),
   key: _zod.z.string().default("primary"),
-  companyName: _chunk263UX4QMcjs.PersistedLocalizedRecordSchema.optional(),
-  name: _chunk263UX4QMcjs.PersistedLocalizedRecordSchema.optional(),
+  companyName: _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema.optional(),
+  name: _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema.optional(),
   brandName: _zod.z.string().optional(),
-  shortName: _zod.z.union([_zod.z.string(), _chunk263UX4QMcjs.PersistedLocalizedRecordSchema]).optional(),
+  shortName: _zod.z.union([_zod.z.string(), _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema]).optional(),
   taxCode: _zod.z.string().default(""),
   email: _zod.z.string().default(""),
   phone: _zod.z.string().default(""),
@@ -136,30 +136,30 @@ var CompanyDocSchema = _zod.z.object({
   fax: _zod.z.string().optional(),
   address: _zod.z.union([
     _zod.z.string(),
-    _chunk263UX4QMcjs.PersistedLocalizedRecordSchema,
+    _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema,
     _zod.z.array(_zod.z.union([_zod.z.string(), CompanyAddressLegacyItemSchema]))
   ]).default(""),
   addresses: _zod.z.array(CompanyAddressDocSchema).optional(),
-  about: _chunk263UX4QMcjs.PersistedLocalizedRecordSchema.optional(),
-  desc: _chunk263UX4QMcjs.PersistedLocalizedRecordSchema.optional(),
+  about: _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema.optional(),
+  desc: _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema.optional(),
   website: _zod.z.string().optional(),
   logo: _zod.z.string().optional(),
   favicon: _zod.z.string().optional(),
-  slogan: _zod.z.union([_zod.z.string(), _chunk263UX4QMcjs.PersistedLocalizedRecordSchema]).optional(),
+  slogan: _zod.z.union([_zod.z.string(), _chunkZMR2NFNXcjs.PersistedLocalizedRecordSchema]).optional(),
   banner: _zod.z.string().optional(),
-  createdAt: _chunk263UX4QMcjs.PersistedTimestampSchema.optional(),
-  updatedAt: _chunk263UX4QMcjs.PersistedTimestampSchema.optional()
+  createdAt: _chunkZMR2NFNXcjs.PersistedTimestampSchema.optional(),
+  updatedAt: _chunkZMR2NFNXcjs.PersistedTimestampSchema.optional()
 });
 var LanguageDocSchema = _zod.z.object({
-  _id: _chunk263UX4QMcjs.PersistedObjectIdSchema.optional(),
+  _id: _chunkZMR2NFNXcjs.PersistedObjectIdSchema.optional(),
   code: _zod.z.string().trim().min(1).toLowerCase(),
   name: _zod.z.string().trim().min(1),
   nativeName: _zod.z.string().trim().min(1),
   enabled: _zod.z.boolean().default(true),
   isDefault: _zod.z.boolean().default(false),
   isActive: _zod.z.boolean().optional(),
-  createdAt: _chunk263UX4QMcjs.PersistedTimestampSchema.optional(),
-  updatedAt: _chunk263UX4QMcjs.PersistedTimestampSchema.optional()
+  createdAt: _chunkZMR2NFNXcjs.PersistedTimestampSchema.optional(),
+  updatedAt: _chunkZMR2NFNXcjs.PersistedTimestampSchema.optional()
 });
 
 
@@ -176,4 +176,4 @@ var LanguageDocSchema = _zod.z.object({
 
 
 exports.EditorPreferenceSchema = EditorPreferenceSchema; exports.UrlStrategySchema = UrlStrategySchema; exports.MeasurementUnitSchema = MeasurementUnitSchema; exports.DateFormatSchema = DateFormatSchema; exports.CurrencyRateItemDocSchema = CurrencyRateItemDocSchema; exports.SystemConfigDocSchema = SystemConfigDocSchema; exports.COMPANY_PRIVATE_FIELDS = COMPANY_PRIVATE_FIELDS; exports.CompanyAddressMapEmbedSchema = CompanyAddressMapEmbedSchema; exports.CompanyAddressDocSchema = CompanyAddressDocSchema; exports.CompanyAddressLegacyItemSchema = CompanyAddressLegacyItemSchema; exports.CompanyDocSchema = CompanyDocSchema; exports.LanguageDocSchema = LanguageDocSchema;
-//# sourceMappingURL=chunk-XRC3IL75.cjs.map
+//# sourceMappingURL=chunk-3YSPIE4F.cjs.map

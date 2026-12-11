@@ -2,7 +2,7 @@ import {
   COLLECTION_REGISTRY,
   COLLECTION_REGISTRY_BY_NAME,
   getCollectionContract
-} from "./chunk-J3R2Q23X.js";
+} from "./chunk-ICNNN6QH.js";
 import {
   MEDIA_PRIVATE_FIELDS,
   MediaAssetDocSchema,
@@ -11,7 +11,7 @@ import {
   MediaAssetStatusSchema,
   MediaAssetUsageDocSchema,
   MediaAssetUsageRoleSchema
-} from "./chunk-6RCXZZBE.js";
+} from "./chunk-FSAHEG7W.js";
 import {
   COMPANY_PRIVATE_FIELDS,
   CompanyAddressDocSchema,
@@ -25,7 +25,7 @@ import {
   MeasurementUnitSchema,
   SystemConfigDocSchema,
   UrlStrategySchema
-} from "./chunk-5SAOWVNO.js";
+} from "./chunk-RZ22S6PX.js";
 import {
   MenuGroupDocSchema,
   MenuItemDocSchema,
@@ -33,7 +33,7 @@ import {
   MenuLocationSchema,
   SiteMenuDocSchema,
   SiteMenuNodeDocSchema
-} from "./chunk-WBITCYFH.js";
+} from "./chunk-QHG6KRZ3.js";
 import {
   CategoryDocSchema,
   CategoryLegacyLocaleEntrySchema,
@@ -48,7 +48,7 @@ import {
   ProductStatusSchema,
   ProductTypeSchema,
   ProductVariantDocSchema
-} from "./chunk-4LQBWJ2A.js";
+} from "./chunk-XVEKETK5.js";
 import {
   ContentRedirectDocSchema,
   POST_PRIVATE_FIELDS,
@@ -64,7 +64,7 @@ import {
   StaticPageDocSchema,
   StaticPageStatusSchema,
   StaticPageTemplateSchema
-} from "./chunk-D2QC44LJ.js";
+} from "./chunk-YFUZNANB.js";
 import {
   INQUIRY_PRIVATE_FIELDS,
   InquiryDocSchema,
@@ -80,11 +80,12 @@ import {
   OrderPaymentStatusSchema,
   OrderSiteCompatDocSchema,
   OrderStatusSchema,
+  OrderTypeSchema,
   PromotionChannelSchema,
   PromotionDiscountTypeSchema,
   PromotionDocSchema,
   PromotionStatusSchema
-} from "./chunk-BZ6PQJVJ.js";
+} from "./chunk-TG7AOTF7.js";
 import {
   DATA_CONTRACT_SCHEMA_VERSION,
   DataSensitivitySchema,
@@ -95,7 +96,7 @@ import {
   SafeLocaleKeySchema,
   SlugIndexEntryDocSchema,
   SoftDeleteConventionSchema
-} from "./chunk-TTQXE3VE.js";
+} from "./chunk-HHOUC2V5.js";
 export {
   COLLECTION_REGISTRY,
   COLLECTION_REGISTRY_BY_NAME,
@@ -140,6 +141,7 @@ export {
   OrderPaymentStatusSchema,
   OrderSiteCompatDocSchema,
   OrderStatusSchema,
+  OrderTypeSchema,
   POST_PRIVATE_FIELDS,
   PRODUCT_PRIVATE_FIELDS,
   PersistedLocalizedRecordSchema,
