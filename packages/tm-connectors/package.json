@@ -1,0 +1,91 @@
+{
+  "name": "@tuanmjnh/tm-connectors",
+  "version": "0.1.0",
+  "description": "Standalone-first external connector contracts, shared OAuth/webhook engines, and platform drivers for Facebook, Zalo, TikTok, Telegram, Notion, GitHub, and Google",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./oauth": {
+      "types": "./dist/oauth.d.ts",
+      "import": "./dist/oauth.js",
+      "require": "./dist/oauth.cjs"
+    },
+    "./webhooks": {
+      "types": "./dist/webhooks.d.ts",
+      "import": "./dist/webhooks.js",
+      "require": "./dist/webhooks.cjs"
+    },
+    "./facebook": {
+      "types": "./dist/facebook.d.ts",
+      "import": "./dist/facebook.js",
+      "require": "./dist/facebook.cjs"
+    },
+    "./zalo": {
+      "types": "./dist/zalo.d.ts",
+      "import": "./dist/zalo.js",
+      "require": "./dist/zalo.cjs"
+    },
+    "./tiktok": {
+      "types": "./dist/tiktok.d.ts",
+      "import": "./dist/tiktok.js",
+      "require": "./dist/tiktok.cjs"
+    },
+    "./telegram": {
+      "types": "./dist/telegram.d.ts",
+      "import": "./dist/telegram.js",
+      "require": "./dist/telegram.cjs"
+    },
+    "./notion": {
+      "types": "./dist/notion.d.ts",
+      "import": "./dist/notion.js",
+      "require": "./dist/notion.cjs"
+    },
+    "./github": {
+      "types": "./dist/github.d.ts",
+      "import": "./dist/github.js",
+      "require": "./dist/github.cjs"
+    },
+    "./google": {
+      "types": "./dist/google.d.ts",
+      "import": "./dist/google.js",
+      "require": "./dist/google.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup && node scripts/prepare-dist.mjs",
+    "dev": "tsup --watch",
+    "prepublishOnly": "pnpm build",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm build && node --test \"tests/**/*.test.mjs\"",
+    "pack:dry": "npm pack --dry-run"
+  },
+  "keywords": [
+    "tm",
+    "shared",
+    "platform",
+    "connectors",
+    "oauth",
+    "webhooks",
+    "standalone"
+  ],
+  "author": "tuanmjnh",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1",
+    "typescript": "^5.7.2"
+  }
+}
