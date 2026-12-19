@@ -173,4 +173,85 @@ function createDriver(fetch, extra = {}) {
   assert.equal(formParams(accessOnly.calls[0]).get('token'), 'at-2')
 }
 
+// 5. Profile via UserInfo
+{
+  const mock = createFetchMock(() => jsonResponse({ sub: 'sub-1', name: 'Ada', email: 'ada@example.com' }))
+  const profile = await createDriver(mock.fetch).getProfile('at-1')
+  assert.deepEqual(profile, { id: 'sub-1', name: 'Ada', username: 'ada@example.com' })
+  assert.equal(mock.calls[0].url, 'https://openidconnect.googleapis.com/v1/userinfo')
+  assert.equal(mock.calls[0].headers.authorization, 'Bearer at-1')
+
+  const nameless = createFetchMock(() => jsonResponse({ sub: 'sub-2', email: 'b@example.com' }))
+  assert.deepEqual(await createDriver(nameless.fetch).getProfile('at'), {
+    id: 'sub-2',
+    name: 'b@example.com',
+    username: 'b@example.com'
+  })
+
+  await assert.rejects(
+    createDriver(createFetchMock(() => jsonResponse({ email: 'x@example.com' })).fetch).getProfile('at'),
+    (err) => err instanceof ConnectorError && err.code === 'connector.invalid_response'
+  )
+}
+
+// 6. Requests across API bases
+{
+  const conn = {
+    provider: 'google',
+    externalAccountId: 'sub-1',
+    connectedAt: '2026-12-19T00:00:00.000Z',
+    tokens: { accessToken: 'at-1' }
+  }
+  const mock = createFetchMock(() => jsonResponse({ messages: [] }))
+  const driver = createDriver(mock.fetch)
+  const data = await driver.request({
+    connection: conn,
+    baseUrl: 'gmail',
+    path: '/users/me/messages',
+    query: { maxResults: 5, labelIds: ['INBOX'] }
+  })
+  assert.deepEqual(data, { messages: [] })
+  assert.equal(mock.calls[0].url, 'https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=5&labelIds=INBOX')
+  assert.equal(mock.calls[0].headers.authorization, 'Bearer at-1')
+
+  const postMock = createFetchMock(() => jsonResponse({ id: 'evt-1' }))
+  await createDriver(postMock.fetch).request({
+    connection: conn,
+    baseUrl: 'calendar',
+    path: '/calendars/primary/events',
+    method: 'POST',
+    body: { summary: 'Sync' }
+  })
+  assert.equal(postMock.calls[0].method, 'POST')
+  assert.deepEqual(JSON.parse(postMock.calls[0].body), { summary: 'Sync' })
+  assert.equal(postMock.calls[0].headers['content-type'], 'application/json')
+
+  for (const baseUrl of [undefined, 'https://evil.example', 'cloud']) {
+    await assert.rejects(
+      driver.request({ connection: conn, baseUrl, path: '/x' }),
+      (err) => err instanceof ConnectorError && err.code === 'connector.invalid_request'
+    )
+  }
+  await assert.rejects(
+    driver.request({ connection: conn, baseUrl: 'drive', path: '/../secret' }),
+    (err) => err instanceof ConnectorError && err.code === 'connector.invalid_request'
+  )
+
+  const limited = createDriver(createFetchMock(() => jsonResponse({}, 429, { 'retry-after': '2' })).fetch)
+  await assert.rejects(
+    limited.request({ connection: conn, baseUrl: 'youtube', path: '/search' }),
+    (err) =>
+      err instanceof ConnectorError &&
+      err.code === 'connector.rate_limited' &&
+      err.retryable === true &&
+      err.retryAfterMs === 2000
+  )
+
+  const down = createDriver(createFetchMock(() => jsonResponse({}, 503)).fetch)
+  await assert.rejects(
+    down.request({ connection: conn, baseUrl: 'people', path: '/people/me' }),
+    (err) => err instanceof ConnectorError && err.code === 'connector.provider_unavailable'
+  )
+}
+
 console.log('google: all assertions passed')

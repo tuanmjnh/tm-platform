@@ -1,5 +1,6 @@
 import { getConnectorCapabilities } from './capabilities.js'
 import { ConnectorError } from './errors.js'
+import { createConnectorHttpClient, joinConnectorPath } from './http.js'
 import {
   buildOAuthAuthorizeUrl,
   requestOAuthToken,
@@ -13,6 +14,8 @@ import type {
   ConnectorDriver,
   ConnectorDriverOptions,
   ConnectorExchangeCodeInput,
+  ConnectorProfile,
+  ConnectorRequestInput,
   ConnectorTokens
 } from './types.js'
 
@@ -66,6 +69,19 @@ export const GOOGLE_SCOPES = {
   youtubeForceSsl: 'https://www.googleapis.com/auth/youtube.force-ssl'
 } as const
 
+export type GoogleApiBase = 'gmail' | 'drive' | 'calendar' | 'people' | 'youtube' | 'userinfo'
+
+export const GOOGLE_API_BASES: Readonly<Record<GoogleApiBase, string>> = {
+  gmail: 'https://gmail.googleapis.com/gmail/v1',
+  drive: 'https://www.googleapis.com/drive/v3',
+  calendar: 'https://www.googleapis.com/calendar/v3',
+  people: 'https://people.googleapis.com/v1',
+  youtube: 'https://youtube.googleapis.com/youtube/v3',
+  userinfo: 'https://openidconnect.googleapis.com/v1'
+}
+
+const GOOGLE_USERINFO_URL = `${GOOGLE_API_BASES.userinfo}/userinfo`
+
 export interface GoogleDriverOptions extends ConnectorDriverOptions {
   clientId?: string
   clientSecret?: string
@@ -91,7 +107,22 @@ function requireGoogleOAuthClient(options: GoogleDriverOptions): { clientId: str
   return { clientId: options.clientId, clientSecret: options.clientSecret }
 }
 
+function requireAccessToken(accessToken: string | undefined): string {
+  if (typeof accessToken !== 'string' || !accessToken) {
+    throw new ConnectorError('connector.token_missing', 'Google access token is missing', {
+      providerId: 'google'
+    })
+  }
+  return accessToken
+}
+
 export function createGoogleDriver(options: GoogleDriverOptions = {}): GoogleDriver {
+  const client = createConnectorHttpClient({
+    allowedHosts: GOOGLE_ALLOWED_HOSTS,
+    providerId: 'google',
+    fetch: options.fetch,
+    now: options.now
+  })
   return {
     id: 'google',
     authKinds: GOOGLE_AUTH_KINDS,
@@ -206,6 +237,43 @@ export function createGoogleDriver(options: GoogleDriverOptions = {}): GoogleDri
         form: { token: connection.tokens.refreshToken ?? connection.tokens.accessToken },
         fetch: options.fetch
       })
+    },
+    async getProfile(accessToken: string): Promise<ConnectorProfile> {
+      const token = requireAccessToken(accessToken)
+      const response = await client.request<Record<string, unknown>>({
+        url: GOOGLE_USERINFO_URL,
+        headers: { authorization: `Bearer ${token}` }
+      })
+      const data = response.data
+      if (!data || typeof data !== 'object' || typeof data.sub !== 'string' || !data.sub) {
+        throw new ConnectorError('connector.invalid_response', 'Google profile response is missing sub', {
+          providerId: 'google'
+        })
+      }
+      const email = typeof data.email === 'string' && data.email ? data.email : undefined
+      const name = typeof data.name === 'string' && data.name ? data.name : email
+      return {
+        id: data.sub,
+        ...(name ? { name } : {}),
+        ...(email ? { username: email } : {})
+      }
+    },
+    async request<T = unknown>(input: ConnectorRequestInput): Promise<T> {
+      const baseUrl = input.baseUrl
+      if (typeof baseUrl !== 'string' || !Object.prototype.hasOwnProperty.call(GOOGLE_API_BASES, baseUrl)) {
+        throw new ConnectorError('connector.invalid_request', 'Google request requires a supported baseUrl', {
+          providerId: 'google'
+        })
+      }
+      const token = requireAccessToken(input.connection.tokens.accessToken)
+      const response = await client.request<T>({
+        url: joinConnectorPath(GOOGLE_API_BASES[baseUrl as GoogleApiBase], input.path, 'google'),
+        method: input.method ?? 'GET',
+        headers: { authorization: `Bearer ${token}` },
+        query: input.query,
+        body: input.body
+      })
+      return response.data
     }
   }
 }
