@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createPublicKey, createSign, createVerify, generateKeyPairSync } from 'node:crypto'
 import { ConnectorError, verifyRs256Jwk } from '../dist/index.js'
-import { createGoogleDriver, createGoogleServiceAccountJwt, GOOGLE_SCOPES } from '../dist/google.js'
+import { createGoogleDriver, createGoogleServiceAccountJwt, GOOGLE_SCOPES, verifyGoogleIdToken } from '../dist/google.js'
 import { createFetchMock, formParams, jsonResponse } from './helpers.mjs'
 
 const NOW = 1_700_000_000_000
@@ -254,9 +254,10 @@ function createDriver(fetch, extra = {}) {
   )
 }
 
+const SA_EMAIL = 'svc@project.iam.gserviceaccount.com'
+
 // 7. Service-account JWT
 {
-  const SA_EMAIL = 'svc@project.iam.gserviceaccount.com'
   const SA_SCOPES = ['https://www.googleapis.com/auth/drive.file']
   const saNowSeconds = Math.floor(NOW / 1000)
   function verifyJwt(jwt, keyPem = publicKey) {
@@ -358,6 +359,164 @@ function createDriver(fetch, extra = {}) {
   await assert.rejects(
     driver.refreshTokens({ accessToken: 'sa-at' }),
     (err) => err instanceof ConnectorError && err.code === 'connector.refresh_failed'
+  )
+}
+
+function createIdToken(claims, { kid = 'test-kid', alg = 'RS256' } = {}) {
+  const header = Buffer.from(JSON.stringify({ alg, typ: 'JWT', kid })).toString('base64url')
+  const payload = Buffer.from(JSON.stringify(claims)).toString('base64url')
+  const signature = signRs256Node(`${header}.${payload}`).toString('base64url')
+  return `${header}.${payload}.${signature}`
+}
+
+const baseClaims = {
+  iss: 'https://accounts.google.com',
+  aud: CLIENT_ID,
+  sub: 'sub-1',
+  exp: Math.floor(NOW / 1000) + 3600,
+  iat: Math.floor(NOW / 1000),
+  email: 'user@example.com',
+  email_verified: true,
+  name: 'User',
+  hd: 'example.com',
+  nonce: 'n-1'
+}
+const jwks = { keys: [publicJwk] }
+
+// 9. ID token verification
+{
+  const mock = createFetchMock(() => jsonResponse(jwks))
+  const claims = await verifyGoogleIdToken({
+    idToken: createIdToken(baseClaims),
+    audience: CLIENT_ID,
+    nonce: 'n-1',
+    hd: 'example.com',
+    fetch: mock.fetch,
+    now: () => NOW
+  })
+  assert.equal(claims.sub, 'sub-1')
+  assert.equal(claims.email, 'user@example.com')
+  assert.equal(claims.emailVerified, true)
+  assert.equal(claims.hd, 'example.com')
+  assert.equal(mock.calls[0].url, 'https://www.googleapis.com/oauth2/v3/certs')
+
+  const rejectCases = [
+    [{ ...baseClaims, aud: 'other-client' }, {}],
+    [{ ...baseClaims, iss: 'https://evil.example' }, {}],
+    [{ ...baseClaims, exp: Math.floor(NOW / 1000) - 120 }, {}],
+    [baseClaims, { nonce: 'wrong' }],
+    [baseClaims, { hd: 'other.example' }],
+    [{ ...baseClaims, hd: undefined }, { hd: 'example.com' }]
+  ]
+  for (const [claimsInput, overrides] of rejectCases) {
+    await assert.rejects(
+      verifyGoogleIdToken({
+        idToken: createIdToken(claimsInput),
+        audience: CLIENT_ID,
+        fetch: createFetchMock(() => jsonResponse(jwks)).fetch,
+        now: () => NOW,
+        ...overrides
+      }),
+      (err) => err instanceof ConnectorError && err.code === 'connector.auth_failed'
+    )
+  }
+
+  await assert.rejects(
+    verifyGoogleIdToken({ idToken: createIdToken(baseClaims), audience: '', fetch: mock.fetch, now: () => NOW }),
+    (err) => err instanceof ConnectorError && err.code === 'connector.invalid_request'
+  )
+  await assert.rejects(
+    verifyGoogleIdToken({ idToken: 'a.b', audience: CLIENT_ID, fetch: mock.fetch, now: () => NOW }),
+    (err) => err instanceof ConnectorError && err.code === 'connector.invalid_response'
+  )
+  await assert.rejects(
+    verifyGoogleIdToken({ idToken: createIdToken(baseClaims, { alg: 'none' }), audience: CLIENT_ID, fetch: mock.fetch, now: () => NOW }),
+    (err) => err instanceof ConnectorError && err.code === 'connector.auth_failed'
+  )
+  await assert.rejects(
+    verifyGoogleIdToken({
+      idToken: createIdToken(baseClaims),
+      audience: CLIENT_ID,
+      fetch: createFetchMock(() => jsonResponse({ keys: 'nope' })).fetch,
+      now: () => NOW
+    }),
+    (err) => err instanceof ConnectorError && err.code === 'connector.invalid_response'
+  )
+
+  const unknownKid = createIdToken({ ...baseClaims, sub: 'sub-2' }, { kid: 'missing-kid' })
+  const refetchMock = createFetchMock(() => jsonResponse(jwks))
+  await assert.rejects(
+    verifyGoogleIdToken({ idToken: unknownKid, audience: CLIENT_ID, fetch: refetchMock.fetch, now: () => NOW }),
+    (err) => err instanceof ConnectorError && err.code === 'connector.auth_failed'
+  )
+  assert.equal(refetchMock.calls.length, 2)
+}
+
+// 10. Driver ID token verification caches JWKS
+{
+  const mock = createFetchMock(() => jsonResponse(jwks))
+  const driver = createDriver(mock.fetch)
+  const first = await driver.verifyIdToken({ idToken: createIdToken(baseClaims), nonce: 'n-1' })
+  assert.equal(first.sub, 'sub-1')
+  await driver.verifyIdToken({ idToken: createIdToken(baseClaims) })
+  assert.equal(mock.calls.length, 1)
+  await assert.rejects(
+    createDriver(mock.fetch, { clientId: undefined }).verifyIdToken({ idToken: createIdToken(baseClaims) }),
+    (err) => err instanceof ConnectorError && err.code === 'connector.invalid_request'
+  )
+}
+
+// 11. Drive/Calendar channel token and Gmail Pub/Sub push
+{
+  const driver = createDriver(createFetchMock(() => jsonResponse({})).fetch, {
+    webhookAudience: 'https://app.example/webhooks/google',
+    pushServiceAccountEmail: SA_EMAIL
+  })
+  assert.equal(
+    await driver.verifyWebhook({
+      headers: { 'x-goog-channel-token': 'channel-secret' },
+      rawBody: '',
+      secret: 'channel-secret'
+    }),
+    true
+  )
+  assert.equal(
+    await driver.verifyWebhook({
+      headers: { 'x-goog-channel-token': 'wrong' },
+      rawBody: '',
+      secret: 'channel-secret'
+    }),
+    false
+  )
+
+  const pushToken = createIdToken({
+    iss: 'https://accounts.google.com',
+    aud: 'https://app.example/webhooks/google',
+    sub: '123',
+    exp: Math.floor(NOW / 1000) + 3600,
+    iat: Math.floor(NOW / 1000),
+    email: SA_EMAIL,
+    email_verified: true
+  })
+  const pushMock = createFetchMock(() => jsonResponse(jwks))
+  const pushDriver = createDriver(pushMock.fetch, {
+    webhookAudience: 'https://app.example/webhooks/google',
+    pushServiceAccountEmail: SA_EMAIL
+  })
+  assert.equal(await pushDriver.verifyPubSubPush({ authorization: `Bearer ${pushToken}` }), true)
+  assert.equal(await pushDriver.verifyPubSubPush({ authorization: 'Bearer not-a-jwt' }), false)
+  assert.equal(await pushDriver.verifyPubSubPush({}), false)
+  assert.equal(
+    await pushDriver.verifyPubSubPush({
+      authorization: `Bearer ${createIdToken({ ...baseClaims, aud: 'https://app.example/webhooks/google', email: 'other@example.com', sub: '1' })}`
+    }),
+    false
+  )
+
+  const noAudience = createDriver(createFetchMock(() => jsonResponse(jwks)).fetch)
+  await assert.rejects(
+    noAudience.verifyPubSubPush({ authorization: `Bearer ${pushToken}` }),
+    (err) => err instanceof ConnectorError && err.code === 'connector.invalid_request'
   )
 }
 
