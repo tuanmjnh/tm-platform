@@ -1,6 +1,7 @@
 import { getConnectorCapabilities } from './capabilities.js'
 import { ConnectorError } from './errors.js'
 import { createConnectorHttpClient, joinConnectorPath } from './http.js'
+import { bytesToBase64Url, signRs256, utf8Bytes } from './crypto.js'
 import {
   buildOAuthAuthorizeUrl,
   requestOAuthToken,
@@ -96,7 +97,55 @@ export interface GoogleDriverOptions extends ConnectorDriverOptions {
 
 export type GoogleAuthorizeInput = ConnectorAuthorizeInput
 
-export interface GoogleDriver extends ConnectorDriver {}
+export interface GoogleServiceAccountJwtInput {
+  serviceAccountEmail: string
+  privateKeyPem: string
+  privateKeyId?: string
+  scopes: string[]
+  subject?: string
+  nowSeconds?: number
+}
+
+export async function createGoogleServiceAccountJwt(input: GoogleServiceAccountJwtInput): Promise<string> {
+  if (!input || typeof input.serviceAccountEmail !== 'string' || !input.serviceAccountEmail) {
+    throw new ConnectorError('connector.invalid_request', 'Google service account email is required', {
+      providerId: 'google'
+    })
+  }
+  if (typeof input.privateKeyPem !== 'string' || !input.privateKeyPem) {
+    throw new ConnectorError('connector.invalid_request', 'Google service account private key is required', {
+      providerId: 'google'
+    })
+  }
+  if (!Array.isArray(input.scopes) || input.scopes.length === 0) {
+    throw new ConnectorError('connector.invalid_request', 'Google service account scopes are required', {
+      providerId: 'google'
+    })
+  }
+  const iat = input.nowSeconds ?? Math.floor(Date.now() / 1000)
+  const header = {
+    alg: 'RS256',
+    typ: 'JWT',
+    ...(input.privateKeyId ? { kid: input.privateKeyId } : {})
+  }
+  const claims = {
+    iss: input.serviceAccountEmail,
+    scope: input.scopes.join(' '),
+    aud: GOOGLE_TOKEN_URL,
+    iat,
+    exp: iat + 3600,
+    ...(input.subject ? { sub: input.subject } : {})
+  }
+  const signingInput = `${bytesToBase64Url(utf8Bytes(JSON.stringify(header)))}.${bytesToBase64Url(
+    utf8Bytes(JSON.stringify(claims))
+  )}`
+  const signature = await signRs256(input.privateKeyPem, signingInput)
+  return `${signingInput}.${signature}`
+}
+
+export interface GoogleDriver extends ConnectorDriver {
+  exchangeServiceAccount(input: { scopes: string[]; subject?: string }): Promise<ConnectorTokens>
+}
 
 function requireGoogleOAuthClient(options: GoogleDriverOptions): { clientId: string; clientSecret: string } {
   if (!options.clientId || !options.clientSecret) {
@@ -274,6 +323,41 @@ export function createGoogleDriver(options: GoogleDriverOptions = {}): GoogleDri
         body: input.body
       })
       return response.data
+    },
+    async exchangeServiceAccount(input: { scopes: string[]; subject?: string }): Promise<ConnectorTokens> {
+      if (!Array.isArray(input?.scopes) || input.scopes.length === 0) {
+        throw new ConnectorError('connector.invalid_request', 'Google service account scopes are required', {
+          providerId: 'google'
+        })
+      }
+      if (!options.serviceAccountEmail || !options.privateKeyPem) {
+        throw new ConnectorError('connector.invalid_request', 'Google service account credentials are required', {
+          providerId: 'google'
+        })
+      }
+      const assertion = await createGoogleServiceAccountJwt({
+        serviceAccountEmail: options.serviceAccountEmail,
+        privateKeyPem: options.privateKeyPem,
+        privateKeyId: options.privateKeyId,
+        scopes: input.scopes,
+        subject: input.subject,
+        nowSeconds: Math.floor((options.now ?? Date.now)() / 1000)
+      })
+      const result = await requestOAuthToken({
+        providerId: 'google',
+        allowedHosts: GOOGLE_ALLOWED_HOSTS,
+        url: GOOGLE_TOKEN_URL,
+        method: 'POST',
+        clientAuth: 'none',
+        form: {
+          grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+          assertion
+        },
+        fetch: options.fetch,
+        now: options.now
+      })
+      if (!result.tokens.scopes) result.tokens.scopes = [...input.scopes]
+      return result.tokens
     }
   }
 }

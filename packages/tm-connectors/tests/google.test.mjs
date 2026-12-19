@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
-import { createPublicKey, createSign, generateKeyPairSync } from 'node:crypto'
+import { createPublicKey, createSign, createVerify, generateKeyPairSync } from 'node:crypto'
 import { ConnectorError, verifyRs256Jwk } from '../dist/index.js'
-import { createGoogleDriver, GOOGLE_SCOPES } from '../dist/google.js'
+import { createGoogleDriver, createGoogleServiceAccountJwt, GOOGLE_SCOPES } from '../dist/google.js'
 import { createFetchMock, formParams, jsonResponse } from './helpers.mjs'
 
 const NOW = 1_700_000_000_000
@@ -251,6 +251,113 @@ function createDriver(fetch, extra = {}) {
   await assert.rejects(
     down.request({ connection: conn, baseUrl: 'people', path: '/people/me' }),
     (err) => err instanceof ConnectorError && err.code === 'connector.provider_unavailable'
+  )
+}
+
+// 7. Service-account JWT
+{
+  const SA_EMAIL = 'svc@project.iam.gserviceaccount.com'
+  const SA_SCOPES = ['https://www.googleapis.com/auth/drive.file']
+  const saNowSeconds = Math.floor(NOW / 1000)
+  function verifyJwt(jwt, keyPem = publicKey) {
+    const parts = jwt.split('.')
+    const verifier = createVerify('RSA-SHA256')
+    verifier.update(`${parts[0]}.${parts[1]}`)
+    verifier.end()
+    return verifier.verify(keyPem, Buffer.from(parts[2], 'base64url'))
+  }
+
+  const jwt = await createGoogleServiceAccountJwt({
+    serviceAccountEmail: SA_EMAIL,
+    privateKeyPem: privateKey,
+    privateKeyId: 'key-1',
+    scopes: SA_SCOPES,
+    subject: 'admin@example.com',
+    nowSeconds: saNowSeconds
+  })
+  const [header, payload] = jwt.split('.')
+  assert.deepEqual(JSON.parse(Buffer.from(header, 'base64url').toString()), {
+    alg: 'RS256',
+    typ: 'JWT',
+    kid: 'key-1'
+  })
+  assert.deepEqual(JSON.parse(Buffer.from(payload, 'base64url').toString()), {
+    iss: SA_EMAIL,
+    scope: SA_SCOPES.join(' '),
+    aud: 'https://oauth2.googleapis.com/token',
+    iat: saNowSeconds,
+    exp: saNowSeconds + 3600,
+    sub: 'admin@example.com'
+  })
+  assert.equal(verifyJwt(jwt), true)
+
+  const noKid = JSON.parse(Buffer.from(
+    (await createGoogleServiceAccountJwt({
+      serviceAccountEmail: SA_EMAIL,
+      privateKeyPem: privateKey,
+      scopes: SA_SCOPES,
+      nowSeconds: saNowSeconds
+    })).split('.')[0],
+    'base64url'
+  ).toString())
+  assert.deepEqual(noKid, { alg: 'RS256', typ: 'JWT' })
+
+  for (const bad of [
+    { serviceAccountEmail: '', privateKeyPem: privateKey, scopes: SA_SCOPES },
+    { serviceAccountEmail: SA_EMAIL, privateKeyPem: '', scopes: SA_SCOPES },
+    { serviceAccountEmail: SA_EMAIL, privateKeyPem: privateKey, scopes: [] }
+  ]) {
+    await assert.rejects(
+      createGoogleServiceAccountJwt(bad),
+      (err) => err instanceof ConnectorError && err.code === 'connector.invalid_request'
+    )
+  }
+
+  // 8. Service-account token exchange
+  const mock = createFetchMock(() =>
+    jsonResponse({ access_token: 'sa-at', expires_in: 3600, scope: SA_SCOPES.join(' ') })
+  )
+  const driver = createDriver(mock.fetch, {
+    serviceAccountEmail: SA_EMAIL,
+    privateKeyPem: privateKey,
+    privateKeyId: 'key-1'
+  })
+  const tokens = await driver.exchangeServiceAccount({ scopes: SA_SCOPES })
+  assert.equal(tokens.accessToken, 'sa-at')
+  assert.equal(tokens.refreshToken, undefined)
+  assert.deepEqual(tokens.scopes, SA_SCOPES)
+  const form = formParams(mock.calls[0])
+  assert.equal(form.get('grant_type'), 'urn:ietf:params:oauth:grant-type:jwt-bearer')
+  assert.equal(verifyJwt(form.get('assertion')), true)
+
+  const scoped = createDriver(createFetchMock(() => jsonResponse({ access_token: 'sa-at2' })).fetch, {
+    serviceAccountEmail: SA_EMAIL,
+    privateKeyPem: privateKey
+  })
+  assert.deepEqual((await scoped.exchangeServiceAccount({ scopes: SA_SCOPES })).scopes, SA_SCOPES)
+
+  const missing = createDriver(createFetchMock(() => jsonResponse({})).fetch)
+  await assert.rejects(
+    missing.exchangeServiceAccount({ scopes: SA_SCOPES }),
+    (err) => err instanceof ConnectorError && err.code === 'connector.invalid_request'
+  )
+  await assert.rejects(
+    driver.exchangeServiceAccount({ scopes: [] }),
+    (err) => err instanceof ConnectorError && err.code === 'connector.invalid_request'
+  )
+
+  const rejected = createDriver(createFetchMock(() => jsonResponse({ error: 'invalid_grant' })).fetch, {
+    serviceAccountEmail: SA_EMAIL,
+    privateKeyPem: privateKey
+  })
+  await assert.rejects(
+    rejected.exchangeServiceAccount({ scopes: SA_SCOPES }),
+    (err) => err instanceof ConnectorError && err.code === 'connector.auth_failed'
+  )
+
+  await assert.rejects(
+    driver.refreshTokens({ accessToken: 'sa-at' }),
+    (err) => err instanceof ConnectorError && err.code === 'connector.refresh_failed'
   )
 }
 
