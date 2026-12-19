@@ -192,7 +192,15 @@ export async function createGoogleServiceAccountJwt(input: GoogleServiceAccountJ
   const signingInput = `${bytesToBase64Url(utf8Bytes(JSON.stringify(header)))}.${bytesToBase64Url(
     utf8Bytes(JSON.stringify(claims))
   )}`
-  const signature = await signRs256(input.privateKeyPem, signingInput)
+  let signature: string
+  try {
+    signature = await signRs256(input.privateKeyPem, signingInput)
+  } catch (err) {
+    throw new ConnectorError('connector.invalid_request', 'Google service account private key is invalid', {
+      providerId: 'google',
+      cause: err
+    })
+  }
   return `${signingInput}.${signature}`
 }
 
@@ -510,12 +518,26 @@ export function createGoogleDriver(options: GoogleDriverOptions = {}): GoogleDri
           now: options.now
         })
         if (!result.tokens.refreshToken) result.tokens.refreshToken = current.refreshToken
-        if (!result.tokens.idToken && current.idToken) result.tokens.idToken = current.idToken
+        const idToken = result.raw.id_token
+        if (typeof idToken === 'string' && idToken) result.tokens.idToken = idToken
+        else if (current.idToken) result.tokens.idToken = current.idToken
         return result.tokens
       } catch (err) {
-        if (err instanceof ConnectorError && err.code === 'connector.network') throw err
+        if (
+          err instanceof ConnectorError &&
+          (err.code === 'connector.network' ||
+            err.code === 'connector.rate_limited' ||
+            err.code === 'connector.provider_unavailable')
+        ) {
+          throw err
+        }
         throw new ConnectorError('connector.refresh_failed', 'Google token refresh failed', {
           providerId: 'google',
+          ...(err instanceof ConnectorError && err.status !== undefined ? { status: err.status } : {}),
+          ...(err instanceof ConnectorError && err.retryable ? { retryable: true } : {}),
+          ...(err instanceof ConnectorError && err.retryAfterMs !== undefined
+            ? { retryAfterMs: err.retryAfterMs }
+            : {}),
           cause: err
         })
       }

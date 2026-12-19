@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { createPublicKey, createSign, createVerify, generateKeyPairSync } from 'node:crypto'
+import { createPrivateKey, createPublicKey, createSign, createVerify, generateKeyPairSync } from 'node:crypto'
 import { ConnectorError, verifyRs256Jwk } from '../dist/index.js'
 import { createGoogleDriver, createGoogleServiceAccountJwt, GOOGLE_SCOPES, verifyGoogleIdToken } from '../dist/google.js'
 import { createFetchMock, formParams, jsonResponse } from './helpers.mjs'
@@ -144,6 +144,67 @@ function createDriver(fetch, extra = {}) {
   assert.equal(refreshed.refreshToken, 'rt-1')
   assert.equal(refreshed.idToken, 'id-1')
   assert.equal(formParams(refreshMock.calls[0]).get('grant_type'), 'refresh_token')
+
+  const rotatedRefreshMock = createFetchMock(() =>
+    jsonResponse({ access_token: 'at-3', expires_in: 3600, id_token: 'id-2' })
+  )
+  const rotated = await createDriver(rotatedRefreshMock.fetch).refreshTokens({
+    accessToken: 'at-1',
+    refreshToken: 'rt-1',
+    idToken: 'id-1'
+  })
+  assert.equal(rotated.idToken, 'id-2')
+
+  const freshIdTokenMock = createFetchMock(() => jsonResponse({ access_token: 'at-4', id_token: 'id-3' }))
+  const freshIdToken = await createDriver(freshIdTokenMock.fetch).refreshTokens({
+    accessToken: 'at-1',
+    refreshToken: 'rt-1'
+  })
+  assert.equal(freshIdToken.idToken, 'id-3')
+
+  const exchangeRejected = createDriver(
+    createFetchMock(() => jsonResponse({ error: 'invalid_grant', error_description: 'bad code' }, 400)).fetch
+  )
+  await assert.rejects(
+    exchangeRejected.exchangeCode({ code: 'bad', redirectUri: 'https://app.example/cb' }),
+    (err) =>
+      err instanceof ConnectorError &&
+      err.code === 'connector.auth_failed' &&
+      err.status === 400 &&
+      err.providerId === 'google'
+  )
+
+  const limitedRefresh = createFetchMock(() => jsonResponse({ error: 'rate_limit_exceeded' }, 429, { 'retry-after': '3' }))
+  await assert.rejects(
+    createDriver(limitedRefresh.fetch).refreshTokens({ accessToken: 'at-1', refreshToken: 'rt-1' }),
+    (err) =>
+      err instanceof ConnectorError &&
+      err.code === 'connector.rate_limited' &&
+      err.status === 429 &&
+      err.retryable === true &&
+      err.retryAfterMs === 3000
+  )
+
+  const unavailableRefresh = createFetchMock(() => jsonResponse({}, 503))
+  await assert.rejects(
+    createDriver(unavailableRefresh.fetch).refreshTokens({ accessToken: 'at-1', refreshToken: 'rt-1' }),
+    (err) =>
+      err instanceof ConnectorError &&
+      err.code === 'connector.provider_unavailable' &&
+      err.status === 503 &&
+      err.retryable === true
+  )
+
+  const rejectedRefresh = createFetchMock(() => jsonResponse({ error: 'invalid_grant' }, 400))
+  await assert.rejects(
+    createDriver(rejectedRefresh.fetch).refreshTokens({ accessToken: 'at-1', refreshToken: 'rt-1' }),
+    (err) =>
+      err instanceof ConnectorError &&
+      err.code === 'connector.refresh_failed' &&
+      err.status === 400 &&
+      err.cause instanceof ConnectorError &&
+      err.cause.code === 'connector.auth_failed'
+  )
 
   await assert.rejects(
     createDriver(createFetchMock(() => jsonResponse({})).fetch).refreshTokens({ accessToken: 'at' }),
@@ -314,6 +375,45 @@ const SA_EMAIL = 'svc@project.iam.gserviceaccount.com'
     )
   }
 
+  const pkcs1PrivateKey = createPrivateKey(privateKey).export({ type: 'pkcs1', format: 'pem' })
+  const pkcs1Jwt = await createGoogleServiceAccountJwt({
+    serviceAccountEmail: SA_EMAIL,
+    privateKeyPem: pkcs1PrivateKey,
+    scopes: SA_SCOPES,
+    nowSeconds: saNowSeconds
+  })
+  assert.equal(verifyJwt(pkcs1Jwt), true)
+
+  const pemBlock = (label, body) => ['-----BEGIN', `${label}-----`, body, `-----END ${label}-----`].join('\n')
+  const privateKeyLabel = ['PRIVATE', 'KEY'].join(' ')
+  const malformedKeys = [
+    'not a pem',
+    pemBlock('CERTIFICATE', 'AAAA'),
+    pemBlock(privateKeyLabel, '!!!!')
+  ]
+  for (const privateKeyPem of malformedKeys) {
+    await assert.rejects(
+      createGoogleServiceAccountJwt({
+        serviceAccountEmail: SA_EMAIL,
+        privateKeyPem,
+        scopes: SA_SCOPES
+      }),
+      (err) =>
+        err instanceof ConnectorError &&
+        err.code === 'connector.invalid_request' &&
+        err.providerId === 'google' &&
+        err.cause instanceof Error
+    )
+  }
+  const malformedKeyDriver = createDriver(createFetchMock(() => jsonResponse({ access_token: 'never' })).fetch, {
+    serviceAccountEmail: SA_EMAIL,
+    privateKeyPem: malformedKeys[0]
+  })
+  await assert.rejects(
+    malformedKeyDriver.exchangeServiceAccount({ scopes: SA_SCOPES }),
+    (err) => err instanceof ConnectorError && err.code === 'connector.invalid_request'
+  )
+
   // 8. Service-account token exchange
   const mock = createFetchMock(() =>
     jsonResponse({ access_token: 'sa-at', expires_in: 3600, scope: SA_SCOPES.join(' ') })
@@ -354,6 +454,22 @@ const SA_EMAIL = 'svc@project.iam.gserviceaccount.com'
   await assert.rejects(
     rejected.exchangeServiceAccount({ scopes: SA_SCOPES }),
     (err) => err instanceof ConnectorError && err.code === 'connector.auth_failed'
+  )
+
+  const rejectedHttp = createDriver(
+    createFetchMock(() => jsonResponse({ error: 'invalid_grant', error_description: 'Invalid JWT' }, 400)).fetch,
+    {
+      serviceAccountEmail: SA_EMAIL,
+      privateKeyPem: privateKey
+    }
+  )
+  await assert.rejects(
+    rejectedHttp.exchangeServiceAccount({ scopes: SA_SCOPES }),
+    (err) =>
+      err instanceof ConnectorError &&
+      err.code === 'connector.auth_failed' &&
+      err.status === 400 &&
+      err.providerId === 'google'
   )
 
   await assert.rejects(
@@ -400,8 +516,23 @@ const jwks = { keys: [publicJwk] }
   assert.equal(claims.hd, 'example.com')
   assert.equal(mock.calls[0].url, 'https://www.googleapis.com/oauth2/v3/certs')
 
+  const arrayAudClaims = await verifyGoogleIdToken({
+    idToken: createIdToken({
+      ...baseClaims,
+      aud: ['other-client', CLIENT_ID],
+      azp: CLIENT_ID,
+      nbf: Math.floor(NOW / 1000) + 60
+    }),
+    audience: CLIENT_ID,
+    fetch: createFetchMock(() => jsonResponse(jwks)).fetch,
+    now: () => NOW
+  })
+  assert.deepEqual(arrayAudClaims.aud, ['other-client', CLIENT_ID])
+
   const rejectCases = [
     [{ ...baseClaims, aud: 'other-client' }, {}],
+    [{ ...baseClaims, aud: ['other-client', CLIENT_ID], azp: 'other-client' }, {}],
+    [{ ...baseClaims, nbf: Math.floor(NOW / 1000) + 61 }, {}],
     [{ ...baseClaims, iss: 'https://evil.example' }, {}],
     [{ ...baseClaims, exp: Math.floor(NOW / 1000) - 120 }, {}],
     [baseClaims, { nonce: 'wrong' }],
@@ -443,6 +574,31 @@ const jwks = { keys: [publicJwk] }
     (err) => err instanceof ConnectorError && err.code === 'connector.invalid_response'
   )
 
+  const outageMock = createFetchMock(() => jsonResponse({}, 503))
+  await assert.rejects(
+    verifyGoogleIdToken({
+      idToken: createIdToken(baseClaims),
+      audience: CLIENT_ID,
+      fetch: outageMock.fetch,
+      now: () => NOW
+    }),
+    (err) =>
+      err instanceof ConnectorError &&
+      err.code === 'connector.provider_unavailable' &&
+      err.status === 503 &&
+      err.retryable === true
+  )
+  const nonJsonMock = createFetchMock(() => new Response('<html>oops</html>', { status: 200 }))
+  await assert.rejects(
+    verifyGoogleIdToken({
+      idToken: createIdToken(baseClaims),
+      audience: CLIENT_ID,
+      fetch: nonJsonMock.fetch,
+      now: () => NOW
+    }),
+    (err) => err instanceof ConnectorError && err.code === 'connector.invalid_response'
+  )
+
   const unknownKid = createIdToken({ ...baseClaims, sub: 'sub-2' }, { kid: 'missing-kid' })
   const refetchMock = createFetchMock(() => jsonResponse(jwks))
   await assert.rejects(
@@ -450,6 +606,17 @@ const jwks = { keys: [publicJwk] }
     (err) => err instanceof ConnectorError && err.code === 'connector.auth_failed'
   )
   assert.equal(refetchMock.calls.length, 2)
+
+  const refetchOutage = createFetchMock((_call, index) => (index === 0 ? jsonResponse(jwks) : jsonResponse({}, 503)))
+  await assert.rejects(
+    verifyGoogleIdToken({ idToken: unknownKid, audience: CLIENT_ID, fetch: refetchOutage.fetch, now: () => NOW }),
+    (err) =>
+      err instanceof ConnectorError &&
+      err.code === 'connector.provider_unavailable' &&
+      err.status === 503 &&
+      err.retryable === true
+  )
+  assert.equal(refetchOutage.calls.length, 2)
 }
 
 // 10. Driver ID token verification caches JWKS
@@ -505,6 +672,10 @@ const jwks = { keys: [publicJwk] }
   })
   assert.equal(await pushDriver.verifyPubSubPush({ authorization: `Bearer ${pushToken}` }), true)
   assert.equal(await pushDriver.verifyPubSubPush({ authorization: 'Bearer not-a-jwt' }), false)
+  await assert.rejects(
+    pushDriver.verifyPubSubPush({ authorization: 'Bearer a.b.c' }),
+    (err) => err instanceof ConnectorError && err.code === 'connector.invalid_response'
+  )
   assert.equal(await pushDriver.verifyPubSubPush({}), false)
   assert.equal(
     await pushDriver.verifyPubSubPush({
