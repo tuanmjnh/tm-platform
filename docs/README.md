@@ -15,6 +15,8 @@ Recommended reading order for developers and AI coding agents:
    - [RBAC & Authorization](./rbac.md)
    - [Navigation](./navigation.md)
    - [Storage Foundation & Provider Catalog](./storage/README.md)
+   - [tm-auth TOTP & Passkey Upgrade](./TM-PLATFORM-TM-AUTH-TOTP-UPGRADE.md)
+   - [External Connectors Plan (Facebook/Zalo/TikTok/Telegram/Notion/GitHub)](./TM-PLATFORM-SOCIAL-CONNECTORS-PLAN.md)
    - [Remote & Local AI Endpoints (Vercel / Tunnels)](./ai/remote-endpoints.md)
    - [Chrome Built-in AI (Gemini Nano + Translator)](./ai/chrome-local.md)
 3. **Guides & Operations**:

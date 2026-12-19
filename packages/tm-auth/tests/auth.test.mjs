@@ -131,4 +131,72 @@ const hubSession = await hubProvider.getSession()
 assert.equal(hubSession.state, 'authenticated')
 assert.equal(hubSession.user?.id, 'hub-1')
 
+// 6. 2FA (TOTP) & Passkey adapter wiring
+const mfaPending = createHubAuthProvider({
+  auth: {
+    login: async () => ({ requiresTotp: true, pendingTotpToken: 'pend-1', mfaMode: 'setup' }),
+    me: async () => null,
+    refresh: async () => ({}),
+    verifyTotp: async ({ pendingChallengeToken, code }) => {
+      assert.equal(pendingChallengeToken, 'pend-1')
+      assert.equal(code, '123456')
+      return { user: { id: 'hub-mfa', email: 'mfa@test.dev' } }
+    }
+  }
+})
+assert.equal(mfaPending.getCapabilities().mfa, true)
+assert.equal(mfaPending.getCapabilities().passkey, false)
+const challenge = await mfaPending.signInWithPassword({ email: 'mfa@test.dev', password: 'pw' })
+assert.equal(challenge.mfaRequired, true)
+assert.equal(challenge.mfaMode, 'setup')
+assert.equal(challenge.pendingChallengeToken, 'pend-1')
+const verified = await mfaPending.verifyMfa({ pendingChallengeToken: 'pend-1', code: '123456' })
+assert.equal(verified.session.user?.id, 'hub-mfa')
+await assert.rejects(
+  () => mfaPending.startPasskeyLogin(),
+  err => err instanceof AuthError && err.code === 'auth.unsupported'
+)
+await assert.rejects(
+  () => hubProvider.getMfaStatus(),
+  err => err instanceof AuthError && err.code === 'auth.unsupported',
+  'hub without verifyTotp does not advertise mfa'
+)
+assert.equal(hubProvider.getCapabilities().mfa, false)
+assert.equal(hubProvider.getCapabilities().passkey, false)
+
+const passkeyHub = createHubAuthProvider({
+  auth: {
+    login: async () => ({ user: { id: 'hub-1' } }),
+    me: async () => null,
+    refresh: async () => ({}),
+    startPasskeyLogin: async () => ({ challengeId: 'c1', options: { challenge: 'abc' } }),
+    finishPasskeyLogin: async () => ({ user: { id: 'hub-pk', email: 'pk@test.dev' } }),
+    listPasskeys: async () => [],
+    deletePasskey: async () => {}
+  }
+})
+assert.equal(passkeyHub.getCapabilities().passkey, true)
+const pkStart = await passkeyHub.startPasskeyLogin({ email: 'pk@test.dev' })
+assert.equal(pkStart.challengeId, 'c1')
+const pkDone = await passkeyHub.finishPasskeyLogin({ challengeId: 'c1', response: { id: 'cred' } })
+assert.equal(pkDone.session.user?.id, 'hub-pk')
+assert.deepEqual(await passkeyHub.listPasskeys(), [])
+
+const customMfa = createCustomTokenAuthProvider({
+  verifyToken: verifier,
+  getToken: () => validJwt,
+  getMfaStatusHandler: async () => ({ enabled: true, recoveryCodesRemaining: 3 }),
+  startPasskeyRegistrationHandler: async () => ({ challengeId: 'reg-1', options: {} })
+})
+assert.equal(customMfa.getCapabilities().mfa, true)
+assert.equal(customMfa.getCapabilities().passkey, true)
+assert.equal((await customMfa.getMfaStatus()).recoveryCodesRemaining, 3)
+assert.equal((await customMfa.startPasskeyRegistration()).challengeId, 'reg-1')
+await assert.rejects(
+  () => customMfa.verifyMfa({ pendingChallengeToken: 'x', code: '1' }),
+  err => err instanceof AuthError && err.code === 'auth.unsupported'
+)
+assert.equal(provider.getCapabilities().mfa, false)
+assert.equal(provider.getCapabilities().passkey, false)
+
 console.log('tm-auth: all assertions passed')

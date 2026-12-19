@@ -1,0 +1,79 @@
+{
+  "name": "@tuanmjnh/tm-connectors",
+  "version": "0.1.0",
+  "description": "Standalone-first external connector contracts, shared OAuth/webhook engines, and platform drivers for Facebook, Zalo, TikTok, Telegram, Notion, GitHub, and Google",
+  "type": "module",
+  "main": "./index.cjs",
+  "module": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js",
+      "require": "./index.cjs"
+    },
+    "./oauth": {
+      "types": "./oauth.d.ts",
+      "import": "./oauth.js",
+      "require": "./oauth.cjs"
+    },
+    "./webhooks": {
+      "types": "./webhooks.d.ts",
+      "import": "./webhooks.js",
+      "require": "./webhooks.cjs"
+    },
+    "./facebook": {
+      "types": "./facebook.d.ts",
+      "import": "./facebook.js",
+      "require": "./facebook.cjs"
+    },
+    "./zalo": {
+      "types": "./zalo.d.ts",
+      "import": "./zalo.js",
+      "require": "./zalo.cjs"
+    },
+    "./tiktok": {
+      "types": "./tiktok.d.ts",
+      "import": "./tiktok.js",
+      "require": "./tiktok.cjs"
+    },
+    "./telegram": {
+      "types": "./telegram.d.ts",
+      "import": "./telegram.js",
+      "require": "./telegram.cjs"
+    },
+    "./notion": {
+      "types": "./notion.d.ts",
+      "import": "./notion.js",
+      "require": "./notion.cjs"
+    },
+    "./github": {
+      "types": "./github.d.ts",
+      "import": "./github.js",
+      "require": "./github.cjs"
+    },
+    "./google": {
+      "types": "./google.d.ts",
+      "import": "./google.js",
+      "require": "./google.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*"
+  ],
+  "keywords": [
+    "tm",
+    "shared",
+    "platform",
+    "connectors",
+    "oauth",
+    "webhooks",
+    "standalone"
+  ],
+  "author": "tuanmjnh",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
+}

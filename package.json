@@ -36,6 +36,7 @@
     "tm-ui:link": "node scripts/switch-tm-ui.mjs link",
     "release:publish:core": "node scripts/release.mjs publish tm-core",
     "release:publish:auth": "node scripts/release.mjs publish tm-auth",
+    "release:publish:connectors": "node scripts/release.mjs publish tm-connectors",
     "release:publish:storage": "node scripts/release.mjs publish tm-storage",
     "release:publish:nuxt": "node scripts/release.mjs publish tm-nuxt",
     "release:bump": "node scripts/bump.mjs",

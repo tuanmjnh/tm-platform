@@ -81,14 +81,20 @@ request body.
 - JWT signing material (`AUTH_JWT_SECRET`, `AUTH_JWT_PUBLIC_KEYS`) is checked at
   startup. A production process with neither refuses to issue or accept tokens.
 
-## What is not implemented
+## Where the provider contract lives
 
-**Planned:** `tm-auth`, a provider adapter with more than one backend.
+`@tuanmjnh/tm-auth` ships the multi-backend `AuthProvider` contract and
+standalone adapters:
 
-Today the contract is concrete and singular: hub-issued JWT. There is no
-`AuthProvider` interface, no OAuth-provider plugin, no local-password fallback in
-a shared package. An app that needs a second identity source adds it in its own
-`server/`, next to the hub check — and must keep the `appId` constraint.
+- `createCustomTokenAuthProvider` + `createHmacJwtVerifier` for app-owned JWTs
+- `createSupabaseAuthProvider` + `verifySupabaseServerUser` for Supabase Auth
+- `createHubAuthProvider` (`@tuanmjnh/tm-auth/hub`) for `tm-hub`
+- 2FA (TOTP) & Passkey (WebAuthn) methods plus `@tuanmjnh/tm-auth/totp` helpers
 
-Do not read the word "provider modes" in a plan document as a shipped feature.
-It describes the intended shape, not this code.
+A satellite still accepts only its own hub-issued JWT and keeps the `appId`
+constraint; `tm-auth` does not let a token minted for another app through.
+An app that needs an identity source not covered by an adapter still adds it
+in its own `server/`, next to the hub check.
+
+See [TM-Platform — tm-auth TOTP & Passkey Upgrade](./TM-PLATFORM-TM-AUTH-TOTP-UPGRADE.md)
+and [External Connectors Plan](./TM-PLATFORM-SOCIAL-CONNECTORS-PLAN.md).

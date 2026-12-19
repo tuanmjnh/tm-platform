@@ -27,6 +27,11 @@ const distPkg = {
       import: './hub.js',
       require: './hub.cjs'
     },
+    './totp': {
+      types: './totp.d.ts',
+      import: './totp.js',
+      require: './totp.cjs'
+    },
     './package.json': './package.json'
   },
   files: ['*'],

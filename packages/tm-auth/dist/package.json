@@ -1,6 +1,6 @@
 {
   "name": "@tuanmjnh/tm-auth",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Standalone-first authentication contracts, session lifecycle, and provider adapters for the TM platform",
   "type": "module",
   "main": "./index.cjs",
@@ -16,6 +16,11 @@
       "types": "./hub.d.ts",
       "import": "./hub.js",
       "require": "./hub.cjs"
+    },
+    "./totp": {
+      "types": "./totp.d.ts",
+      "import": "./totp.js",
+      "require": "./totp.cjs"
     },
     "./package.json": "./package.json"
   },

@@ -7,6 +7,13 @@ import type {
   AuthSignInResult,
   AuthUser,
   JwtVerificationPolicy,
+  MfaConfirmResult,
+  MfaCredentials,
+  MfaSetupResult,
+  MfaStatus,
+  PasskeyCredentialSummary,
+  PasskeyFinishInput,
+  PasskeyStartResult,
   PasswordCredentials,
   TokenVerifier
 } from '../types.js'
@@ -151,6 +158,34 @@ export interface CustomTokenAuthProviderOptions {
   clearToken?: () => Promise<void> | void
   signInHandler?: (credentials: PasswordCredentials) => Promise<{ token: string; expiresAt?: string }>
   refreshHandler?: () => Promise<{ token: string; expiresAt?: string }>
+
+  // 2FA / TOTP
+  verifyMfaHandler?: (credentials: MfaCredentials) => Promise<AuthSignInResult>
+  getMfaStatusHandler?: () => Promise<MfaStatus>
+  setupMfaHandler?: (options?: { pendingChallengeToken?: string }) => Promise<MfaSetupResult>
+  confirmMfaHandler?: (input: { code: string; pendingChallengeToken?: string }) => Promise<MfaConfirmResult>
+  disableMfaHandler?: (input: { password: string; code?: string; recoveryCode?: string }) => Promise<void>
+
+  // Passkey (WebAuthn)
+  startPasskeyLoginHandler?: (input?: { email?: string }) => Promise<PasskeyStartResult>
+  finishPasskeyLoginHandler?: (input: PasskeyFinishInput) => Promise<AuthSignInResult>
+  startPasskeyRegistrationHandler?: () => Promise<PasskeyStartResult>
+  finishPasskeyRegistrationHandler?: (input: PasskeyFinishInput) => Promise<PasskeyCredentialSummary>
+  listPasskeysHandler?: () => Promise<PasskeyCredentialSummary[]>
+  deletePasskeyHandler?: (credentialId: string) => Promise<void>
+}
+
+function bindOptional<TArgs extends unknown[], TResult>(
+  id: string,
+  method: string,
+  handler?: (...args: TArgs) => Promise<TResult>
+): (...args: TArgs) => Promise<TResult> {
+  return async (...args: TArgs) => {
+    if (!handler) {
+      throw new AuthError('auth.unsupported', `${method} is not configured`, { providerId: id })
+    }
+    return handler(...args)
+  }
 }
 
 export function createCustomTokenAuthProvider(
@@ -162,8 +197,21 @@ export function createCustomTokenAuthProvider(
     password: Boolean(options.signInHandler),
     oauth: false,
     magicLink: false,
-    mfa: false,
-    passkey: false,
+    mfa: Boolean(
+      options.verifyMfaHandler ||
+        options.getMfaStatusHandler ||
+        options.setupMfaHandler ||
+        options.confirmMfaHandler ||
+        options.disableMfaHandler
+    ),
+    passkey: Boolean(
+      options.startPasskeyLoginHandler ||
+        options.finishPasskeyLoginHandler ||
+        options.startPasskeyRegistrationHandler ||
+        options.finishPasskeyRegistrationHandler ||
+        options.listPasskeysHandler ||
+        options.deletePasskeyHandler
+    ),
     refresh: Boolean(options.refreshHandler),
     revokeSessions: false
   }
@@ -217,6 +265,17 @@ export function createCustomTokenAuthProvider(
         canRefresh: capabilities.refresh
       }
     },
+    verifyMfa: bindOptional(id, 'verifyMfa', options.verifyMfaHandler),
+    getMfaStatus: bindOptional(id, 'getMfaStatus', options.getMfaStatusHandler),
+    setupMfa: bindOptional(id, 'setupMfa', options.setupMfaHandler),
+    confirmMfa: bindOptional(id, 'confirmMfa', options.confirmMfaHandler),
+    disableMfa: bindOptional(id, 'disableMfa', options.disableMfaHandler),
+    startPasskeyLogin: bindOptional(id, 'startPasskeyLogin', options.startPasskeyLoginHandler),
+    finishPasskeyLogin: bindOptional(id, 'finishPasskeyLogin', options.finishPasskeyLoginHandler),
+    startPasskeyRegistration: bindOptional(id, 'startPasskeyRegistration', options.startPasskeyRegistrationHandler),
+    finishPasskeyRegistration: bindOptional(id, 'finishPasskeyRegistration', options.finishPasskeyRegistrationHandler),
+    listPasskeys: bindOptional(id, 'listPasskeys', options.listPasskeysHandler),
+    deletePasskey: bindOptional(id, 'deletePasskey', options.deletePasskeyHandler),
     async signOut(): Promise<void> {
       await options.clearToken?.()
     }

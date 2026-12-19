@@ -3,7 +3,8 @@ import { defineConfig } from 'tsup'
 export default defineConfig({
   entry: {
     index: 'src/index.ts',
-    hub: 'src/hub.ts'
+    hub: 'src/hub.ts',
+    totp: 'src/totp.ts'
   },
   format: ['cjs', 'esm'],
   dts: true,

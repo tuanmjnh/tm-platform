@@ -32,10 +32,15 @@ __export(src_exports, {
 module.exports = __toCommonJS(src_exports);
 
 // src/errors.ts
+var AUTH_ERROR_BRAND = /* @__PURE__ */ Symbol.for("@tuanmjnh/tm-auth/AuthError");
 var AuthError = class extends Error {
   code;
   providerId;
   retryable;
+  [AUTH_ERROR_BRAND] = true;
+  static [Symbol.hasInstance](value) {
+    return typeof value === "object" && value !== null && value[AUTH_ERROR_BRAND] === true;
+  }
   constructor(code, message, options = {}) {
     super(message, options.cause !== void 0 ? { cause: options.cause } : void 0);
     this.name = "AuthError";
@@ -251,14 +256,26 @@ async function verifyBearerToken(authorizationHeader, verifier) {
   }
   return verifier(match[1].trim());
 }
+function bindOptional(id, method, handler) {
+  return async (...args) => {
+    if (!handler) {
+      throw new AuthError("auth.unsupported", `${method} is not configured`, { providerId: id });
+    }
+    return handler(...args);
+  };
+}
 function createCustomTokenAuthProvider(options) {
   const id = options.id ?? "custom-token";
   const capabilities = {
     password: Boolean(options.signInHandler),
     oauth: false,
     magicLink: false,
-    mfa: false,
-    passkey: false,
+    mfa: Boolean(
+      options.verifyMfaHandler || options.getMfaStatusHandler || options.setupMfaHandler || options.confirmMfaHandler || options.disableMfaHandler
+    ),
+    passkey: Boolean(
+      options.startPasskeyLoginHandler || options.finishPasskeyLoginHandler || options.startPasskeyRegistrationHandler || options.finishPasskeyRegistrationHandler || options.listPasskeysHandler || options.deletePasskeyHandler
+    ),
     refresh: Boolean(options.refreshHandler),
     revokeSessions: false
   };
@@ -307,6 +324,17 @@ function createCustomTokenAuthProvider(options) {
         canRefresh: capabilities.refresh
       };
     },
+    verifyMfa: bindOptional(id, "verifyMfa", options.verifyMfaHandler),
+    getMfaStatus: bindOptional(id, "getMfaStatus", options.getMfaStatusHandler),
+    setupMfa: bindOptional(id, "setupMfa", options.setupMfaHandler),
+    confirmMfa: bindOptional(id, "confirmMfa", options.confirmMfaHandler),
+    disableMfa: bindOptional(id, "disableMfa", options.disableMfaHandler),
+    startPasskeyLogin: bindOptional(id, "startPasskeyLogin", options.startPasskeyLoginHandler),
+    finishPasskeyLogin: bindOptional(id, "finishPasskeyLogin", options.finishPasskeyLoginHandler),
+    startPasskeyRegistration: bindOptional(id, "startPasskeyRegistration", options.startPasskeyRegistrationHandler),
+    finishPasskeyRegistration: bindOptional(id, "finishPasskeyRegistration", options.finishPasskeyRegistrationHandler),
+    listPasskeys: bindOptional(id, "listPasskeys", options.listPasskeysHandler),
+    deletePasskey: bindOptional(id, "deletePasskey", options.deletePasskeyHandler),
     async signOut() {
       await options.clearToken?.();
     }

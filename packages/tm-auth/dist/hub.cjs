@@ -25,10 +25,15 @@ __export(hub_exports, {
 module.exports = __toCommonJS(hub_exports);
 
 // src/errors.ts
+var AUTH_ERROR_BRAND = /* @__PURE__ */ Symbol.for("@tuanmjnh/tm-auth/AuthError");
 var AuthError = class extends Error {
   code;
   providerId;
   retryable;
+  [AUTH_ERROR_BRAND] = true;
+  static [Symbol.hasInstance](value) {
+    return typeof value === "object" && value !== null && value[AUTH_ERROR_BRAND] === true;
+  }
   constructor(code, message, options = {}) {
     super(message, options.cause !== void 0 ? { cause: options.cause } : void 0);
     this.name = "AuthError";
@@ -66,23 +71,47 @@ function mapHubUser(user, id) {
     avatarUrl: user.avatar_url
   };
 }
+function unsupported(id, method) {
+  throw new AuthError("auth.unsupported", `Hub client does not support ${method}`, { providerId: id });
+}
 function createHubAuthProvider(hubClient, options = {}) {
   const id = options.id ?? "tm-hub";
+  const auth = hubClient.auth;
   const capabilities = {
     password: true,
     oauth: false,
     magicLink: false,
-    mfa: true,
-    passkey: true,
+    mfa: typeof auth.verifyTotp === "function",
+    passkey: typeof auth.startPasskeyLogin === "function" || typeof auth.startPasskeyRegistration === "function",
     refresh: typeof options.getRefreshToken === "function",
     revokeSessions: false
   };
+  function mapSignIn(res) {
+    if (res.requiresTotp) {
+      return {
+        session: unauthenticatedSession(false),
+        mfaRequired: true,
+        mfaMode: res.mfaMode ?? "verify",
+        pendingChallengeToken: res.pendingTotpToken ?? res.pendingChallengeToken
+      };
+    }
+    if (!res.user) {
+      throw new AuthError("auth.invalid_credentials", "Hub auth did not return a user", { providerId: id });
+    }
+    return {
+      session: {
+        user: mapHubUser(res.user, id),
+        state: "authenticated",
+        canRefresh: capabilities.refresh
+      }
+    };
+  }
   return {
     id,
     getCapabilities: () => capabilities,
     async getSession() {
       try {
-        const user = await hubClient.auth.me();
+        const user = await auth.me();
         if (!user) return unauthenticatedSession(capabilities.refresh);
         return {
           user: mapHubUser(user, id),
@@ -98,35 +127,62 @@ function createHubAuthProvider(hubClient, options = {}) {
       }
     },
     async signInWithPassword(credentials) {
-      const res = await hubClient.auth.login(credentials);
-      if (res.requiresTotp) {
-        return {
-          session: unauthenticatedSession(false),
-          mfaRequired: true,
-          pendingChallengeToken: res.pendingTotpToken
-        };
-      }
-      if (!res.user) {
-        throw new AuthError("auth.invalid_credentials", "Hub login did not return a user", { providerId: id });
-      }
-      return {
-        session: {
-          user: mapHubUser(res.user, id),
-          state: "authenticated",
-          canRefresh: capabilities.refresh
-        }
-      };
+      return mapSignIn(await auth.login(credentials));
+    },
+    async verifyMfa(credentials) {
+      if (typeof auth.verifyTotp !== "function") return unsupported(id, "verifyTotp");
+      return mapSignIn(await auth.verifyTotp(credentials));
+    },
+    async getMfaStatus() {
+      if (typeof auth.getMfaStatus !== "function") return unsupported(id, "getMfaStatus");
+      return auth.getMfaStatus();
+    },
+    async setupMfa(optionsArg) {
+      if (typeof auth.setupMfa !== "function") return unsupported(id, "setupMfa");
+      return auth.setupMfa(optionsArg);
+    },
+    async confirmMfa(input) {
+      if (typeof auth.confirmMfa !== "function") return unsupported(id, "confirmMfa");
+      return auth.confirmMfa(input);
+    },
+    async disableMfa(input) {
+      if (typeof auth.disableMfa !== "function") return unsupported(id, "disableMfa");
+      await auth.disableMfa(input);
+    },
+    async startPasskeyLogin(input) {
+      if (typeof auth.startPasskeyLogin !== "function") return unsupported(id, "startPasskeyLogin");
+      return auth.startPasskeyLogin(input);
+    },
+    async finishPasskeyLogin(input) {
+      if (typeof auth.finishPasskeyLogin !== "function") return unsupported(id, "finishPasskeyLogin");
+      return mapSignIn(await auth.finishPasskeyLogin(input));
+    },
+    async startPasskeyRegistration() {
+      if (typeof auth.startPasskeyRegistration !== "function") return unsupported(id, "startPasskeyRegistration");
+      return auth.startPasskeyRegistration();
+    },
+    async finishPasskeyRegistration(input) {
+      if (typeof auth.finishPasskeyRegistration !== "function") return unsupported(id, "finishPasskeyRegistration");
+      return auth.finishPasskeyRegistration(input);
+    },
+    async listPasskeys() {
+      if (typeof auth.listPasskeys !== "function") return unsupported(id, "listPasskeys");
+      return auth.listPasskeys();
+    },
+    async deletePasskey(credentialId) {
+      if (typeof auth.deletePasskey !== "function") return unsupported(id, "deletePasskey");
+      await auth.deletePasskey(credentialId);
     },
     async refreshSession() {
       const token = await options.getRefreshToken?.();
       if (!token) {
         throw new AuthError("auth.refresh_failed", "Missing refresh token", { providerId: id });
       }
-      await hubClient.auth.refresh(token);
+      await auth.refresh(token);
       return this.getSession();
     },
     async signOut() {
-      await hubClient.auth.logout?.();
+      await auth.logout?.();
     }
   };
 }

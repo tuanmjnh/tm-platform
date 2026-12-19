@@ -13,6 +13,7 @@ const STANDALONE_PACKAGES = [
   'tm-data-contracts',
   'tm-core',
   'tm-auth',
+  'tm-connectors',
   'tm-storage',
   'tm-nuxt',
   'tm-mongo',

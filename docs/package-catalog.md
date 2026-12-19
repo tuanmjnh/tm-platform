@@ -1,6 +1,6 @@
 # TM Platform Package Catalog
 
-> Reconciled against actual `packages/*/package.json` manifests on **2026-12-08**.  
+> Reconciled against actual `packages/*/package.json` manifests on **2026-12-19**.  
 > Note: Version numbers below match workspace manifests. Published npm registry availability is independent from workspace versions and should be checked live via `pnpm release:list`.
 
 | Package | Manifest Version | Status | Purpose | Optional Hub Subpath |
@@ -11,7 +11,7 @@
 | `@tuanmjnh/tm-admin-contracts` | `0.2.0` | `implemented-and-tested` (check `release:list` for npm state) | Versioned TM-Admin ↔ TM-Site HTTP v1 Zod contracts (`./public/v1`, `./service/v1`), tree/URL builders, typed clients, pure `./types` | — |
 | `@tuanmjnh/tm-utils` | `0.1.1` | `implemented-and-tested` | Pure runtime-agnostic helpers (`aiError`, `deviceCredentialScope`) | — |
 | `@tuanmjnh/tm-core` | `0.6.0` | `implemented-and-tested` | Provider registry, config precedence, secret redaction, RBAC evaluator & server authz, menu filtering, localization/currency/phone/line math/SEO/pagination/slug/codec | — |
-| `@tuanmjnh/tm-auth` | `0.1.0` | `implemented-and-tested` | Standalone auth contracts, SSR session manager, HS256 JWT verifier, Supabase Auth adapter | `@tuanmjnh/tm-auth/hub` |
+| `@tuanmjnh/tm-auth` | `0.2.0` | `implemented-and-tested` | Standalone auth contracts, SSR session manager, HS256 JWT verifier, Supabase Auth adapter, full 2FA (TOTP) & Passkey (WebAuthn) contracts, `./totp` pure helpers | `@tuanmjnh/tm-auth/hub` |
 | `@tuanmjnh/tm-storage` | `0.2.0` | `implemented-and-tested` | Storage contracts, SSRF/path guards, memory, S3/R2 (`./s3`), local FS (`./local`), Supabase (`./supabase`), UploadThing (`./uploadthing`) | `@tuanmjnh/tm-storage/hub` |
 | `@tuanmjnh/tm-ai-client` | `0.7.0` | `implemented-and-tested` | AI client, OpenAI/Anthropic/`chrome_local` runner, presets, management service, paginated discovery, cursor model list, usage/quota, SSRF guard | `@tuanmjnh/tm-ai-client/hub` |
 | `@tuanmjnh/tm-chrome-ai` | `0.3.0` | `implemented-and-tested` | Chrome Built-in AI (Gemini Nano + Small Expert Models: `Translator`, `LanguageDetector`, `Summarizer`, `Writer`, `Rewriter`, `Proofreader`) + `smartRouter`, `./ai-client`, `./extension` | — |
