@@ -1,6 +1,6 @@
 {
   "name": "@tuanmjnh/tm-validators",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Shared Zod schemas and validation helpers for the TM platform",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -11,6 +11,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
+    },
+    "./cms-schemas": {
+      "types": "./dist/cms-schemas.d.ts",
+      "import": "./dist/cms-schemas.js",
+      "require": "./dist/cms-schemas.cjs"
     },
     "./package.json": "./package.json"
   },

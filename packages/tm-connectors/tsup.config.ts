@@ -11,7 +11,8 @@ export default defineConfig({
     telegram: 'src/telegram.ts',
     notion: 'src/notion.ts',
     github: 'src/github.ts',
-    google: 'src/google.ts'
+    google: 'src/google.ts',
+    'google-workspace': 'src/google-workspace/index.ts'
   },
   format: ['cjs', 'esm'],
   dts: true,

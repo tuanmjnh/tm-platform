@@ -1,0 +1,64 @@
+{
+  "name": "@tuanmjnh/tm-nuxt4-models",
+  "version": "0.1.0",
+  "description": "Shared Mongoose schemas and connection-safe model factories for Nuxt 4 CMS and website apps",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./schemas": {
+      "types": "./dist/schemas.d.ts",
+      "import": "./dist/schemas.js",
+      "require": "./dist/schemas.cjs"
+    },
+    "./user": {
+      "types": "./dist/user.d.ts",
+      "import": "./dist/user.js",
+      "require": "./dist/user.cjs"
+    },
+    "./cms": {
+      "types": "./dist/cms.d.ts",
+      "import": "./dist/cms.js",
+      "require": "./dist/cms.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup && node scripts/prepare-dist.mjs",
+    "dev": "tsup --watch",
+    "prepublishOnly": "pnpm build",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm build && node --test \"tests/**/*.test.mjs\"",
+    "pack:dry": "npm pack --dry-run"
+  },
+  "keywords": [
+    "tm",
+    "shared",
+    "platform",
+    "nuxt4",
+    "mongoose",
+    "models"
+  ],
+  "author": "tuanmjnh",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "mongoose": ">=8.0.0"
+  },
+  "devDependencies": {
+    "mongoose": "^9.13.6",
+    "tsup": "^8.5.1",
+    "typescript": "^5.7.2"
+  }
+}

@@ -30,6 +30,7 @@
     "release:publish:cut-core": "node scripts/release.mjs publish @tuanmjnh/tm-cut-core",
     "release:publish:hub-client": "node scripts/release.mjs publish @tuanmjnh/tm-hub-client",
     "release:publish:mongo": "node scripts/release.mjs publish tm-mongo",
+    "release:publish:nuxt4-models": "node scripts/release.mjs publish tm-nuxt4-models",
     "release:publish:ui": "node scripts/release.mjs publish tm-ui",
     "adopt:ui": "node scripts/adopt-tm-ui.mjs",
     "tm-ui:registry": "node scripts/switch-tm-ui.mjs registry",

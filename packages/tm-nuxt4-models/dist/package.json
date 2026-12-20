@@ -1,0 +1,51 @@
+{
+  "name": "@tuanmjnh/tm-nuxt4-models",
+  "version": "0.1.0",
+  "description": "Shared Mongoose schemas and connection-safe model factories for Nuxt 4 CMS and website apps",
+  "type": "module",
+  "main": "./index.cjs",
+  "module": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js",
+      "require": "./index.cjs"
+    },
+    "./schemas": {
+      "types": "./schemas.d.ts",
+      "import": "./schemas.js",
+      "require": "./schemas.cjs"
+    },
+    "./user": {
+      "types": "./user.d.ts",
+      "import": "./user.js",
+      "require": "./user.cjs"
+    },
+    "./cms": {
+      "types": "./cms.d.ts",
+      "import": "./cms.js",
+      "require": "./cms.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*"
+  ],
+  "peerDependencies": {
+    "mongoose": ">=8.0.0"
+  },
+  "keywords": [
+    "tm",
+    "shared",
+    "platform",
+    "nuxt4",
+    "mongoose",
+    "models"
+  ],
+  "author": "tuanmjnh",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
+}

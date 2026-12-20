@@ -1,6 +1,6 @@
 {
   "name": "@tuanmjnh/tm-connectors",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Standalone-first external connector contracts, shared OAuth/webhook engines, and platform drivers for Facebook, Zalo, TikTok, Telegram, Notion, GitHub, and Google",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -56,6 +56,11 @@
       "types": "./dist/google.d.ts",
       "import": "./dist/google.js",
       "require": "./dist/google.cjs"
+    },
+    "./google-workspace": {
+      "types": "./dist/google-workspace.d.ts",
+      "import": "./dist/google-workspace.js",
+      "require": "./dist/google-workspace.cjs"
     },
     "./package.json": "./package.json"
   },
