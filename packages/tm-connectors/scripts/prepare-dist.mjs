@@ -7,7 +7,7 @@ const dist = join(root, 'dist')
 mkdirSync(dist, { recursive: true })
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-const entries = ['index', 'oauth', 'webhooks', 'facebook', 'zalo', 'tiktok', 'telegram', 'notion', 'github', 'google']
+const entries = ['index', 'oauth', 'webhooks', 'facebook', 'zalo', 'tiktok', 'telegram', 'notion', 'github', 'google', 'google-workspace']
 
 const exports = {
   '.': {

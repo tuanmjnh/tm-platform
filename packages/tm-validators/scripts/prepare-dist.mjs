@@ -22,6 +22,11 @@ const distPkg = {
       import: './index.js',
       require: './index.cjs'
     },
+    './cms-schemas': {
+      types: './cms-schemas.d.ts',
+      import: './cms-schemas.js',
+      require: './cms-schemas.cjs'
+    },
     './package.json': './package.json'
   },
   files: ['*'],
